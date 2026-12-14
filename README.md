@@ -4,7 +4,7 @@ Memoria local de proyecto para Codex, Claude Code y clientes MCP por STDIO. La v
 
 ## Uso recomendado
 
-Consulta [la guía de producción](PRODUCTION.md) para elegir un perfil, proteger las memorias, instalar, actualizar y recuperar una copia. Los motores aproximados y los experimentos Lab son opcionales. El modo de sólo lectura MCP se activa con `VEC_MCP_READ_ONLY=1`.
+Consulta [la guía de producción](PRODUCTION.md) para elegir un perfil, proteger las memorias, instalar, actualizar y recuperar una copia. La [auditoría de 0.3](AUDIT_PRODUCTION.md) recoge mediciones, regresiones y límites. Los motores aproximados y los experimentos Lab son opcionales. El modo de sólo lectura MCP se activa con `VEC_MCP_READ_ONLY=1`.
 
 ## Inicio en Linux
 

@@ -253,3 +253,43 @@ Alcance: todos los módulos Python del paquete `vec2context` reconstruidos de `m
 6. Integración host real: medición confirmada del contexto, no confiar en telemetría inventada ni dar controles de rebase a un modelo. Compacción sigue responsabilidad del cliente.
 
 **Inventario:** 141 funciones/métodos declarados, incluyendo cuatro firmas de protocolo. No se cuentan automáticamente los tests, benchmarks o funciones anidadas como funciones de producto.
+
+## Actualización 0.3.0
+
+Inventario AST del paquete con funciones anidadas y métodos. La cobertura por módulo combina líneas y ramas del proceso pytest con extras. La ejecución en subprocesos, incluida la CLI y parte de MCP, queda fuera del contador. Una función sin cobertura registrada puede haberse ejecutado allí. El análisis estructural no certifica corrección semántica. La revisión histórica por función mantiene sus números de línea originales.
+
+| Módulo | Clases | Funciones | Cobertura % | Sin líneas ejecutadas según coverage |
+|---|---:|---:|---:|---|
+| `__init__.py` | 0 | 5 | 25.8 | `serve`, `serve.tools`, `serve.handle`, `main` |
+| api.py | 15 | 25 | 92.2 | — |
+| budget.py | 3 | 14 | 96.6 | — |
+| budget_client.py | 1 | 4 | 91.5 | — |
+| claude_compaction.py | 1 | 5 | 86.4 | — |
+| codex_compaction.py | 1 | 5 | 81.5 | — |
+| compaction.py | 2 | 7 | 86.6 | — |
+| conflicts.py | 0 | 2 | 88.5 | — |
+| dedup.py | 2 | 5 | 97.1 | — |
+| events.py | 1 | 3 | 94.9 | — |
+| evidence_policy.py | 1 | 21 | 74.6 | `main` |
+| experimental_routing.py | 0 | 1 | 78.6 | — |
+| experimental_vectors.py | 1 | 12 | 88.2 | `HNSWVectors.clear` |
+| hooks.py | 0 | 7 | 65.5 | `_scope_ok`, `main` |
+| host_context.py | 2 | 8 | 88.9 | — |
+| journal.py | 0 | 7 | 89.9 | — |
+| policy_config.py | 0 | 3 | 88.6 | — |
+| preventive.py | 1 | 3 | 92.4 | — |
+| profiles.py | 6 | 4 | 96.0 | — |
+| relations.py | 0 | 2 | 77.4 | — |
+| retrieval.py | 3 | 32 | 95.3 | — |
+| store.py | 8 | 33 | 94.4 | — |
+| telemetry.py | 1 | 10 | 68.6 | `main` |
+
+En vec2context se encontraron 49 clases y 218 funciones.
+
+
+En benchmarks se encontraron 1 clase y 86 funciones.
+
+
+En examples se encontraron 0 clases y 4 funciones.
+
+El límite de stdin pendiente en fase 8 quedó implementado en 2 MiB. La CLI rechaza claves duplicadas y anidación que excede la capacidad del parser. El diario valida primero todos los registros y sus destinos. El tiempo es proporcional al tamaño del lote y los archivos afectados. Se conserva en RAM un mapa por ID y un conjunto por publicación. La captura de eventos es proporcional a la cola pendiente entre reconciliaciones. La copia diferida reduce duplicación de objetos en lecturas y exige conservar la separación entre vistas internas y documentos mutables. Véase la [auditoría de producción](AUDIT_PRODUCTION.md) para mediciones y límites.
