@@ -1,0 +1,66 @@
+# Vec2context
+
+Memoria local de proyecto para Codex, Claude Code y clientes MCP por STDIO. La versión 0.2 guarda notas verificables en Markdown y reconstruye búsqueda BM25 y vectorial con SQLite. Funciona en CPU sin cuentas, GPU, servicios residentes ni llamadas de red durante el uso. [English guide](README.en.md).
+
+## Inicio en Linux
+
+En CachyOS o Arch, instala `uv` con `sudo pacman -S uv` si hace falta. Desde la raíz del código o el tarball descomprimido, usa un directorio nuevo. El instalador sincroniza .venv con uv.lock y Python 3.12. La primera instalación puede descargar Python y dependencias.
+
+```bash
+./scripts/install.sh
+source .venv/bin/activate
+export VEC_PROJECT=demo-local
+vec2context memory_store - <<'JSON'
+{"title":"Catálogo offline","content":"El catálogo sincroniza los cambios con SQLite WAL.","source":"docs/catalog.md#sync","evidence":["Prueba offline de demostración"],"tags":["sqlite"],"level":2}
+JSON
+vec2context context_retrieve '{"query":"catálogo SQLite","budget":300}'
+vec2context memory_stats
+```
+
+Copia el ID de 32 caracteres devuelto y usa `vec2context memory_get '{"id":"…"}'` para leer una nota y `memory_evidence` para revisar su origen. Para entradas privadas usa stdin con `-` y evita el historial de la terminal. Para quitar el entorno creado por el instalador ejecuta `deactivate` y `./scripts/uninstall.sh`. Conserva la memoria y la configuración de clientes. En un entorno virtual independiente también puedes instalar la rueda con `uv pip install dist/vec2context-0.2.0-py3-none-any.whl`. El bloqueo transitivo corresponde al instalador desde fuentes.
+
+El modo ligero predeterminado vectoriza palabras y trigramas. Para semántica entre idiomas en CPU x86 usa `./scripts/install.sh dense`, después `python benchmarks/fetch.py e5 ~/.cache/vec-e5` y `export VEC_E5_DIR="$HOME/.cache/vec-e5"`. Propaga esa variable a todos los procesos del mismo proyecto. La primera consulta con el nuevo motor reindexa los datos. [Comparación y portabilidad](BENCHMARKS.md).
+
+### Actualizar desde 0.1
+
+Detén los servidores anteriores y actualiza todos los clientes del ámbito. La primera apertura migra SQLite automáticamente. Para preparar una bóveda grande con E5 antes de iniciar clientes, ejecuta `vec2context memory_stats` con el mismo VEC_PROJECT y VEC_E5_DIR. El cálculo de fragmentos solapados puede tardar varios minutos. No se modifican los Markdown durante la migración.
+
+Para detectar conflictos entre idiomas incluye en el título la propiedad y el componente, por ejemplo `Puerto del backend`. Especifica el entorno en la primera frase. Se comparan puertos, duraciones de retención, tiempos de espera y activación de TLS, caché o compresión. Revisa las alertas con `memory_conflicts`. Las reglas pueden equivocarse ante lenguaje ambiguo.
+
+## Acceso y herramientas
+
+El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resuelta. Asigna nombres únicos y estables. Los archivos viven en `$VEC_HOME/<sha256>`, por defecto bajo `~/.local/share/vec2context`. Nunca apuntes VEC_HOME al repositorio. El proceso que inicia MCP fija el ámbito. Lee [seguridad](SECURITY.md) antes de activar la integración.
+
+`vec2context serve` inicia el servidor. [Configuración de los clientes y hooks](INTEGRATIONS.md). Cada nombre de herramienta también es un subcomando con un objeto JSON opcional. La respuesta contiene `ok`, `message` e `items`. Revisa siempre ok. La CLI sale con código 1 si se rechaza la operación.
+
+| Herramientas | Uso |
+|---|---|
+| memory_search, context_retrieve | query, budget 64–4096 estimado sobre items, limit 1–25, level opcional. La segunda antepone L0 y recupera L1 al iniciar sin consulta. |
+| memory_get, memory_evidence | id y, para evidencia histórica, version opcional desde 1. |
+| context_estimate_tokens | text. Aproximación por bytes UTF-8. |
+| memory_store | title, content de 12–6000 caracteres, source, evidence como lista de 1–8 textos. Opcionales tags, entities, relations por ID, level, confidence e importance entre 0 y 1, validation user/verified/inference/hypothesis y status active/obsolete/superseded. |
+| memory_update, memory_delete | Actualizar exige el registro completo con id y versión actual. Campos omitidos recuperan valores por defecto. Borrar exige id y elimina todas sus versiones. |
+| memory_conflicts, memory_consolidate | Sin parámetros proponen revisiones. Para fusionar, pasa primary con una actualización completa, secondary con id y secondary_version numérica. La segunda queda sustituida y vinculada. |
+| memory_stats, memory_reindex | Recuento y motor, o reconstrucción del índice desde Markdown. |
+| memory_export, memory_import | Exporta una copia JSON privada en el ámbito. Para restaurar coloca el archivo en la misma carpeta vacía de memorias y pasa backup con su ID sin extensión. |
+| skill_discover, skill_list | Busca etiquetas repetidas entre fuentes verificadas o lista procedimientos. |
+| skill_generate | name, description, procedure e ids de experiencias verificadas. El agente generaliza y el servidor compone el borrador. Repetir nombre con autorización crea otra versión. |
+| skill_validate, skill_approve | id y version opcional. Revisa el texto y prueba el comportamiento antes de publicar o revertir. La publicación escribe published/nombre/SKILL.md en privado. |
+
+### Confirmación
+
+Para L0, reemplazos, fusiones, borrado, copias, restauración y publicación, revisa el JSON y ejecuta la CLI con `--confirm`. Para autorizar en cambio una llamada MCP concreta usa `--grant` con los mismos argumentos. Autoriza una sola ejecución en 120 segundos, mientras coincidan contenido y versiones. Sólo hay una autorización pendiente por ámbito. Ejemplo con `vec2context memory_export --confirm`. Los agentes no deben autorizarse a sí mismos.
+
+### Desarrollo
+
+```bash
+uv sync --locked --extra dense
+.venv/bin/ruff check .
+.venv/bin/pytest -q
+.venv/bin/python examples/check_clients.py
+uv build
+```
+
+La prueba E5 requiere VEC_E5_DIR. La de clientes requiere ambos ejecutables. Las skills [vec-recall](skills/vec-recall/SKILL.md), [vec-curate](skills/vec-curate/SKILL.md) y [vec-distill](skills/vec-distill/SKILL.md) se distribuyen con el código. Revisa y copia sólo las carpetas deseadas a .agents/skills/ o .claude/skills/ del proyecto. El servidor no instala skills activas.
+
+[Arquitectura](ARCHITECTURE.md) · [Investigación](RESEARCH.md) · [Pruebas de rendimiento](BENCHMARKS.md) · [Cambios](CHANGELOG.md)

@@ -1,0 +1,24 @@
+[project]
+name="vec2context"
+version="0.2.0"
+readme="README.md"
+description="Private hierarchical Markdown memory with hybrid search for MCP clients"
+requires-python=">=3.11"
+dependencies=["mcp==1.26.0","pydantic==2.12.5","sqlite-vec==0.1.6"]
+[project.optional-dependencies]
+dense=["onnxruntime==1.23.2","tokenizers==0.22.2","numpy==2.3.5"]
+[dependency-groups]
+dev=["pytest==9.0.2","ruff==0.14.14","pyyaml==6.0.3"]
+[build-system]
+requires=["hatchling==1.28.0"]
+build-backend="hatchling.build"
+[project.scripts]
+vec2context="vec2context:main"
+vec2context-hook="vec2context.hooks:main"
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "vec2context/skills"
+"examples" = "vec2context/examples"
+
+[tool.hatch.build.targets.sdist]
+include = ["/vec2context", "/skills", "/tests", "/benchmarks", "/examples", "/scripts", "/*.md", "/uv.lock", "/.python-version", "/.gitignore"]

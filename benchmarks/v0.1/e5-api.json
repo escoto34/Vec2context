@@ -1,0 +1,11 @@
+{
+  "mean_store_ms": 67.5931965415657,
+  "mean_retrieve_ms": 14.787196708274072,
+  "recovery": 0.9166666666666666,
+  "detected": [
+    true,
+    true,
+    false,
+    false
+  ]
+}

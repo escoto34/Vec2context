@@ -1,0 +1,22 @@
+# Vec2context
+
+Local project memory for Codex, Claude Code and other STDIO MCP clients. Runs on Linux CPU. From a fresh source checkout with uv installed, run the following commands.
+
+```bash
+./scripts/install.sh
+source .venv/bin/activate
+export VEC_PROJECT=my-project
+vec2context memory_store '{"title":"Offline cache","content":"Use WAL for the offline catalog.","source":"ADR-4#sync","evidence":["offline test passed"],"validation":"verified"}'
+vec2context context_retrieve '{"query":"offline catalog","budget":400}'
+vec2context serve
+```
+
+Use the final command as a client subprocess. See [client setup](INTEGRATIONS.md). The vault is under VEC_HOME or ~/.local/share/vec2context, keyed by Linux UID and VEC_PROJECT or working directory. Give each project a unique scope. Keep it out of Git. Read [security](SECURITY.md) before connecting clients. For private JSON use a dash as the second argument and feed stdin. The CLI returns the same structured result as MCP. Always inspect ok.
+
+Markdown files hold stable IDs, current facts and past versions. SQLite is disposable. Use memory_reindex to rebuild. context_retrieve without a query returns prioritized critical notes and checkpoints. memory_search finds short cards. Use memory_get with id for the body and memory_evidence for provenance and optional version. Budget estimates apply to cards. Keep binding rules in client instructions. The server checks explicit candidates only. Level 0 is critical, 1 working state, 2 durable knowledge, 3 episodes and 4 procedures. Avoid large documents and link related notes by ID.
+
+Use memory_update with full fields, id and current version. memory_conflicts flags title collisions and conflicting port, timeout, retention, cache, compression or TLS settings in English and Spanish. Include the component and property in the title and the environment in the first sentence. Review flagged evidence manually. memory_consolidate lists review candidates or merges a reviewed primary update and secondary ID with secondary_version. memory_delete removes a record. memory_export creates a private snapshot. For memory_import supply its backup ID in the same empty scope. Use --confirm locally after review or --grant to allow a single matching call within 120 seconds. Never let an agent self-authorize.
+
+skill_discover groups verified tagged records. Use vec-distill to generalize two sources into name, description, procedure and ids for skill_generate. Replay examples before skill_approve. skill_validate checks structure and sources only. Approve a previous version to roll back. Publication stays inside the private vault. Review bundled skills before copying selected folders to .agents/skills or .claude/skills.
+
+Stop older clients before upgrading from 0.1. Run memory_stats with the same project and model variables to migrate SQLite. E5 automatically reindexes long notes using overlapping windows, which may take minutes. Default vectors use signed lexical hashing. To enable multilingual CPU embeddings run ./scripts/install.sh dense and python benchmarks/fetch.py e5 ~/.cache/vec-e5 then set VEC_E5_DIR to the absolute model directory in every launcher. See [benchmarks](BENCHMARKS.md) for tradeoffs and measured limits. Index reconciliation and exact cosine search scale linearly. Run uv sync --locked --extra dense followed by .venv/bin/pytest and .venv/bin/ruff check . for development. The E5 test needs the model directory. Run scripts/uninstall.sh to remove an installer-created environment. It preserves user data and client settings.

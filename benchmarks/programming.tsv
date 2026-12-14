@@ -1,0 +1,24 @@
+Puerto del backend	8042	El proceso de desarrollo escucha en localhost. El proxy comparte este valor en pruebas locales.	¿En qué puerto escucha el backend?
+Puerto del frontend	5180	La vista previa de desarrollo arranca en localhost, con recarga de CSS en caliente.	frontend local port
+Proxy timeout	40s	The upstream retries twice. Longer waits block interactive routes and saturate the pool.	timeout del proxy
+API retry delay	230ms	Apply random jitter when the partner API sends status 429. Avoid replay of orders.	429 backoff API
+Storage engine	SQLite	El catálogo de productos funciona sin red y admite ventas desconectadas.	¿Motor del catálogo sin red?
+Database journal	WAL	Reader concurrency matters for the offline product catalog when sales are imported.	journal mode for offline database
+Consolidar sesiones	summarize.py	Después de los reportes diarios, verificar integridad y borrar la copia temporal.	¿cómo consolidar sesiones?
+Integridad catálogo	PRAGMA quick_check	Ejecutar la comprobación de SQLite antes de importar productos y ventas remotas.	verificar integridad SQLite
+Backend integration tests	pytest -m live	Use ephemeral fixtures after initializing the local API. The default suite excludes these tests.	how to run integration tests for backend
+Frontend test suite	vitest run	Unit tests must use a fake clock for predictable retry delays and deterministic snapshots.	frontend unit testing
+Código de error en caja	E107	Una venta duplicada por el lector requiere revisión manual en la consola.	¿Error de venta duplicada?
+CI deployment	skaffold	Publish only tagged builds after the staging health check succeeds. The rollout requires green reports.	CI deployment tool
+Idioma de respuestas	español	El usuario prefiere ejemplos breves con contexto en su lengua materna.	preferred language for replies
+Preferred code style	ruff format	Run the formatter from the project root. Avoid manual reflow of import groups.	formatter for Python code
+Data retention	35 days	Local archives expire after compliance review. The offline copy follows the same schedule.	¿Cuánto tiempo conservamos los archivos?
+Arquitectura del dispositivo	ARM64	El dispositivo de borde tiene poca RAM y utiliza las imágenes de compilación reducidas.	arquitectura de borde
+Migrations CLI	alembic upgrade head	Create a snapshot before schema migration. Verify the revision in the catalog after migration.	migrate schema with CLI
+Checkpoint de tarea	colector de métricas	Pendiente completar las etiquetas de latencia y probar la entrega sin red.	¿Qué queda pendiente de la tarea?
+Error sqlite3.OperationalError	busy_timeout	El escritor recibe database is locked al competir con el proceso de compactación.	database is locked sqlite3
+Index update	sha256	Incremental indexing compares the document checksum before generating embeddings for Markdown content.	incremental Markdown checksum
+Embeddings de consulta	query: 	El modelo local E5 utiliza un prefijo al buscar por similitud entre idiomas.	prefijo E5 consulta
+Prefijo de documentos	passage: 	La indexación E5 requiere el marcador de pasaje en todos los idiomas.	prefijo E5 documentos
+Manual release	ship.sh	The package goes to the local repository after approval by the team.	manual release script
+Snapshots	restic	Maintain encrypted backups of the production volume each night before migrations.	nightly backups tool
