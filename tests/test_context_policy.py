@@ -304,3 +304,41 @@ def test_corrupt_anchor_does_not_block_delete():
     assert result["ok"] and "no retirada" in result["message"]
     with Vault().open(index=False) as vault:
         assert key not in vault.docs
+
+
+@pytest.mark.parametrize("algorithm", ["sha1", "sha256"])
+def test_operator_commit_evidence(scope, algorithm):
+    import subprocess
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=scope, text=True).strip()
+
+    git("init", "-q", "--object-format=" + algorithm)
+    path = scope / "check.py"
+    path.write_text("assert 2 + 2 == 4\n")
+    git("add", "check.py")
+    git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+        "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+    commit = git("rev-parse", "HEAD")
+    key = save(validation="inference")
+    with Vault().open(index=False) as v:
+        note = v.docs[key]
+        for ref in ("HEAD", commit[:12], "0"*len(commit), commit + ":check.py"):
+            with pytest.raises(ValueError):
+                bind(v, key, "check.py", commit=ref)
+        bind(v, key, "check.py", commit=commit)
+        assert Review(v, [note]).state(note) == "source_matches"
+        assert note.validation == "inference"
+        path.write_text("assert False\n")
+        assert Review(v, [note]).state(note) == "source_changed"
+        with pytest.raises(ValueError):
+            bind(v, key, "check.py", commit=commit)
+
+
+def test_duplicate_anchor_is_unavailable(scope):
+    key = save()
+    with Vault().open(index=False) as v:
+        manifest = v.root / "evidence-policy.json"
+        manifest.write_text('{"x": {}, "x": {}}')
+        manifest.chmod(0o600)
+        assert Review(v, [v.docs[key]]).state(v.docs[key]) == "policy_unavailable"

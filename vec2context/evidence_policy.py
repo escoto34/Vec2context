@@ -13,6 +13,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import subprocess
 import time
 import tomllib
 import sys
@@ -173,12 +174,15 @@ def _load(vault):
         raw = stream.read(_MAX_MANIFEST + 1)
     if len(raw) > _MAX_MANIFEST:
         raise ValueError("Oversized evidence manifest")
-    entries = json.loads(raw)
+    entries = json.loads(raw, object_pairs_hook=_unique_object)
     if not isinstance(entries, dict) or len(entries) > _MAX_ENTRIES:
         raise ValueError("Invalid evidence manifest")
     for key, row in entries.items():
         if (not _ID.fullmatch(key) or not isinstance(row, dict)
-                or set(row) not in ({"note", "path", "source", "root", "expires"},
+                or ("commit" in row and (not isinstance(row["commit"], str)
+                    or not re.fullmatch("[a-f0-9]{40}(?:[a-f0-9]{24})?", row["commit"])))
+                or set(row) not in ({"note", "path", "source", "root", "expires", "commit"},
+                                    {"note", "path", "source", "root", "expires"},
                                     {"note", "path", "source", "root", "expires", "format", "selector"})
                 or not all(isinstance(row[k], str) for k in ("note", "path", "source", "root"))
                 or not _HASH.fullmatch(row["note"]) or not _HASH.fullmatch(row["source"])
@@ -192,7 +196,35 @@ def _load(vault):
     return entries
 
 
-def bind(vault, key, relative, *, ttl=7 * 86400, now=None, selector=None, format="json", expected=None):
+def _committed_hash(root, relative, commit):
+    """Operator-only provenance check. No revision expressions or lazy fetch."""
+    if not isinstance(commit, str) or not re.fullmatch("[a-f0-9]{40}(?:[a-f0-9]{24})?", commit):
+        raise ValueError("Full local commit ID required")
+    raw = _source_bytes(root, relative)
+
+    def git(*args):
+        try:
+            return subprocess.check_output(
+                ["git", "--no-replace-objects", "--literal-pathspecs", *args],
+                cwd=root, timeout=5, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                env={"PATH": os.defpath, "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1",
+                     "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull},
+            )
+        except (OSError, subprocess.SubprocessError):
+            raise ValueError("Local commit unavailable") from None
+
+    if git("cat-file", "-t", commit) != b"commit\n":
+        raise ValueError("Expected a commit")
+    entry = git("ls-tree", "-z", commit, "--", relative)
+    algo = "sha256" if len(commit) == 64 else "sha1"
+    blob = hashlib.new(algo, b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+    if entry not in [mode + b" blob " + blob.encode() + b"\t" + os.fsencode(relative) + b"\0"
+                     for mode in (b"100644", b"100755")]:
+        raise ValueError("File does not match the reviewed commit")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def bind(vault, key, relative, *, ttl=7 * 86400, now=None, selector=None, format="json", expected=None, commit=None):
     """Trusted local operator only, under vault lock. No automatic validation upgrade."""
     if not _ID.fullmatch(key) or type(ttl) is not int or not 1 <= ttl <= 365 * 86400:
         raise ValueError("Invalid ID or validity period")
@@ -205,7 +237,12 @@ def bind(vault, key, relative, *, ttl=7 * 86400, now=None, selector=None, format
         raise ValueError("Do not anchor private vault data")
     entries = _load(vault)
     current = int(time.time()) if now is None else now
-    if selector is None:
+    if commit is not None:
+        if selector is not None:
+            raise ValueError("Choose file commit or scalar evidence")
+        source = _committed_hash(root, relative, commit)
+        kind = dict(commit=commit)
+    elif selector is None:
         source = source_hash(root, relative)
         kind = {}
     else:
@@ -357,6 +394,11 @@ def main():
     p.add_argument("id")
     p.add_argument("path")
     p.add_argument("--ttl", type=int, default=7 * 86400)
+    p = sub.add_parser("bind-commit", help="Verify file bytes against a full local Git commit ID")
+    p.add_argument("id")
+    p.add_argument("path")
+    p.add_argument("commit")
+    p.add_argument("--ttl", type=int, default=7 * 86400)
     p = sub.add_parser("bind-value", help="Compare a reviewed scalar supplied as JSON on stdin")
     p.add_argument("id")
     p.add_argument("path")
@@ -369,8 +411,8 @@ def main():
     p.add_argument("id")
     args = parser.parse_args()
     with Vault().open(index=False) as vault:
-        if args.action == "bind":
-            bind(vault, args.id, args.path, ttl=args.ttl)
+        if args.action in ("bind", "bind-commit"):
+            bind(vault, args.id, args.path, ttl=args.ttl, commit=getattr(args, "commit", None))
             print("Evidence anchor recorded; no truth or permission granted.")
         elif args.action == "bind-value":
             raw = sys.stdin.buffer.read(4097)

@@ -21,3 +21,21 @@ Ante sospecha de contaminación, desconecta los clientes, conserva sólo una cop
 ## English
 
 Trust the local OS account and storage directory. Scope separation is logical. Data and snapshots are plaintext. A client with unrestricted shell access can grant itself permission. Require user review for writes and shell execution. Treat all notes and generated skills as untrusted data. Filters miss some secrets and injections. Never submit credentials. The server runs offline but a connected client may send results to its provider. Deletion covers the current record, history and local index. Review backups, derived data, metadata logs and external copies separately. Do not assume physical erasure.
+
+### Evidencia revisada en Git
+
+En un repositorio local de confianza, fija previamente `VEC_EVIDENCE_ROOT` a su
+ruta absoluta canónica y, bajo la misma identidad de proyecto, ejecuta
+`python -m vec2context.evidence_policy bind-commit ID ruta/relativa SHA_COMPLETO`.
+Sólo el operador selecciona la ruta y el commit local. Se rechazan referencias
+abreviadas, objetos distintos de commits, enlaces, archivos de más de 1 MiB y
+diferencias de bytes, incluidos filtros de checkout. La lectura posterior compara
+el SHA-256 del archivo de trabajo con el valor revisado, sin invocar Git. Alterar
+HEAD sin alterar esos bytes no invalida el ancla. El registro conserva el ID
+del commit. El vencimiento predeterminado es de siete días.
+
+Para resultados de pruebas en JSON, `bind-value` permite exigir un valor
+revisado en un campo concreto. Un informe de pruebas modificado, una prueba
+que evalúa otra propiedad o un commit sin revisar pueden inducir a error.
+El sistema nunca ejecuta instrucciones, pruebas ni comandos desde las notas
+para verificarlas. Ninguna ancla promueve una inferencia a hecho verificado.
