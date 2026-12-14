@@ -152,3 +152,20 @@ def test_host_only_preserves_recall_without_tool_access():
     unsolicited = fake_response(dict(tool_calls=[{}]))
     result = generate(trial, fixtures[case["id"]], cfg, lambda _: unsolicited)
     assert result["status"] == "error" and result["provider_calls"] == 1
+
+
+def test_native_reader_coding_control():
+    from benchmarks.coding_runner import native_reader_request
+
+    payload = dict(model="local", max_tokens=192, temperature=0, messages=[])
+
+    def request(url, key, body):
+        assert url == "http://127.0.0.1:11434/api/chat" and key is None
+        assert body["think"] is False and body["options"]["num_predict"] == 192
+        return dict(message=dict(content="pass"), prompt_eval_count=18, eval_count=1)
+
+    result = native_reader_request(payload, request)
+    assert usage(result) == dict(input_tokens=18, output_tokens=1, cached_input_tokens=None)
+    for denied in (dict(tools=[{}]), dict(model="remote-cloud")):
+        with pytest.raises(ValueError):
+            native_reader_request(payload | denied, request)

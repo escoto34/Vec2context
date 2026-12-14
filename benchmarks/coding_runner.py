@@ -47,6 +47,21 @@ def endpoint_request(endpoint, key, payload, *, allow_remote=False, timeout=90):
     return json.loads(data)
 
 
+def native_reader_request(payload, request=endpoint_request):
+    """Match local_reader.py settings for no-tool coding controls."""
+    if payload.get("tools") or "cloud" in payload["model"].casefold():
+        raise ValueError("Use a local model and empty, native or host_only")
+    response = request("http://127.0.0.1:11434/api/chat", None, {
+        "model": payload["model"], "messages": payload["messages"],
+        "stream": False, "think": False,
+        "options": {"temperature": payload["temperature"], "seed": 2026,
+                    "num_predict": payload["max_tokens"]},
+    })
+    return {"choices": [{"message": response["message"]}],
+            "usage": {"prompt_tokens": response.get("prompt_eval_count"),
+                      "completion_tokens": response.get("eval_count")}}
+
+
 def usage(response):
     u=response.get('usage') or {}
     details=u.get('prompt_tokens_details') or {}
@@ -256,8 +271,11 @@ def run(corpus,config,output,limit,engine,image,allow_remote):
             continue
         cfg=config[trial['model']]
         fixture=json.loads((corpus/'fixtures'/(trial['fixture']+'.json')).read_text())
-        key=os.getenv(cfg.get('key_env','VEC_BENCH_API_KEY'))
-        result=generate(trial,fixture,cfg,lambda payload:endpoint_request(cfg['endpoint'],key,payload,allow_remote=allow_remote))
+        if cfg.get("local_reader") is True:
+            result = generate(trial, fixture, cfg, native_reader_request)
+        else:
+            key=os.getenv(cfg.get('key_env','VEC_BENCH_API_KEY'))
+            result=generate(trial,fixture,cfg,lambda payload:endpoint_request(cfg['endpoint'],key,payload,allow_remote=allow_remote))
         # Separate grader: only after generation is complete do we load the oracle.
         oracle=json.loads((corpus/'oracle'/(trial['fixture']+'.json')).read_text())
         code=result.pop('code')

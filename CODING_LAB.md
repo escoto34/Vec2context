@@ -100,3 +100,28 @@ Add `--arm host_only` to isolate the tool catalog. It applies the same Core
 retrieval policy and JSON envelope without advertising or accepting model
 tool calls. Compare it with `--arm core` on the same cases. This exploratory
 control was added after observing low tool use in the Qwen pilot.
+
+### Matched local coding controls
+
+To use the same native Ollama protocol as the lookup reader, prepare the
+three no-tool arms per installed model. Choose a new private output directory
+and replace the model placeholder in the configuration with a verified
+local tag. This mode uses loopback only, ignores API keys, disables thinking
+and fixes the generation seed to 2026. It records prompt and output token
+counts as reported, leaving cache usage unknown. Tool-enabled arms require
+the existing compatible endpoint.
+
+```bash
+export PYTHONPATH=.
+private="$(mktemp -d)"
+python benchmarks/coding_lab.py prepare "$private/tasks" --model slot \
+  --pilot --repeats 1 --arm empty --arm native --arm host_only
+printf '%s\n' '{"slot":{"model":"INSTALLED_LOCAL_TAG","profile":"compact","local_reader":true,"temperature":0,"max_tokens":192}}' > "$private/model.json"
+python benchmarks/coding_runner.py "$private/tasks" "$private/model.json" \
+  "$private/results.jsonl" --limit 30 --engine bwrap
+python benchmarks/agent_matrix.py score "$private/tasks/design.jsonl" "$private/results.jsonl"
+```
+
+The pilot uses variant 00 in each family. Its relevant decisions appear
+first in the history. The full study rotates history and varies values.
+Keep protocol versions separate when analyzing results.
