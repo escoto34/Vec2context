@@ -23,7 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      # v6.0.3+ supports SHA-256 repository initialization and PR merge SHAs.
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify exact checkout
+        shell: bash
+        run: |
+          git --version
+          git rev-parse --show-object-format
+          actual="$(git rev-parse HEAD)"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "::error::Checkout does not match the workflow event commit"
+            exit 1
+          fi
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked --extra dense
       - run: .venv/bin/ruff check .
