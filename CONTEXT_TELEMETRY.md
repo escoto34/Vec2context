@@ -146,3 +146,19 @@ No live model-token savings, LLM quality or native vector timings are measured
 by this microbenchmark. Status-line subprocess startup is excluded. Current
 remote main remains at 47d1d66d52cd2fbc1120982112e5513874e78b07552f5f52b66675fb4ec2988e;
 GitHub branch creation returned HTTP 403 again. Local patch is not published.
+
+### Optional output reserve
+
+Set `VEC_DYNAMIC_RESERVE=1` for the publisher to include the last numeric output
+count. The manager reserves at least its normal amount and targets 125% of
+the largest observed reply since a confirmed compaction, capped at half the
+window. A host's explicit reserve takes precedence. Codex reasoning tokens
+are already included in the reported output total. This heuristic can stop
+retrieval early. Unset it and restart both processes with a fresh telemetry
+file to return to baseline.
+
+The isolated `examples/check_clients.py` probe starts an ephemeral Codex
+thread and calls `context_retrieve` through App Server with synthetic last-use
+counts 1, 8192, 15800 and 16384 in a 16384 window. A null/zero sample from a
+client is unavailable. A trusted synchronous host can report zero explicitly.
+The probe does not request generation or compaction.

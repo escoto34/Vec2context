@@ -42,3 +42,19 @@ PYTHONPATH=. .venv/bin/python benchmarks/model_profiles.py
 ```
 
 Los tests nativos parametrizan la negociación MCP de los tres perfiles. En el entorno de esta auditoría se ejecutaron pruebas Python con FTS5 real y un sustituto temporal de sqlite-vec que no forma parte de este parche; E5, transporte MCP y Ruff no pudieron ejecutarse. Se probaron capacidades simuladas entre 1K y 1M, no LLM reales. Para demostrar compatibilidad semántica usa modelos de distinta capacidad con el mismo banco de tareas: tasa de llamadas válidas, recuperación de hechos, abstención, cumplimiento de versiones, exactitud de código y tokens de entrada/salida medidos por cada proveedor. El tamaño del catálogo JSON es sólo un proxy: un cliente puede no enviar `outputSchema` al modelo o cargar herramientas bajo demanda.
+
+### Selección según el límite de herramientas
+
+Con `VEC_MCP_PROFILE=auto` el lanzador declara el número de herramientas
+disponibles para este servidor en `VEC_CLIENT_TOOL_LIMIT` (5 por defecto).
+Se elige el catálogo más amplio que cabe tras aplicar permisos y controles.
+Si ninguno cabe, falla el inicio. Este límite debe proceder de la configuración
+verificada del cliente. Un catálogo más amplio puede incluir operaciones
+administrativas. Selecciona un perfil fijo para limitar esas operaciones.
+
+`VEC_TOKENIZER_FILE` acepta la ruta absoluta a un tokenizer.json local de
+confianza compatible con el extra dense. Sólo afecta a
+`context_estimate_tokens`. Cuenta texto sin formato, sin truncamiento, plantilla
+de conversación ni tokens especiales. Elige el tokenizador correspondiente al
+modelo. El presupuesto mantiene su cálculo conservador independiente. Para
+revertir, elimina ambas opciones y reinicia el servidor.

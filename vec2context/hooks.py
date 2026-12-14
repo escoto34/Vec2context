@@ -42,6 +42,10 @@ def _context(event, items):
 def _shared(payload):
     event = payload.get("hook_event_name")
     profile = os.getenv("VEC_MCP_PROFILE", "advanced")
+    if profile == "auto":
+        from .profiles import ToolSurface
+
+        profile = ToolSurface().profile
     audit = os.getenv("VEC_HOOK_AUDIT", "1") != "0"
     if event == "UserPromptSubmit":
         prompt = payload.get("prompt", "")

@@ -249,3 +249,23 @@ def test_same_completed_operation_cannot_start_new_compaction():
     assert coordinator.finish(succeeded=True, fresh_sample=True)["ok"]
     with pytest.raises(ValueError):
         coordinator.prepare(fact(), operation=op)
+
+
+@pytest.mark.parametrize("limit,profile", [(5,"compact"), (11,"compact"), (12,"standard"), (22,"advanced")])
+def test_auto_tool_limit(monkeypatch, limit, profile):
+    monkeypatch.setenv("VEC_CLIENT_TOOL_LIMIT", str(limit))
+    assert ToolSurface("auto").profile == profile
+    monkeypatch.setenv("VEC_CLIENT_TOOL_LIMIT", "1")
+    with pytest.raises(ValueError):
+        ToolSurface("auto")
+
+
+def test_tokenizer_from_launcher(monkeypatch, tmp_path):
+    path = tmp_path / "tokenizer.json"
+    monkeypatch.setenv("VEC_TOKENIZER_FILE", str(path))
+    assert not safe("context_estimate_tokens", {"text": "unknown"})["ok"]
+    pytest.importorskip("tokenizers")
+    path.write_text(json.dumps({"version": "1.0", "model": {"type": "WordLevel",
+        "vocab": {"abcdefghijk": 0}, "unk_token": "abcdefghijk"}}))
+    assert call("context_estimate_tokens", {"text": "abcdefghijk"})["items"] == [{"count": 1}]
+    assert tokens("abcdefghijk") == 4

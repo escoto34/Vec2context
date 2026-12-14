@@ -178,3 +178,19 @@ def test_malformed_same_session_invalidates_previous(config):
                             input=json.dumps(claude(True)).encode())
     assert t.read(*config) is None
     assert not call("context_retrieve", {})["ok"]
+
+
+def test_dynamic_output_high_water_mark(config, monkeypatch):
+    monkeypatch.setenv("VEC_DYNAMIC_RESERVE", "1")
+    event = claude()
+    event["context_window"]["current_usage"]["output_tokens"] = 8000
+    t.publish(*config, t.claude_sample(event, "session-a"))
+    state = call("context_budget_status", {})["budget_state"]
+    assert state["reserve"] == 10000
+    t.publish(*config, t.codex_sample(codex(), "session-a"))
+    assert call("context_budget_status", {})["budget_state"]["reserve"] == 10000
+    assert t.read(*config)[1].output == 500
+    manager = BudgetManager()
+    manager.observe(1, t.Sample(2048, 1900, 1800))
+    assert manager.reserve == 1024
+    assert manager.item_budget() == 0

@@ -19,6 +19,7 @@ MAX_CAPACITY = 10_000_000
 class Sample:
     capacity: int
     used: int
+    output: int = 0
 
 
 def _count(value):
@@ -27,11 +28,13 @@ def _count(value):
     return value
 
 
-def _sample(capacity, used):
+def _sample(capacity, used, output=0):
     capacity, used = _count(capacity), _count(used)
     if not 1 <= capacity <= MAX_CAPACITY:
         raise ValueError("Invalid host context capacity")
-    return Sample(capacity, min(capacity, used))
+    if _count(output) > used:
+        raise ValueError("Invalid output usage")
+    return Sample(capacity, min(capacity, used), min(output, capacity))
 
 
 def claude_sample(payload, session):
@@ -50,8 +53,9 @@ def claude_sample(payload, session):
     if input_count + output == 0:
         return None
     used = max(input_count, _count(window.get("total_input_tokens", input_count)))
-    used += max(output, _count(window.get("total_output_tokens", output)))
-    return _sample(window.get("context_window_size"), used)
+    output = max(output, _count(window.get("total_output_tokens", output)))
+    return _sample(window.get("context_window_size"), used + output,
+                   output if os.getenv("VEC_DYNAMIC_RESERVE") == "1" else 0)
 
 
 def codex_sample(event, thread):
@@ -69,7 +73,8 @@ def codex_sample(event, thread):
                _count(last["inputTokens"]) + _count(last["outputTokens"]))
     if not used:
         return None
-    return _sample(usage["modelContextWindow"], used)
+    return _sample(usage["modelContextWindow"], used,
+                   last["outputTokens"] if os.getenv("VEC_DYNAMIC_RESERVE") == "1" else 0)
 
 
 def settings():
@@ -98,9 +103,11 @@ def publish(path, session, sample):
         # Invalidate on a same-session unavailable report, never infer zero.
         data = {"session": session, "captured": time.monotonic_ns(), "available": False}
     else:
-        sample = _sample(sample.capacity, sample.used)
+        sample = _sample(sample.capacity, sample.used, sample.output)
         data = {"session": session, "captured": time.monotonic_ns(), "available": True,
                 "capacity": sample.capacity, "used": sample.used}
+        if sample.output:
+            data["output"] = sample.output
     atomic(path, json.dumps(data, separators=(",", ":")))
 
 
@@ -124,7 +131,7 @@ def read(path, session):
         age = time.monotonic_ns() - captured
         if not 0 <= age <= MAX_AGE_NS:
             return None
-        return captured, _sample(data["capacity"], data["used"])
+        return captured, _sample(data["capacity"], data["used"], data.get("output", 0))
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
 

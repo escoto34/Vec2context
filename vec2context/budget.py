@@ -61,6 +61,7 @@ class BudgetManager:
     used: int = 0
     reserve: int = 0
     reserve_auto: bool = True
+    peak_output: int = 0
     accounted: int = 0
     revision: int = 0
     epoch: int = 0
@@ -109,14 +110,22 @@ class BudgetManager:
             raise ValueError("Primera sincronización requiere revisión cero")
         if report.compacted:
             self.epoch += 1
+            self.peak_output = 0
             self.seen.clear()
             self.last_compaction_id = report.compaction_id
             if report.compaction_id is not None:
                 self.completed_operations.add(report.compaction_id)
         self.capacity, self.used, self.reserve = report.capacity, report.used, reserve
         self.reserve_auto = report.reserve is None
+        if self.reserve_auto:
+            self._reserve_output()
         self.accounted = 0
         self.deduplicate = report.deduplicate
+
+    def _reserve_output(self):
+        # Preserve the largest observed reply plus 25% within this epoch.
+        target = (5 * self.peak_output + 3) // 4
+        self.reserve = max(default_reserve(self.capacity), min(self.capacity // 2, target))
 
     def observe(self, stamp, sample):
         """Delayed observations may tighten the budget, never replenish it."""
@@ -134,6 +143,9 @@ class BudgetManager:
             self.reserve = (default_reserve(self.capacity) if self.reserve_auto
                             else min(self.reserve, self.capacity))
             self.used = max(self.used, sample.used)
+        self.peak_output = max(self.peak_output, sample.output)
+        if self.reserve_auto:
+            self._reserve_output()
         self.revision += 1
         return True
 

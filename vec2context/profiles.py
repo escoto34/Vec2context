@@ -74,6 +74,15 @@ _FIELDS = {
 class ToolSurface:
     def __init__(self, profile=None, host_control=None):
         self.profile = os.getenv("VEC_MCP_PROFILE", "advanced") if profile is None else profile
+        if self.profile == "auto":
+            limit = int(os.environ.get("VEC_CLIENT_TOOL_LIMIT", "5"))
+            for candidate in ("advanced", "standard", "compact"):
+                surface = ToolSurface(candidate, host_control)
+                if len(surface.tools) <= limit:
+                    self.profile = candidate
+                    break
+            else:
+                raise ValueError("No MCP profile fits the client tool limit")
         if self.profile not in {"compact", "standard", "advanced"}:
             raise ValueError("Unknown MCP profile")
         trusted = os.getenv("VEC_MCP_HOST_CONTROL", "0") == "1" if host_control is None else host_control

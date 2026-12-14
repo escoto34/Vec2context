@@ -22,6 +22,30 @@ def tokens(text: str) -> int:
     return (len(text.encode()) + 2) // 3
 
 
+@lru_cache(maxsize=1)
+def _local_tokenizer(path, signature):
+    from tokenizers import Tokenizer
+
+    tokenizer = Tokenizer.from_file(str(path))
+    tokenizer.no_truncation()
+    tokenizer.no_padding()
+    return tokenizer
+
+
+def estimate(text):
+    """Count raw text only. Keep retrieval budgets independent of this diagnostic."""
+    configured = os.getenv("VEC_TOKENIZER_FILE")
+    if not configured:
+        return tokens(text), "Estimación"
+    path = Path(configured)
+    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+        raise ValueError("Tokenizador local inválido")
+    info = path.stat()
+    signature = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    tokenizer = _local_tokenizer(path, signature)
+    return len(tokenizer.encode(text, add_special_tokens=False).ids), "Texto sin plantilla ni tokens especiales"
+
+
 _STOP = set(
     """a al and are as at be by can como con cual de del do does el en es esta
 for from how i in is it la las los me mi my of on or para por que se the to un una

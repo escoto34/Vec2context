@@ -25,7 +25,7 @@ from .store import (
     atomic,
     MAX_BACKUP_BYTES,
 )
-from .retrieval import tokens, terms
+from .retrieval import tokens, terms, estimate
 from .conflicts import claim
 from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
@@ -793,7 +793,8 @@ def _call(tool, args, confirmed=False, grant=False):
         raise ValueError("Herramienta desconocida")
     a = TOOLS[tool][0].model_validate(args)
     if tool == "context_estimate_tokens":
-        return reply("Estimación", [dict(count=tokens(a.text))])
+        count, message = estimate(a.text)
+        return reply(message, [dict(count=count)])
     screen(a.model_dump())
     # A client reporting no room should not open or reindex the vault.
     # Grant creation retains its normal state-binding behavior.
