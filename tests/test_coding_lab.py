@@ -36,7 +36,9 @@ def fake_response(message, tokens=30):
 
 
 def test_native_and_tool_loop():
-    cases, fixtures, _=build(); case=cases[0]; fixture=fixtures[case['id']]
+    cases, fixtures, _=build()
+    case=cases[0]
+    fixture=fixtures[case['id']]
     cfg=dict(model='mock',profile='compact')
     native=dict(case,id='native',configuration=_ARMS['native'])
     seen=[]
@@ -75,7 +77,8 @@ def test_missing_usage_and_remote_guard():
 
 
 def test_provider_error_keeps_unknown_usage():
-    case, fixtures, _=build(); case=case[0]
+    case, fixtures, _=build()
+    case=case[0]
     trial=dict(case,id='failure',configuration=_ARMS['native'])
     def fail(payload):
         raise TimeoutError

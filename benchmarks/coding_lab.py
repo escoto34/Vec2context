@@ -106,7 +106,9 @@ def retrieval_benchmark():
                     elapsed=(time.perf_counter_ns()-start)/1e6
                     if not result['ok']:
                         raise RuntimeError(result['message'])
-                    rows=result['items']; wanted={ids['main'],ids['boundary']}; found={r['id'] for r in rows}
+                    rows=result['items']
+                    wanted={ids['main'],ids['boundary']}
+                    found={r['id'] for r in rows}
                     measurements[name].append(dict(case=case['id'],family=fixtures[case['id']]['family'],recall=len(found&wanted)/2,complete=wanted<=found,precision=len(found&wanted)/max(1,len(found)),tokens=tokens(dump(rows)),ms=elapsed))
     return dict(scope='Synthetic retrieval, 10 families x 10 variants; not LLM accuracy',cases=len(cases),arms={name:dict(recall=mean(r['recall'] for r in rows),both_facts=mean(r['complete'] for r in rows),precision=mean(r['precision'] for r in rows),mean_estimated_item_tokens=mean(r['tokens'] for r in rows),median_ms=median(r['ms'] for r in rows),rows=rows) for name,rows in measurements.items()})
 
@@ -161,10 +163,16 @@ def risk_benchmark():
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='command',required=True)
-    gen=sub.add_parser('prepare'); gen.add_argument('output',type=Path); gen.add_argument('--model',action='append',required=True); gen.add_argument('--repeats',type=int,default=10)
+    p=argparse.ArgumentParser(description=__doc__)
+    sub=p.add_subparsers(dest='command',required=True)
+    gen=sub.add_parser('prepare')
+    gen.add_argument('output',type=Path)
+    gen.add_argument('--model',action='append',required=True)
+    gen.add_argument('--repeats',type=int,default=10)
     gen.add_argument('--pilot',action='store_true',help='One variant per family; not confirmatory evidence')
-    sub.add_parser('retrieval'); sub.add_parser('risks'); args=p.parse_args()
+    sub.add_parser('retrieval')
+    sub.add_parser('risks')
+    args=p.parse_args()
     if args.command=='prepare':
         print(f'Prepared {write_corpus(args.output,args.model,args.repeats,pilot=args.pilot)} trials, not executed.')
     else:
