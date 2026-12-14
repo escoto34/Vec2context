@@ -169,3 +169,29 @@ class HNSWVectors(SQLiteVectors):
             GROUP BY id ORDER BY sim DESC,id LIMIT ?""",
             (embedding, level, level, *ids, k),
         ).fetchall()
+
+
+def pack_int4(matrix):
+    """Lab only. Two signed, symmetric 4-bit values per byte, per-row scales."""
+    import numpy as np
+
+    if matrix.ndim != 2 or matrix.shape[1] % 2 or not np.isfinite(matrix).all():
+        raise ValueError("Expected finite even-width rows")
+    scale = np.max(np.abs(matrix), axis=1, keepdims=True) / 7
+    if not (scale > 0).all():
+        raise ValueError("Invalid zero row")
+    codes = (np.rint(matrix / scale).clip(-7, 7) + 7).astype(np.uint8)
+    return codes[:, ::2] | (codes[:, 1::2] << 4), scale
+
+
+def int4_scores(packed, scale, query):
+    """Blockwise approximate dot products for candidate selection."""
+    import numpy as np
+
+    scores = np.empty(len(packed), dtype=np.float32)
+    for start in range(0, len(packed), 512):
+        block = packed[start:start+512]
+        low = (block & 15).astype(np.float32) - 7
+        high = (block >> 4).astype(np.float32) - 7
+        scores[start:start+512] = (low @ query[::2] + high @ query[1::2]) * scale[start:start+512, 0]
+    return scores

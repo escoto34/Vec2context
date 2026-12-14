@@ -1,6 +1,7 @@
 """Opt-in, bounded intent routing. No transcript reading, persistence or LLM calls."""
 
 from dataclasses import dataclass
+import os
 import re
 import unicodedata
 
@@ -61,6 +62,21 @@ def plan_recall(prompt, *, mode="conservative", profile="advanced"):
     for signals, aliases in _DOMAINS:
         if vocab & signals:
             domain_words.extend(aliases)
+    if os.getenv("VEC_INTENT_FOCUS") == "1":
+        # Qualify ambiguous verbs such as publish or prune with their objects.
+        topics = []
+        if (vocab & {"snapshot", "snapshots", "backup", "backups", "respaldo", "respaldos",
+                     "copias", "retention", "retencion"}):
+            topics.extend("backup retention snapshots respaldo retencion".split())
+        if (vocab & {"release", "releases", "deployment", "despliegue"} or
+                (vocab & {"publicar", "publicacion", "publication", "publish", "ship"} and
+                 vocab & {"build", "version", "versions", "artifact", "package", "paquete"})):
+            topics.extend("release deployment checks despliegue".split())
+        if (vocab & {"login", "signin", "session", "sessions", "sesion", "sesiones",
+                     "authentication", "autenticacion"} or {"sign", "in"} <= vocab):
+            topics.extend("session authentication login sesion autenticacion".split())
+        if topics:
+            domain_words = topics
     continuation = bool(vocab & _CONTINUE)
     useful = [w for w in words if w not in _STOP | _ACTIONS | _CONTINUE | _GREETING and len(w) <= 64]
     if not useful and not continuation:

@@ -92,6 +92,23 @@ def ann_bench(n, queries=100, dimension=384):
         exact_times.append((perf_counter()-start)*1000)
     result = dict(notes=n, dimensions=dimension, queries=queries,
                   exact_p50_ms=median(exact_times), exact_p95_ms=sorted(exact_times)[math.ceil(.95*queries)-1])
+    from vec2context.experimental_vectors import pack_int4, int4_scores
+
+    start = perf_counter()
+    packed, scale = pack_int4(matrix)
+    build = (perf_counter()-start)*1000
+    latencies, recall, raw = [], [], []
+    for query, expected in zip(q, truth, strict=True):
+        start = perf_counter()
+        scores = int4_scores(packed, scale, query)
+        ids = np.argpartition(-scores, (k-1, pool_size-1))[:pool_size]
+        raw.append(len(set(ids[:k]) & expected)/k)
+        selected = ids[np.argpartition(-(matrix[ids] @ query), k-1)[:k]]
+        recall.append(len(set(selected) & expected)/k)
+        latencies.append((perf_counter()-start)*1000)
+    result["int4"] = dict(build_ms=build, raw_recall_at_10=mean(raw), recall_at_10=mean(recall),
+                          p50_ms=median(latencies), p95_ms=sorted(latencies)[math.ceil(.95*queries)-1],
+                          vector_payload_bytes=packed.nbytes+scale.nbytes)
     for quantized in (False, True):
         start = perf_counter()
         data = quantize(matrix) if quantized else matrix

@@ -54,6 +54,25 @@ def _near_duplicate(left, right):
     return shared >= 0.9 * max(1, len(left) + len(right) - shared)
 
 
+def _mmr(order, ranks, cards):
+    """Greedy lexical MMR on the bounded candidate set. Preserve tie order."""
+    if len(order) < 2:
+        return order
+    features = {key: set(terms(cards[key][1] + " " + cards[key][2][:512])) for key in order}
+    relevance = {key: ranks[key] / ranks[order[0]] for key in order}
+    penalty = dict.fromkeys(order, 0.0)
+    selected = []
+    while penalty:
+        key = max(penalty, key=lambda k: 0.7 * relevance[k] - 0.3 * penalty[k])
+        selected.append(key)
+        del penalty[key]
+        for k in penalty:
+            shared = len(features[k] & features[key])
+            union = len(features[k]) + len(features[key]) - shared
+            penalty[k] = max(penalty[k], shared / max(union, 1))
+    return selected
+
+
 def _hash_embedding(text: str) -> bytes:
     """Signed word and character trigram features, usable without model files."""
     values = [0.0] * 768
@@ -103,7 +122,10 @@ def _window_ranges(offsets, text, start, stop, adaptive=False):
     boundaries = []
     if adaptive:
         starts = [span[0] for span in offsets[start:stop]]
-        for m in re.finditer(r"\n[ \t]*\n|\n(?=#{1,6} )", text):
+        pattern = r"\n[ \t]*\n|\n(?=#{1,6} )"
+        if adaptive == "code":
+            pattern += r"|\n(?=[ \t]*(?:(?:async )?(?:def|function|fn)|class|impl|struct)\s)"
+        for m in re.finditer(pattern, text):
             boundaries.append(start + bisect_right(starts, m.end() + len("passage: ") - 1))
     while start < stop:
         end = min(start + 256, stop)
@@ -130,7 +152,8 @@ def _windows(directory, text):
         return
     prefix = tokenizer.encode("passage:").ids[:-1]
     offsets = enc.offsets
-    adaptive = os.getenv("VEC_WINDOW_POLICY", "fixed") == "markdown"
+    policy = os.getenv("VEC_WINDOW_POLICY", "fixed")
+    adaptive = policy if policy != "fixed" else False
     for start, end in _window_ranges(offsets, text, len(prefix), len(ids) - 1, adaptive):
         yield (
             max(0, offsets[start][0] - len("passage: ")),
@@ -254,7 +277,7 @@ class Index:
         if self.directory:
             stamp = _model_stamp(self.directory)
             policy = os.getenv("VEC_WINDOW_POLICY", "fixed")
-            if policy not in ("fixed", "markdown"):
+            if policy not in ("fixed", "markdown", "code"):
                 raise ValueError("Unknown window policy")
             self.fingerprint = (
                 "e5-v3-"
@@ -433,6 +456,8 @@ class Index:
                 if ranks[key] >= 0.55 * ranks[best]
                 or (key in lexical and key in segmented)
             ][: min(limit, 2 + len(words))]
+            if os.getenv("VEC_MMR") == "1":
+                order = _mmr(order, ranks, cards)
             for key in json.loads(cards[best][6])[:2]:
                 if (allowed is None or key in allowed) and key not in order and (row := self._card(key, level)):
                     cards[key] = row
