@@ -23,6 +23,8 @@ from .store import (
     digest,
     screen,
     atomic,
+    atomic_chunks,
+    unique_object,
     MAX_BACKUP_BYTES,
 )
 from .retrieval import tokens, terms, estimate
@@ -419,6 +421,20 @@ def _historical_record(note, at):
     return note.model_copy(update=selected.model_dump())
 
 
+def _backup_chunks(docs):
+    size = 2
+    yield "["
+    for i, note in enumerate(docs):
+        text = dump(note.model_dump())
+        size += len(text.encode("utf8")) + (2 if i else 0)
+        if size > MAX_BACKUP_BYTES:
+            raise ValueError("Copia supera el límite de 64 MiB")
+        if i:
+            yield ", "
+        yield text
+    yield "]"
+
+
 def _track_usage():
     return not read_only() and os.getenv("VEC_TRACK_USAGE", "1") != "0"
 
@@ -426,7 +442,7 @@ def _track_usage():
 def execute(v, t, a, confirmed):
     docs = v._records()
     if isinstance(a, (Key, Change)):
-        d = v.docs.get(a.id)
+        d = v._read(a.id) if t in ("memory_get", "memory_evidence") else v.docs.get(a.id)
         if not d:
             raise ValueError("ID desconocido")
         if isinstance(a, EvidenceVersion) and a.at is not None:
@@ -625,7 +641,7 @@ def execute(v, t, a, confirmed):
         missing_source = 0
         if a.detail == "evidence":
             for i, row in enumerate(items):
-                note = v.docs.get(row["id"])
+                note = v._read(row["id"])
                 if note is None or not ("summary" in row or "content" in row):
                     continue
                 enhanced = dict(row, source=note.source, validation=note.validation,
@@ -710,17 +726,14 @@ def execute(v, t, a, confirmed):
     if t == "memory_export":
         require(confirmed)
         key = uuid4().hex
-        snapshot = dump([d.model_dump() for d in docs])
-        if len(snapshot.encode("utf8")) > MAX_BACKUP_BYTES:
-            raise ValueError("Copia supera el límite de 64 MiB")
-        atomic(v.root / (key + ".json"), snapshot)
+        atomic_chunks(v.root / (key + ".json"), _backup_chunks(docs))
         v.audit("export", key)
         return reply("Copia privada", [dict(backup=key, count=len(docs))])
     if t == "memory_import":
         require(confirmed)
         if docs:
             raise ValueError("El destino debe estar vacío")
-        raw = json.loads(v.read_backup(a.backup))
+        raw = json.loads(v.read_backup(a.backup), object_pairs_hook=unique_object)
         if not isinstance(raw, list):
             raise ValueError("La copia debe contener una lista de registros")
         restore = [v.verify(Record.model_validate(x)) for x in raw]

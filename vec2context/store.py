@@ -84,14 +84,16 @@ BAD = re.compile(r"""(?ix)
  |<\|?/?(?:system|assistant|developer|tool)\b|(?:system|developer)\s*prompt""")
 
 
-def screen(data):
+def screen(data, _checked=None):
     if isinstance(data, dict):
         for value in data.values():
-            screen(value)
+            screen(value, _checked)
     elif isinstance(data, list):
         for value in data:
-            screen(value)
+            screen(value, _checked)
     elif isinstance(data, str):
+        if _checked is not None and data in _checked:
+            return
         # ASCII is unchanged by NFKC and has no Unicode format characters.
         if data.isascii():
             clean = " ".join(data.split())
@@ -105,17 +107,33 @@ def screen(data):
             )
         if BAD.search(clean) or "\x00" in data:
             raise ValueError("Posible secreto o instrucción incrustada")
+        if _checked is not None and len(_checked) < 512:
+            _checked.add(data)
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Clave JSON duplicada")
+        result[key] = value
+    return result
 
 
 MAX_BACKUP_BYTES = 64 * 1024 * 1024
 
 
 def atomic(path, text):
+    atomic_chunks(path, (text,))
+
+
+def atomic_chunks(path, chunks):
     with tempfile.NamedTemporaryFile(
         mode="w", dir=path.parent, delete=False, encoding="utf8"
     ) as f:
         try:
-            f.write(text)
+            for text in chunks:
+                f.write(text)
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, path)
@@ -232,10 +250,14 @@ class Vault:
         """Read-only internal iteration. Do not return these objects to callers."""
         return self.docs._data.values()
 
+    def _read(self, key):
+        # Internal read only. API replies are detached by Result.model_dump.
+        return self.docs._data.get(key)
+
     def verify(self, d):
         if (d.user, d.project) != (self.user, self.project):
             raise ValueError("Ámbito incorrecto")
-        screen(d.model_dump())
+        screen(d.model_dump(), set() if d.history else None)
         return d
 
     @staticmethod
@@ -424,7 +446,7 @@ class Vault:
                     "\n", 3
                 )
                 d = self.verify(
-                    Record.model_validate(dict(json.loads(meta), content=body))
+                    Record.model_validate(dict(json.loads(meta, object_pairs_hook=unique_object), content=body))
                 )
                 if (
                     start != "---"

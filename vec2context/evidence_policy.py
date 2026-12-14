@@ -18,7 +18,7 @@ import time
 import tomllib
 import sys
 
-from .store import Draft, Vault, atomic, dump
+from .store import Draft, Vault, atomic, dump, unique_object
 from .conflicts import claim
 from .policy_config import option
 
@@ -123,15 +123,6 @@ def _selector_parts(selector):
     return decoded
 
 
-def _unique_object(pairs):
-    obj = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError("Ambiguous duplicate JSON key")
-        obj[key] = value
-    return obj
-
-
 def _scalar_hash(value):
     if type(value) not in {bool, int, float, str, type(None)}:
         raise ValueError("Only scalar values are supported")
@@ -145,7 +136,7 @@ def _scalar_hash(value):
 
 def _selected_hash(raw, selector, format):
     if format == "json":
-        value = json.loads(raw, object_pairs_hook=_unique_object)
+        value = json.loads(raw, object_pairs_hook=unique_object)
     elif format == "toml":
         value = tomllib.loads(raw.decode("utf-8"))
     else:
@@ -174,7 +165,7 @@ def _load(vault):
         raw = stream.read(_MAX_MANIFEST + 1)
     if len(raw) > _MAX_MANIFEST:
         raise ValueError("Oversized evidence manifest")
-    entries = json.loads(raw, object_pairs_hook=_unique_object)
+    entries = json.loads(raw, object_pairs_hook=unique_object)
     if not isinstance(entries, dict) or len(entries) > _MAX_ENTRIES:
         raise ValueError("Invalid evidence manifest")
     for key, row in entries.items():
