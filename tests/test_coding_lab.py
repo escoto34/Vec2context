@@ -114,3 +114,20 @@ def test_grader_preflight_rejects_wrong_runtime():
     assert set(("--unshare-all", "--clearenv", "--disable-userns", "--remount-ro")) <= set(command)
     assert command.count("--ro-bind") == 2
     assert "RLIMIT_NPROC" in command[-1]
+
+
+def test_local_reader_blinding(tmp_path, monkeypatch):
+    from benchmarks.local_reader import run
+    monkeypatch.delenv("VEC_E5_DIR", raising=False)
+
+    def fake(url, key, body):
+        assert url == "http://127.0.0.1:11434/api/chat"
+        assert key is None and body["think"] is False
+        assert len(body["messages"]) == 1
+        assert set(body["messages"][0]) == {"role", "content"}
+        return {"message": {"content": "UNKNOWN"}, "eval_count": 2}
+
+    with pytest.raises(ValueError):
+        run(tmp_path / "remote", "demo:cloud", fake)
+    results = run(tmp_path / "test", "offline", fake)
+    assert all(row["count"] == 29 and row["negative_abstention"] == 1 for row in results.values())
