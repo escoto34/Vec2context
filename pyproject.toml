@@ -1,6 +1,6 @@
 [project]
 name="vec2context"
-version="0.2.0"
+version="0.3.0"
 readme="README.md"
 description="Private hierarchical Markdown memory with hybrid search for MCP clients"
 requires-python=">=3.11"

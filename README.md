@@ -1,6 +1,6 @@
 # Vec2context
 
-Memoria local de proyecto para Codex, Claude Code y clientes MCP por STDIO. La versión 0.2 guarda notas verificables en Markdown y reconstruye búsqueda BM25 y vectorial con SQLite. Funciona en CPU sin cuentas, GPU, servicios residentes ni llamadas de red durante el uso. [English guide](README.en.md).
+Memoria local de proyecto para Codex, Claude Code y clientes MCP por STDIO. La versión 0.3 guarda notas verificables en Markdown y reconstruye búsqueda BM25 y vectorial con SQLite. Funciona en CPU sin cuentas, GPU, servicios residentes ni llamadas de red durante el uso. [English guide](README.en.md).
 
 ## Uso recomendado
 
@@ -21,9 +21,22 @@ vec2context context_retrieve '{"query":"catálogo SQLite","budget":300}'
 vec2context memory_stats
 ```
 
-Copia el ID de 32 caracteres devuelto y usa `vec2context memory_get '{"id":"…"}'` para leer una nota y `memory_evidence` para revisar su origen. Para entradas privadas usa stdin con `-` y evita el historial de la terminal. Para quitar el entorno creado por el instalador ejecuta `deactivate` y `./scripts/uninstall.sh`. Conserva la memoria y la configuración de clientes. En un entorno virtual independiente también puedes instalar la rueda con `uv pip install dist/vec2context-0.2.0-py3-none-any.whl`. El bloqueo transitivo corresponde al instalador desde fuentes.
+Copia el ID de 32 caracteres devuelto y usa `vec2context memory_get '{"id":"…"}'` para leer una nota y `memory_evidence` para revisar su origen. Para entradas privadas usa stdin con `-` y evita el historial de la terminal. Para quitar el entorno creado por el instalador ejecuta `deactivate` y `./scripts/uninstall.sh`. Conserva la memoria y la configuración de clientes. En un entorno virtual independiente también puedes instalar la rueda con `uv pip install dist/vec2context-0.3.0-py3-none-any.whl`. El bloqueo transitivo corresponde al instalador desde fuentes.
 
 El modo ligero predeterminado vectoriza palabras y trigramas. Para semántica entre idiomas en CPU x86 usa `./scripts/install.sh dense`, después `python benchmarks/fetch.py e5 ~/.cache/vec-e5` y `export VEC_E5_DIR="$HOME/.cache/vec-e5"`. Propaga esa variable a todos los procesos del mismo proyecto. La primera consulta con el nuevo motor reindexa los datos. [Comparación y portabilidad](BENCHMARKS.md).
+
+### Actualizar desde 0.2
+
+Detén todos los procesos del ámbito, copia el directorio privado completo y
+actualiza todos los clientes a la vez. La versión 0.3 recupera fusiones,
+importaciones y publicaciones pendientes al abrir. Las versiones anteriores
+desconocen el diario. Abre primero con `memory_stats` antes de volver a una
+versión anterior. Consulta [recuperación](PRODUCTION.md) y
+[resultados de la auditoría](AUDIT_PRODUCTION.md).
+
+Para comprobar sólo lecturas, fija `VEC_MCP_READ_ONLY=1`. Para permitir escrituras
+sin reescribir el historial al leer, fija `VEC_TRACK_USAGE=0`. En ese caso,
+`uses` y `accessed` dejan de cambiar en `memory_get`.
 
 ### Actualizar desde 0.1
 

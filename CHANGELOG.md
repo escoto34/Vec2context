@@ -1,6 +1,12 @@
 # Cambios
 
-## En desarrollo (endurecimiento de producción)
+## 0.3.0
+
+- Diario privado para reanudar lotes Markdown, validación de copias y exportación incremental.
+- Copias bajo demanda, seguimiento de uso reversible y reconciliación opcional por eventos de Linux.
+- Anclas por commit local, reserva basada en salida y perfiles según el límite de herramientas del cliente.
+- Lab incorpora expansión de intención, MMR, fragmentación de código, rutas temáticas y medición INT4.
+- Pilotos locales reproducibles y medidas de escala en [la auditoría](AUDIT_PRODUCTION.md).
 
 - Perfiles MCP con modo de sólo lectura del servidor y bloqueo de checkpoints en hooks.
 - Copias con límite de 64 MiB, validación de IDs únicos y autorización vinculada al contenido.

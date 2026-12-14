@@ -44,8 +44,49 @@ Reindex regenerates derived SQLite. Do not delete Markdown to repair an index.
 Import only into an empty vault with the same UID and project identity, after
 reviewing the JSON. Use the returned backup ID with memory_import and --confirm.
 JSON snapshots are limited to 64 MiB; for larger vaults use an offline directory
-backup. A multi-record operation is not an atomic filesystem transaction;
-keep a backup and inspect the vault after unexpected interruption.
+backup.
+
+### Recovery in 0.3
+
+Use a private local Linux filesystem with reliable locks, atomic rename and
+directory fsync. Upgrade every client together. Merges, imports, skill approval
+and withdrawal write a private redo journal under the scope lock. Allow free
+space for all pending records, the largest replacement and SQLite. A client
+can receive an error even after commit. Stop other clients and reopen with
+`memory_stats` before deciding whether to retry. Recheck the affected IDs and
+versions. Rebuild the index if necessary.
+
+A failed preparation leaves no committed changes. The next opening removes
+`.vec-prepare-v1`. After the rename to `.vec-redo-v1`, opening completes
+verified replacements before exposing any records. A checksum failure, invalid
+scope, unexpected file or external edit blocks replay. Preserve the **entire**
+directory, including hidden files, and compare the affected files to a reviewed
+offline backup in an isolated location before repair. Never delete a pending
+journal to force a restart. Do not downgrade while a journal is pending.
+Direct filesystem readers can see intermediate states. Sidecar evidence,
+single-use grants and the audit log are outside the batch transaction.
+A crash can leave missing audit entries or unreferenced private temporary files.
+
+### Optional file events
+
+Use `uv sync --locked --extra dense --extra events` and launch the persistent
+server with `VEC_FS_EVENTS=1`. This opts into a Linux inotify queue drained by
+the next operation. No daemon, prompts or transcript watcher are involved.
+Missing dependency, incomplete cache, watch loss, overflow, fork, timeout
+(60 seconds), changed scope or rebuild force directory reconciliation.
+External SQLite changes and index-free openings invalidate the shortcut for
+manifest checks. A silent event loss can delay detection until reconciliation.
+Inotify cannot reliably observe changes through mmap, other hard links or
+network filesystems. Keep the default scan when immediate external detection
+matters. Stop clients before manual edits. Force a full validation with
+`memory_reindex`. To disable, unset both cache options and restart.
+
+The default snapshot holds at most 4096 records and 16 MiB of Markdown.
+`VEC_LARGE_CACHE=1` with events increases those bounds to 250000 and 256 MiB.
+Actual process memory can be many times larger. Each opening still allocates
+a mapping, and exact cosine still examines the whole embedding index.
+Use `VEC_TRACK_USAGE=0` to suppress access counter writes on reads. This also
+changes the frequency signal used for skill discovery. Unset to resume tracking.
 
 ## Upgrade and operational checks
 
