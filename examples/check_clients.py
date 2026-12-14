@@ -9,6 +9,9 @@ import tempfile
 
 
 def check_codex():
+    from vec2context.telemetry import publish, codex_sample
+
+
     with subprocess.Popen(
         ["codex", "app-server"],
         stdin=subprocess.PIPE,
@@ -48,6 +51,19 @@ def check_codex():
             names = set(inventory["data"][0]["tools"])
             assert {"memory_store", "context_retrieve"} <= names, names
             print("Codex discovered", len(names), "tools")
+            thread = rpc("thread/start", {"ephemeral": True, "cwd": os.getcwd(),
+                                          "approvalPolicy": "never", "sandbox": "read-only"}, 4)
+            thread_id = thread["thread"]["id"]
+            # Bind this single ephemeral client to a launcher-selected channel.
+            for i, used in enumerate((1, 8192, 15800, 16384)):
+                event = {"method": "thread/tokenUsage/updated", "params": {
+                    "threadId": thread_id, "tokenUsage": {"modelContextWindow": 16384,
+                        "last": {"inputTokens": used, "outputTokens": 0, "totalTokens": used}}}}
+                publish(Path.cwd() / "usage.json", "synthetic", codex_sample(event, thread_id))
+                result = rpc("mcpServer/tool/call", {"threadId": thread_id, "server": "vec2context",
+                             "tool": "context_retrieve", "arguments": {}}, 5+i)
+                assert result["structuredContent"]["ok"] == (used < 15800), result
+            print("Codex thread passed four synthetic budget checks")
         finally:
             process.terminate()
 
@@ -84,7 +100,10 @@ def main():
             CLAUDE_CONFIG_DIR=root,
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
         )
-        Path("config.toml").write_text(examples["codex.config.toml"])
+        config = examples["codex.config.toml"].replace(
+            "env = {", f'env = {{ VEC_HOME = "{root}/vault", VEC_TELEMETRY_FILE = "{root}/usage.json", '
+            'VEC_TELEMETRY_SESSION = "synthetic", ')
+        Path("config.toml").write_text(config)
         Path("hooks.json").write_text(examples["codex.hooks.json"])
         Path("settings.json").write_text(examples["claude.hooks.json"])
         signal.alarm(50)
