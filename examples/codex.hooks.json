@@ -1,0 +1,71 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ],
+        "matcher": "^mcp__vec2context__memory_(store|update)$"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook codex",
+            "timeout": 8
+          }
+        ]
+      }
+    ]
+  }
+}

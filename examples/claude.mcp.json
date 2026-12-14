@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "vec2context": {
+      "command": "/absolute/path/.venv/bin/vec2context",
+      "args": ["serve"],
+      "env": {"VEC_PROJECT": "/absolute/path"}
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "0.8": {
+    "correct_top1": 7,
+    "false_hits": 2
+  },
+  "0.81": {
+    "correct_top1": 7,
+    "false_hits": 0
+  },
+  "0.82": {
+    "correct_top1": 7,
+    "false_hits": 0
+  },
+  "0.83": {
+    "correct_top1": 6,
+    "false_hits": 0
+  },
+  "0.84": {
+    "correct_top1": 4,
+    "false_hits": 0
+  },
+  "0.85": {
+    "correct_top1": 1,
+    "false_hits": 0
+  }
+}
