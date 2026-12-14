@@ -251,7 +251,7 @@ class Review:
         self.cached_bytes = 0
         self.entries = None
         self.root = None
-        self.disputed = _disputed(vault.docs.values(), candidates)
+        self.disputed = _disputed(vault._records(), candidates)
         try:
             self.entries = _load(vault)
             if self.entries:

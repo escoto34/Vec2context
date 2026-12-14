@@ -10,6 +10,7 @@ import stat
 import tempfile
 import time
 import unicodedata
+from collections.abc import MutableMapping
 from contextlib import contextmanager, closing
 from dataclasses import dataclass
 from threading import Lock
@@ -148,6 +149,47 @@ def _signature(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+class _Documents(MutableMapping):
+    """Isolate mutable values only when accessed by a Vault consumer."""
+
+    def __init__(self):
+        self._data = {}
+        self._shared = set()
+
+    def __len__(self):
+        return len(self._data)
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __getitem__(self, key):
+        if key in self._shared:
+            self._data[key] = self._data[key].model_copy(deep=True)
+            self._shared.remove(key)
+        return self._data[key]
+
+    def __setitem__(self, key, value):
+        self._shared.discard(key)
+        self._data[key] = value
+
+    def __delitem__(self, key):
+        self._shared.discard(key)
+        del self._data[key]
+
+
+class _Snapshot(dict):
+    watch = None
+    size = 0
+    limits = None
+
+
+def _index_stamp(path, fingerprint):
+    try:
+        return fingerprint, _signature(path.stat(follow_symlinks=False))
+    except FileNotFoundError:
+        return None
+
+
 _snapshot: tuple[Path, dict[str, _CachedNote]] | None = None
 
 
@@ -157,7 +199,7 @@ def _take_snapshot(root, enabled):
         previous, _snapshot = _snapshot, None
     if enabled and previous is not None and previous[0] == root:
         return previous[1]
-    return {}
+    return _Snapshot()
 
 
 def _publish_snapshot(root, notes):
@@ -180,10 +222,14 @@ class Vault:
             or self.root.stat().st_mode & 0o077
         ):
             raise PermissionError("Directorio privado requerido (0700)")
-        self.docs = {}
+        self.docs = _Documents()
         self._dirty: set[str] = set()
-        self._cache: dict[str, _CachedNote] = {}
+        self._cache = _Snapshot()
         self._warm = False
+
+    def _records(self):
+        """Read-only internal iteration. Do not return these objects to callers."""
+        return self.docs._data.values()
 
     def verify(self, d):
         if (d.user, d.project) != (self.user, self.project):
@@ -201,7 +247,12 @@ class Vault:
         atomic(self.root / (d.id + ".md"), self.markdown(self.verify(d)))
         self.docs[d.id] = d
         self._dirty.add(d.id)
-        self._cache.pop(d.id, None)
+        self._forget(d.id)
+
+    def _forget(self, key):
+        note = self._cache.pop(key, None)
+        if note:
+            self._cache.size -= note.signature[2]
 
     def read_backup(self, key):
         path = self.root / (key + ".json")
@@ -226,7 +277,7 @@ class Vault:
         (self.root / (key + ".md")).unlink()
         del self.docs[key]
         self._dirty.add(key)
-        self._cache.pop(key, None)
+        self._forget(key)
         self.audit("delete", key)
 
     @contextmanager
@@ -254,16 +305,43 @@ class Vault:
             scope = self.root.resolve()
             previous = _take_snapshot(scope, enabled and not rebuild)
             self._warm = bool(previous)
-            self.docs = {}
+            self.docs = _Documents()
             self._dirty.clear()
-            self._cache = {}
+            self._cache = _Snapshot()
             try:
                 from .journal import recover
 
                 recover(self)
-                self.docs.clear()
+                self.docs = _Documents()
                 self._dirty.clear()
-                self._load_notes(previous, enabled)
+                from .events import refresh
+
+                events = enabled and os.getenv("VEC_FS_EVENTS") == "1"
+                limits = (_CACHE_MAX_NOTES, _CACHE_MAX_BYTES)
+                if events and os.getenv("VEC_LARGE_CACHE") == "1":
+                    limits = (250_000, 256 * 1024 * 1024)
+                old_watch = previous.watch if previous.limits == limits else None
+                watch, changes = refresh(old_watch, scope) if events else (None, None)
+                self._cache.limits = limits
+                if changes is None:
+                    self._load_notes(previous, enabled)
+                else:
+                    self._cache = previous
+                    for name in sorted(changes):
+                        path = scope / name
+                        if name.endswith(".md"):
+                            self._forget(name[:-3])
+                        if os.path.lexists(path):
+                            self._load_entry(path, {}, enabled)
+                    for key, note in self._cache.items():
+                        self.docs._data[key] = note.record
+                        self.docs._shared.add(key)
+                if len(self._cache) != len(self.docs):
+                    watch = None
+                self._cache.watch = watch
+                stamp = watch.index if watch else None
+                if watch:
+                    watch.index = None
                 if not index:
                     yield self
                     if enabled:
@@ -294,67 +372,78 @@ class Vault:
                             db, shared=True, quantized=backend == "hnsw-int8"))
                     else:
                         raise ValueError("Unknown vector backend")
-                    self.sync(cached=True)
+                    if (changes is not None and not rebuild and stamp is not None
+                            and stamp == _index_stamp(path, self.index.fingerprint)):
+                        keys = {name[:-3] for name in changes if name.endswith(".md")}
+                        if keys:
+                            self.sync(keys, cached=True)
+                    else:
+                        self.sync(cached=True)
                     yield self
                     if self._dirty:
                         self.sync(self._dirty)
+                if watch:
+                    watch.index = _index_stamp(path, self.index.fingerprint)
                 # Publish only after the index transaction commits. Any error
                 # discards the borrowed snapshot, forcing full validation next time.
                 if enabled:
                     _publish_snapshot(scope, self._cache)
             finally:
-                self._cache = {}
+                self._cache = _Snapshot()
 
     def _load_notes(self, previous, enabled):
-        cached_bytes = 0
         with os.scandir(self.root) as entries:
             for entry in entries:
-                if entry.is_symlink():
-                    raise ValueError("Enlace simbólico en ámbito privado")
-                if not entry.name.endswith(".md"):
-                    if (entry.name in {"events.jsonl", "grant", "index.sqlite", "index.sqlite-wal",
-                                       "index.sqlite-shm", "index.sqlite-journal"}
-                            or entry.name.endswith(".json")) and not entry.is_file(follow_symlinks=False):
-                        raise ValueError("Archivo especial en ámbito privado")
-                    continue
-                key = entry.name[:-3]
-                try:
-                    info = entry.stat(follow_symlinks=False)
-                    if not stat.S_ISREG(info.st_mode):
-                        raise ValueError
-                    signature = _signature(info)
-                    note = previous.get(key)
-                    hit = note is not None and note.signature == signature
-                    if not hit:
-                        path = Path(entry.path)
-                        start, meta, sep, body = path.read_text(encoding="utf8").split(
-                            "\n", 3
-                        )
-                        d = self.verify(
-                            Record.model_validate(dict(json.loads(meta), content=body))
-                        )
-                        if (
-                            start != "---"
-                            or sep != "---"
-                            or key != d.id
-                            or signature != _signature(path.stat(follow_symlinks=False))
-                        ):
-                            raise ValueError
-                        note = _CachedNote(signature, d)
-                    # Do not expose the cached Pydantic model or its mutable lists.
-                    keep = (
-                        enabled
-                        and len(self._cache) < _CACHE_MAX_NOTES
-                        and cached_bytes + info.st_size <= _CACHE_MAX_BYTES
-                    )
-                    if keep:
-                        self._cache[key] = note
-                        cached_bytes += info.st_size
-                    self.docs[key] = (
-                        note.record.model_copy(deep=True) if keep or hit else note.record
-                    )
-                except (ValueError, TypeError, ValidationError):
-                    raise ValueError("Markdown inválido o inseguro") from None
+                self._load_entry(entry, previous, enabled)
+
+    def _load_entry(self, entry, previous, enabled):
+        if entry.is_symlink():
+            raise ValueError("Enlace simbólico en ámbito privado")
+        if not entry.name.endswith(".md"):
+            if (entry.name in {"events.jsonl", "grant", "index.sqlite", "index.sqlite-wal",
+                               "index.sqlite-shm", "index.sqlite-journal"}
+                    or entry.name.endswith(".json")) and not stat.S_ISREG(entry.stat(follow_symlinks=False).st_mode):
+                raise ValueError("Archivo especial en ámbito privado")
+            return
+        key = entry.name[:-3]
+        try:
+            info = entry.stat(follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError
+            signature = _signature(info)
+            note = previous.get(key)
+            hit = note is not None and note.signature == signature
+            if not hit:
+                path = entry if isinstance(entry, Path) else Path(entry.path)
+                start, meta, sep, body = path.read_text(encoding="utf8").split(
+                    "\n", 3
+                )
+                d = self.verify(
+                    Record.model_validate(dict(json.loads(meta), content=body))
+                )
+                if (
+                    start != "---"
+                    or sep != "---"
+                    or key != d.id
+                    or signature != _signature(path.stat(follow_symlinks=False))
+                ):
+                    raise ValueError
+                note = _CachedNote(signature, d)
+            # Do not expose the cached Pydantic model or its mutable lists.
+            keep = (
+                enabled
+                and len(self._cache) < self._cache.limits[0]
+                and self._cache.size + info.st_size <= self._cache.limits[1]
+            )
+            if keep:
+                self._cache[key] = note
+                self._cache.size += info.st_size
+            self.docs._data[key] = note.record
+            if keep or hit:
+                self.docs._shared.add(key)
+        except (ValueError, TypeError, ValidationError):
+            raise ValueError("Markdown inválido o inseguro") from None
+
 
     def duplicate_index_ready(self):
         # A one-shot CLI should avoid paying the extra build cost. Large scopes
@@ -376,7 +465,7 @@ class Vault:
         changed = []
         if keys is None:
             old = dict(self.db.execute("SELECT * FROM manifest"))
-            docs = self.docs.items()
+            docs = self.docs._data.items()
         else:
             old = {}
             for key in keys:
@@ -385,7 +474,7 @@ class Vault:
                 ).fetchone()
                 if row is not None:
                     old[key] = row[0]
-            docs = ((key, self.docs.get(key)) for key in sorted(keys))
+            docs = ((key, self.docs._data.get(key)) for key in sorted(keys))
         fingerprint = self.index.fingerprint
         excluded = {"history", "uses", "accessed", "conflicts"}
         for key, d in docs:

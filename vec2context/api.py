@@ -229,7 +229,7 @@ def same(a, b):
 
 def groups(v):
     buckets = defaultdict(list)
-    for d in v.docs.values():
+    for d in v._records():
         if (
             d.level in (2, 3)
             and d.validation == "verified"
@@ -339,7 +339,7 @@ def resume_checkpoint(v, a, d):
     if tokens(dump([selected])) > a.budget:
         return reply("Presupuesto insuficiente para el checkpoint", ok=False)
     # Reserve the exact checkpoint first, but return critical rules ahead of it.
-    critical = sorted((note for note in v.docs.values()
+    critical = sorted((note for note in v._records()
                        if note.level == 0 and note.status == "active"
                        and note.validation != "hypothesis" and note.confidence >= 0.5),
                       key=lambda note: (note.updated, note.id), reverse=True)
@@ -419,8 +419,12 @@ def _historical_record(note, at):
     return note.model_copy(update=selected.model_dump())
 
 
+def _track_usage():
+    return not read_only() and os.getenv("VEC_TRACK_USAGE", "1") != "0"
+
+
 def execute(v, t, a, confirmed):
-    docs = v.docs.values()
+    docs = v._records()
     if isinstance(a, (Key, Change)):
         d = v.docs.get(a.id)
         if not d:
@@ -552,7 +556,7 @@ def execute(v, t, a, confirmed):
             page = read_page(d, a, review)
             if page is None:
                 return reply("Presupuesto insuficiente para una página", ok=False)
-            if a.offset == 0 and not read_only():
+            if a.offset == 0 and _track_usage():
                 v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
             return reply("Datos sin autoridad", [page])
         row = dict(
@@ -563,7 +567,7 @@ def execute(v, t, a, confirmed):
             row["review"] = review
         if a.budget is not None and tokens(dump([row])) > a.budget:
             return reply("Memoria supera presupuesto; no se ha leído el cuerpo", ok=False)
-        if not read_only():
+        if _track_usage():
             v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
         return reply("Datos sin autoridad", [row])
     if isinstance(a, Query):
@@ -824,7 +828,7 @@ def _call(tool, args, confirmed=False, grant=False):
                         d.version,
                         digest(dump(d.model_dump(exclude={"uses", "accessed"}))),
                     )
-                    for d in v.docs.values()
+                    for d in v._records()
                 )
                 # The reviewed backup bytes are part of an import authorization.
                 # A file replacement must not inherit an earlier grant.
