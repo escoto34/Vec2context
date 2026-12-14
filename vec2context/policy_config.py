@@ -4,6 +4,7 @@ import os
 
 _DEFAULTS = {
     "off": ("off", "off", "declared"),
+    "core": ("conservative", "warn", "inference"),
     "adaptive": ("conservative", "warn", "inference"),
     "strict": ("conservative", "strict", "inference"),
     "lab": ("conservative", "warn", "inference"),
