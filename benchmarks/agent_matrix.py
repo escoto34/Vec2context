@@ -41,6 +41,8 @@ _COMPARISONS = {
     **_ARMS,
     "empty": {"mcp": False, "env": {}},
     "core": {"mcp": True, "env": dict(_LAB, VEC_CONTEXT_POLICY="core", VEC_RELATION_DEPTH="0")},
+    "host_only": {"mcp": True, "host_only": True,
+                  "env": dict(_LAB, VEC_CONTEXT_POLICY="core", VEC_RELATION_DEPTH="0")},
     "focus": {"mcp": True, "env": dict(_LAB, VEC_INTENT_FOCUS="1")},
 }
 

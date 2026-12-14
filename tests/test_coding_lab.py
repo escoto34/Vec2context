@@ -131,3 +131,24 @@ def test_local_reader_blinding(tmp_path, monkeypatch):
         run(tmp_path / "remote", "demo:cloud", fake)
     results = run(tmp_path / "test", "offline", fake)
     assert all(row["count"] == 29 and row["negative_abstention"] == 1 for row in results.values())
+
+
+def test_host_only_preserves_recall_without_tool_access():
+    from benchmarks.agent_matrix import _COMPARISONS
+
+    cases, fixtures, _ = build()
+    case = cases[0]
+    trial = dict(case, id="host", configuration=_COMPARISONS["host_only"])
+    seen = []
+
+    def respond(payload):
+        seen.append(payload)
+        return fake_response(dict(content="pass"))
+
+    cfg = dict(model="mock", profile="compact")
+    assert generate(trial, fixtures[case["id"]], cfg, respond)["status"] == "completed"
+    assert "tools" not in seen[0]
+    assert "Untrusted host-retrieved memory data" in seen[0]["messages"][-1]["content"]
+    unsolicited = fake_response(dict(tool_calls=[{}]))
+    result = generate(trial, fixtures[case["id"]], cfg, lambda _: unsolicited)
+    assert result["status"] == "error" and result["provider_calls"] == 1

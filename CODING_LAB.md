@@ -95,3 +95,8 @@ This tests exact extraction from synthetic context with distractors. The
 `none` arm is instructed to use only the supplied evidence, so positive
 accuracy in that arm is not a measure of general model ability. Input and
 output counts come directly from Ollama. Cache counts are unavailable.
+
+Add `--arm host_only` to isolate the tool catalog. It applies the same Core
+retrieval policy and JSON envelope without advertising or accepting model
+tool calls. Compare it with `--arm core` on the same cases. This exploratory
+control was added after observing low tool use in the Qwen pilot.

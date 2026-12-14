@@ -90,8 +90,9 @@ def generate(trial,fixture,config,request):
                 tools=[]
                 surface=None
                 if active:
-                    surface=ToolSurface(config['profile'],host_control=False)
-                    tools=[dict(type='function',function=dict(name=t['name'],description=t['description'],parameters=t['inputSchema'])) for t in surface.catalog() if t['name'] in ALLOWED]
+                    if not trial['configuration'].get('host_only'):
+                        surface=ToolSurface(config['profile'],host_control=False)
+                        tools=[dict(type='function',function=dict(name=t['name'],description=t['description'],parameters=t['inputSchema'])) for t in surface.catalog() if t['name'] in ALLOWED]
                     plan=configured_plan(trial['prompt'],config['profile'])
                     if plan:
                         data=safe('context_retrieve',dict(query=plan.query,budget=plan.budget,limit=plan.limit))
@@ -116,6 +117,8 @@ def generate(trial,fixture,config,request):
                     if not tc:
                         state.update(status='completed',code=code_only(msg.get('content')))
                         break
+                    if not tools:
+                        raise ValueError('Unsolicited tool call')
                     if len(tc)>8:
                         raise ValueError('Too many tool calls')
                     messages.append(dict(role='assistant',content=msg.get('content'),tool_calls=tc))
