@@ -54,3 +54,20 @@ def test_failures_are_counted_not_dropped():
     summary = score(design, measured)
     assert summary["small"]["lab"]["success_rate"] == .5
     assert summary["small"]["lab"]["paired"]["native"]["success_losses"] == 1
+
+
+def test_empty_core_and_focus_controls():
+    case = dict(id="task", prompt="Review policy", history=["unseen prior decision"],
+                fixture="sample", checks=["result"])
+    trials, _, design = prepare([case], ["small"], ["empty", "core", "focus"], 1, 42)
+    rows = {row["id"]: row for row in trials}
+    cases = {row["arm"]: rows[row["id"]] for row in design}
+    assert cases["empty"]["history"] == []
+    assert not cases["empty"]["configuration"]["mcp"]
+    assert cases["core"]["configuration"]["env"]["VEC_CONTEXT_POLICY"] == "core"
+    assert cases["focus"]["configuration"]["env"]["VEC_INTENT_FOCUS"] == "1"
+    measured = results(design)
+    measured[0]["status"] = "error"
+    result = score(design, measured)["small"]["empty"]
+    assert result["p99_seconds"] == 1
+    assert result["errors"] == 1

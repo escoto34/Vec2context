@@ -74,3 +74,24 @@ disables nested user namespaces and limits CPU time, address space, files and
 processes. Record the system Python and Bubblewrap versions with each run.
 No installation or change to OS policies is performed. The runner stops before
 generation if its preflight fails.
+
+### Additional controls and local readers
+
+For a separate paired pilot use
+`PYTHONPATH=. python benchmarks/coding_lab.py prepare contrast --model slot --pilot --repeats 1 --arm empty --arm core --arm focus`.
+Use the same runner and scorer with the new directory. The eight default arms
+remain unchanged. `empty` supplies no history and no tools, `core` supplies the
+Core policy, and `focus` enables intent expansion in Lab. Keep a fixed model
+and profile. A separate run can have different cache state or machine load.
+The p95/p99 estimates use nearest rank, so ten samples report the maximum
+for both. Duration includes provider requests and excludes container grading.
+
+For a three-arm lookup pilot with a local Ollama installation, run
+`PYTHONPATH=. python benchmarks/local_reader.py NEW_DIRECTORY INSTALLED_LOCAL_TAG`.
+Keep the directory private outside the checkout. Verify that the model is
+local before invocation. Requests use loopback, no API key, a single message,
+no tools, temperature zero, seed 2026, a 64-token limit and thinking disabled.
+This tests exact extraction from synthetic context with distractors. The
+`none` arm is instructed to use only the supplied evidence, so positive
+accuracy in that arm is not a measure of general model ability. Input and
+output counts come directly from Ollama. Cache counts are unavailable.

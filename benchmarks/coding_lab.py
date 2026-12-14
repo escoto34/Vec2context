@@ -11,7 +11,7 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from benchmarks.agent_matrix import _ARMS, prepare, _write
+from benchmarks.agent_matrix import _ARMS, _COMPARISONS, prepare, _write
 
 FAMILIES = (
     ('auth','session_valid(age)','Authentication policy','Session lifetime is {a} seconds.','Expiry boundary','A session at the lifetime limit or with negative age is invalid.','Implement the sign-in expiry check.','Implementa la caducidad del login.',lambda x,a,b: 0<=x<a),
@@ -51,7 +51,7 @@ def build():
     return cases,fixtures,oracle
 
 
-def write_corpus(path, models, repeats=10, seed=2026, pilot=False):
+def write_corpus(path, models, repeats=10, seed=2026, pilot=False, arms=None):
     cases, fixtures, oracle = build()
     if pilot:
         cases = [case for case in cases if case["id"].endswith("-00")]
@@ -64,7 +64,7 @@ def write_corpus(path, models, repeats=10, seed=2026, pilot=False):
         for key,value in values.items():
             (path/name/(key+'.json')).write_text(json.dumps(value,ensure_ascii=False),encoding='utf8')
     _write(path/'cases.jsonl',cases)
-    runner, grader, design = prepare(cases, models, list(_ARMS), repeats, seed)
+    runner, grader, design = prepare(cases, models, arms or list(_ARMS), repeats, seed)
     for name, rows in [('runner',runner),('grader',grader),('design',design)]:
         _write(path/(name+'.jsonl'),rows)
     return len(runner)
@@ -169,12 +169,13 @@ def main():
     gen.add_argument('output',type=Path)
     gen.add_argument('--model',action='append',required=True)
     gen.add_argument('--repeats',type=int,default=10)
+    gen.add_argument('--arm', action='append', choices=list(_COMPARISONS))
     gen.add_argument('--pilot',action='store_true',help='One variant per family; not confirmatory evidence')
     sub.add_parser('retrieval')
     sub.add_parser('risks')
     args=p.parse_args()
     if args.command=='prepare':
-        print(f'Prepared {write_corpus(args.output,args.model,args.repeats,pilot=args.pilot)} trials, not executed.')
+        print(f'Prepared {write_corpus(args.output,args.model,args.repeats,pilot=args.pilot,arms=args.arm)} trials, not executed.')
     else:
         print(json.dumps(risk_benchmark() if args.command == "risks" else retrieval_benchmark(),indent=2))
 

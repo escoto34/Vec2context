@@ -37,6 +37,14 @@ _ARMS = {
 }
 
 
+_COMPARISONS = {
+    **_ARMS,
+    "empty": {"mcp": False, "env": {}},
+    "core": {"mcp": True, "env": dict(_LAB, VEC_CONTEXT_POLICY="core", VEC_RELATION_DEPTH="0")},
+    "focus": {"mcp": True, "env": dict(_LAB, VEC_INTENT_FOCUS="1")},
+}
+
+
 def _rows(path):
     with Path(path).open(encoding="utf8") as stream:
         return [json.loads(line) for line in stream if line.strip()]
@@ -71,7 +79,7 @@ def prepare(cases, models, arms, repeats, seed):
     _unique([c["id"] for c in cases], "case IDs")
     _unique(models, "model IDs")
     _unique(arms, "arms")
-    if set(arms) - _ARMS.keys() or type(repeats) is not int or not 1 <= repeats <= 30:
+    if set(arms) - _COMPARISONS.keys() or type(repeats) is not int or not 1 <= repeats <= 30:
         raise ValueError("Unknown arm or invalid repetition count")
     runner, grader, design = [], [], []
     for model in models:
@@ -80,8 +88,8 @@ def prepare(cases, models, arms, repeats, seed):
                 for arm in arms:
                     material = json.dumps([seed, model, case["id"], repetition, arm])
                     trial = hashlib.sha256(material.encode()).hexdigest()[:24]
-                    runner.append(dict(id=trial, model=model, configuration=_ARMS[arm],
-                                       fixture=case["fixture"], history=case["history"], prompt=case["prompt"]))
+                    runner.append(dict(id=trial, model=model, configuration=_COMPARISONS[arm],
+                                       fixture=case["fixture"], history=[] if arm == "empty" else case["history"], prompt=case["prompt"]))
                     grader.append(dict(id=trial, fixture=case["fixture"], checks=case["checks"]))
                     design.append(dict(id=trial, model=model, case=case["id"], repetition=repetition,
                                        arm=arm, checks=case["checks"]))
@@ -112,7 +120,7 @@ def _measurement(row, expected):
     cached = row.get("cached_input_tokens")
     if cached is not None and (type(cached) is not int or row["input_tokens"] is None or not 0 <= cached <= row["input_tokens"]):
         raise ValueError("Cache tokens must be a subset of measured input")
-    return dict(success=row["status"] == "completed" and all(checks.values()),
+    return dict(status=row["status"], success=row["status"] == "completed" and all(checks.values()),
                 checks=mean(checks.values()), input_tokens=row["input_tokens"],
                 output_tokens=row["output_tokens"], tool_errors=row["tool_errors"],
                 duration_seconds=duration, cached_input_tokens=cached)
@@ -139,7 +147,13 @@ def score(design, results):
     for (model, arm), values in sorted(groups.items()):
         rows = list(values.values())
         n = len(rows)
+        durations = sorted(r["duration_seconds"] for r in rows)
         summaries.setdefault(model, {})[arm] = {
+            "p95_seconds": durations[math.ceil(.95*n)-1],
+            "p99_seconds": durations[math.ceil(.99*n)-1],
+            "total_seconds": sum(durations),
+            "errors": sum(r["status"] == "error" for r in rows),
+            "timeouts": sum(r["status"] == "timeout" for r in rows),
             "trials": n, "success_rate": mean(r["success"] for r in rows),
             "check_pass_rate": mean(r["checks"] for r in rows),
             "mean_input_tokens": _measured_mean(rows, "input_tokens"),
@@ -152,7 +166,7 @@ def score(design, results):
                                          if all(r["cached_input_tokens"] is not None for r in rows) else None),
             "paired": {},
         }
-        for baseline in ("native", "base", "lab"):
+        for baseline in ("native", "base", "lab", "empty", "core"):
             other = groups.get((model, baseline))
             if arm == baseline or other is None:
                 continue
@@ -179,7 +193,7 @@ def main():
     p.add_argument("cases", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--model", action="append", required=True)
-    p.add_argument("--arm", action="append", choices=list(_ARMS))
+    p.add_argument("--arm", action="append", choices=list(_COMPARISONS))
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--seed", type=int, default=2026)
     p = sub.add_parser("score")
