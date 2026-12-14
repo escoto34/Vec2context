@@ -154,7 +154,7 @@ class _Documents(MutableMapping):
 
     def __init__(self):
         self._data = {}
-        self._shared = set()
+        self._owned = set()
 
     def __len__(self):
         return len(self._data)
@@ -163,17 +163,17 @@ class _Documents(MutableMapping):
         return iter(self._data)
 
     def __getitem__(self, key):
-        if key in self._shared:
+        if key not in self._owned:
             self._data[key] = self._data[key].model_copy(deep=True)
-            self._shared.remove(key)
+            self._owned.add(key)
         return self._data[key]
 
     def __setitem__(self, key, value):
-        self._shared.discard(key)
+        self._owned.add(key)
         self._data[key] = value
 
     def __delitem__(self, key):
-        self._shared.discard(key)
+        self._owned.discard(key)
         del self._data[key]
 
 
@@ -181,6 +181,7 @@ class _Snapshot(dict):
     watch = None
     size = 0
     limits = None
+    records = None
 
 
 def _index_stamp(path, fingerprint):
@@ -327,17 +328,21 @@ class Vault:
                     self._load_notes(previous, enabled)
                 else:
                     self._cache = previous
+                    self.docs._data = previous.records.copy()
                     for name in sorted(changes):
                         path = scope / name
                         if name.endswith(".md"):
                             self._forget(name[:-3])
+                            self.docs._data.pop(name[:-3], None)
                         if os.path.lexists(path):
                             self._load_entry(path, {}, enabled)
-                    for key, note in self._cache.items():
-                        self.docs._data[key] = note.record
-                        self.docs._shared.add(key)
                 if len(self._cache) != len(self.docs):
                     watch = None
+                if watch is None:
+                    self._cache.records = None
+                elif changes is None or any(name.endswith(".md") for name in changes):
+                    # Keep an isolated mapping; exposing a note copies only its value.
+                    self._cache.records = self.docs._data.copy()
                 self._cache.watch = watch
                 stamp = watch.index if watch else None
                 if watch:
@@ -439,8 +444,8 @@ class Vault:
                 self._cache[key] = note
                 self._cache.size += info.st_size
             self.docs._data[key] = note.record
-            if keep or hit:
-                self.docs._shared.add(key)
+            if not (keep or hit):
+                self.docs._owned.add(key)
         except (ValueError, TypeError, ValidationError):
             raise ValueError("Markdown inválido o inseguro") from None
 
