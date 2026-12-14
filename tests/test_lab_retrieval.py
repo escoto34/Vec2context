@@ -43,3 +43,26 @@ def test_int4():
     np.testing.assert_allclose(int4_scores(packed, scale, data[0]), data @ data[0])
     with pytest.raises(ValueError):
         pack_int4(data[:, :-1])
+
+
+def test_topic_switch_and_small_vault_fallback(tmp_path, monkeypatch):
+    from vec2context import call, experimental_routing
+    monkeypatch.setenv("VEC_HOME", str(tmp_path))
+    monkeypatch.delenv("VEC_E5_DIR", raising=False)
+    call("memory_store", dict(title="Archive", content="Catalog retention for snapshots.",
+                              tags=["archive database"], evidence=["fixture"], source="test"))
+    original = experimental_routing.search_routed
+    routes = []
+
+    def trace(*args, **kwargs):
+        result = original(*args, **kwargs)
+        routes.append(result[1])
+        return result
+
+    monkeypatch.setattr(experimental_routing, "search_routed", trace)
+    for policy in ("off", "auto", "topic"):
+        monkeypatch.setenv("VEC_TOPIC_ROUTING", policy)
+        assert call("memory_search", {"query": "archive database"})["items"]
+    assert routes == ["topic"]
+    assert call("context_retrieve", {"query": "snapshots"})["items"]
+    assert routes[-1] == "global"

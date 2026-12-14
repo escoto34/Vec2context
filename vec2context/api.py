@@ -621,9 +621,17 @@ def execute(v, t, a, confirmed):
         root_limit = max(1, a.limit - depth * 2) if depth else a.limit
         overflow = []
         if a.query and len(items) < a.limit and tokens(dump(items)) < a.budget:
-            for row in v.index.search(
-                a.query, budget=a.budget, limit=a.limit, level=a.level
-            ):
+            options = dict(budget=a.budget, limit=a.limit, level=a.level)
+            route = os.getenv("VEC_TOPIC_ROUTING", "off")
+            if route not in ("off", "auto", "topic"):
+                raise ValueError("Unknown topic routing policy")
+            if route == "topic" or (route == "auto" and len(docs) >= 1000):
+                from .experimental_routing import search_routed
+
+                ranked, _ = search_routed(v.index, a.query, **options)
+            else:
+                ranked = v.index.search(a.query, **options)
+            for row in ranked:
                 if any(r["id"] == row["id"] for r in items):
                     continue
                 if len(items) < root_limit and tokens(dump(items + [row])) <= a.budget:

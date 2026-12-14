@@ -479,9 +479,10 @@ class Index:
                 for key in order
                 if ranks[key] >= 0.55 * ranks[best]
                 or (key in lexical and key in segmented)
-            ][: min(limit, 2 + len(words))]
+            ]
             if os.getenv("VEC_MMR") == "1":
                 order = _mmr(order, ranks, cards)
+            order = order[: min(limit, 2 + len(words))]
             for key in json.loads(cards[best][6])[:2]:
                 if (allowed is None or key in allowed) and key not in order and (row := self._card(key, level)):
                     cards[key] = row
