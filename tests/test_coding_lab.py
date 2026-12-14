@@ -103,3 +103,14 @@ def test_policy_risks_are_separate():
     assert r['stale']['strict']['unchanged_allowed'] == 10
     assert r['writes']['declared']['self_verified'] == 10
     assert r['writes']['inference']['self_verified'] == 0
+
+
+def test_grader_preflight_rejects_wrong_runtime():
+    from benchmarks.coding_runner import preflight, _bubblewrap
+    for engine, image in (("bwrap", "image"), ("docker", None), ("arbitrary", "image")):
+        with pytest.raises(ValueError):
+            preflight(engine, image)
+    command = _bubblewrap("pass")
+    assert set(("--unshare-all", "--clearenv", "--disable-userns", "--remount-ro")) <= set(command)
+    assert command.count("--ro-bind") == 2
+    assert "RLIMIT_NPROC" in command[-1]

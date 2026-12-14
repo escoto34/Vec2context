@@ -153,11 +153,45 @@ with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.St
 print(json.dumps(results,allow_nan=False))'''
 
 
+def _bubblewrap(program):
+    # Opt-in Arch Linux runner. Only interpreter and system libraries are visible.
+    # No proc, host home, corpus, workspace, secrets, or writable mount.
+    return [
+        "bwrap", "--unshare-all", "--unshare-user", "--disable-userns",
+        "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--clearenv",
+        "--ro-bind", "/usr/lib", "/usr/lib", "--symlink", "usr/lib", "/lib64",
+        "--symlink", "usr/lib", "/lib", "--ro-bind", "/usr/bin/python3", "/usr/bin/python3",
+        "--remount-ro", "/", "/usr/bin/python3", "-I", "-S", "-c",
+        """import resource
+for limit, size in [(resource.RLIMIT_CPU, 3), (resource.RLIMIT_AS, 134217728),
+                    (resource.RLIMIT_FSIZE, 0), (resource.RLIMIT_CORE, 0),
+                    (resource.RLIMIT_NPROC, 0), (resource.RLIMIT_NOFILE, 16)]:
+    resource.setrlimit(limit, (size, size))
+""" + program,
+    ]
+
+
+def preflight(engine, image):
+    if engine == "bwrap":
+        if image:
+            raise ValueError("Bubblewrap uses the local Arch Python runtime")
+        subprocess.run(_bubblewrap("""import os, json
+assert not any(os.path.exists(p) for p in ['/home', '/proc', '/tmp', '/run', '/etc'])
+assert not os.environ.get('VEC_HOME')
+assert os.statvfs('/').f_flag & os.ST_RDONLY
+"""), check=True, timeout=10)
+    else:
+        if engine not in ("docker", "podman") or not image:
+            raise ValueError("An installed container image is required")
+        subprocess.run([engine,'image','inspect',image],stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL,check=True,timeout=15)
+
+
 def container_grade(code,oracle,engine,image,timeout=20):
     name='vec2context-grade-'+uuid4().hex
     inputs={k:[x for x,_ in rows] for k,rows in oracle['groups'].items()}
     expected={k:[y for _,y in rows] for k,rows in oracle['groups'].items()}
-    args=[engine,'run','--rm','--pull=never','--name',name,'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--memory=128m','--cpus=1','--pids-limit=32','--user=65534:65534','-i',image,'python','-I','-c',_GRADER]
+    args=_bubblewrap(_GRADER) if engine == 'bwrap' else [engine,'run','--rm','--pull=never','--name',name,'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--memory=128m','--cpus=1','--pids-limit=32','--user=65534:65534','-i',image,'python','-I','-c',_GRADER]
     def equal(x,y):
         return type(x) is type(y) and x==y
     try:
@@ -187,7 +221,8 @@ def container_grade(code,oracle,engine,image,timeout=20):
                 if proc.poll() is None:
                     proc.kill()
                     proc.wait()
-                    subprocess.run([engine,'rm','-f',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5,check=False)
+                    if engine != 'bwrap':
+                        subprocess.run([engine,'rm','-f',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=5,check=False)
                 proc.stdout.close()
         if proc.returncode in (125,126,127):
             raise RuntimeError('Container infrastructure or command failure')
@@ -205,7 +240,7 @@ def run(corpus,config,output,limit,engine,image,allow_remote):
     if limit<1:
         raise ValueError('Positive explicit run limit required')
     # Fail before making provider calls when the isolation runtime/image is absent.
-    subprocess.run([engine,'image','inspect',image],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True,timeout=15)
+    preflight(engine, image)
     previous=_rows(output) if output.exists() else []
     done={r['id'] for r in previous}
     if len(done)!=len(previous):
@@ -247,8 +282,8 @@ def main():
     p.add_argument('config',type=Path)
     p.add_argument('output',type=Path)
     p.add_argument('--limit',type=int,required=True,help='Maximum new trials for this invocation')
-    p.add_argument('--engine',choices=['docker','podman'],required=True)
-    p.add_argument('--image',required=True,help='Trusted preinstalled Python container image; no automatic pull')
+    p.add_argument('--engine',choices=['docker','podman','bwrap'],required=True)
+    p.add_argument('--image',help='Trusted preinstalled Python container image; no automatic pull')
     p.add_argument('--allow-remote',action='store_true',help='Permit explicit HTTPS provider requests with synthetic fixture data')
     args=p.parse_args()
     print('Completed trial records:',run(args.corpus,json.loads(args.config.read_text()),args.output,args.limit,args.engine,args.image,args.allow_remote))

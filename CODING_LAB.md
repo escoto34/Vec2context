@@ -61,3 +61,16 @@ The scorer requires all trials, including failures. The runner records only prov
 ## Gate for eventual feature removal
 
 Do not remove a feature because of its synthetic latency or token cost alone. First test on independent tasks, separate small/large models, and report paired task success differences, failures, input/output tokens, cache usage, latency and security regressions. Treat variants from the same family as correlated. Require a predeclared noninferiority margin, uncertainty estimates over task families and multiple independent workloads before promoting a Core candidate. Any security regression blocks promotion. Keep the experimental code if results are uncertain.
+
+### Optional rootless Arch grader
+
+On a trusted disposable Arch/CachyOS machine with unprivileged user namespaces,
+Bubblewrap and the distribution Python installed, use `--engine bwrap` and omit
+`--image`. Run a single trial first. This binds the system interpreter and
+`/usr/lib` read-only. It shares the kernel. Treat all files under that library
+directory as visible to generated code. Use a dedicated VM for sensitive
+hosts. The grader clears the environment, isolates network and PID namespaces,
+disables nested user namespaces and limits CPU time, address space, files and
+processes. Record the system Python and Bubblewrap versions with each run.
+No installation or change to OS policies is performed. The runner stops before
+generation if its preflight fails.
