@@ -28,12 +28,23 @@ def _count(value):
     return value
 
 
+def capacity_ceiling():
+    """A launcher may lower the advertised capacity to the engine's real limit."""
+    raw = os.getenv("VEC_CONTEXT_CEILING")
+    if raw is None:
+        return MAX_CAPACITY
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 8 or not 1 <= int(raw) <= MAX_CAPACITY:
+        raise ValueError("Invalid local context ceiling")
+    return int(raw)
+
+
 def _sample(capacity, used, output=0):
     capacity, used = _count(capacity), _count(used)
     if not 1 <= capacity <= MAX_CAPACITY:
         raise ValueError("Invalid host context capacity")
     if _count(output) > used:
         raise ValueError("Invalid output usage")
+    capacity = min(capacity, capacity_ceiling())
     return Sample(capacity, min(capacity, used), min(output, capacity))
 
 

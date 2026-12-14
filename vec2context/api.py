@@ -911,7 +911,10 @@ def call(tool, args, confirmed=False, grant=False):
                 if confirmed or grant:
                     raise ValueError("El presupuesto no concede permisos")
                 if tool == "context_budget_sync":
-                    manager.sync(BudgetReport.model_validate(args))
+                    report = BudgetReport.model_validate(args)
+                    if report.capacity > telemetry.capacity_ceiling():
+                        raise ValueError("La capacidad supera el límite local configurado")
+                    manager.sync(report)
                 else:
                     Strict.model_validate(args)
                 if not manager.active:

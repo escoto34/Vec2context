@@ -194,3 +194,20 @@ def test_dynamic_output_high_water_mark(config, monkeypatch):
     manager.observe(1, t.Sample(2048, 1900, 1800))
     assert manager.reserve == 1024
     assert manager.item_budget() == 0
+
+
+def test_realistic_gateway_mismatch(config, monkeypatch):
+    payload = claude(2305)
+    payload["context_window"]["context_window_size"] = 1_000_000
+    t.publish(*config, t.claude_sample(payload, "session-a"))
+    monkeypatch.setenv("VEC_CONTEXT_CEILING", "4096")
+    assert t.read(*config)[1] == t.Sample(4096, 2905)
+    assert not call("context_retrieve", {})["ok"]
+    state = call("context_budget_status", {})["budget_state"]
+    assert state["capacity"] == 4096 and state["action"] == "stop_retrieval"
+    with pytest.raises(ValueError):
+        call("context_budget_sync", dict(capacity=1_000_000, used=3000, revision=state["revision"]))
+    assert t.codex_sample(codex(), "session-a") == t.Sample(4096, 4096)
+    monkeypatch.setenv("VEC_CONTEXT_CEILING", "invalid")
+    assert t.read(*config) is None
+    assert not call("context_retrieve", {})["ok"]

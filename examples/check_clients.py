@@ -1,5 +1,6 @@
 """Run from a local checkout with both CLI clients and a synced .venv on Linux."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -8,9 +9,8 @@ import subprocess
 import tempfile
 
 
-def check_codex():
+def check_codex(live=False):
     from vec2context.telemetry import publish, codex_sample
-
 
     with subprocess.Popen(
         ["codex", "app-server"],
@@ -49,11 +49,33 @@ def check_codex():
             print("Codex recognized hooks")
             inventory = rpc("mcpServerStatus/list", {"serverName": "vec2context"}, 3)
             names = set(inventory["data"][0]["tools"])
-            assert {"memory_store", "context_retrieve"} <= names, names
+            assert "context_retrieve" in names
+            assert ("memory_store" in names) != live
             print("Codex discovered", len(names), "tools")
             thread = rpc("thread/start", {"ephemeral": True, "cwd": os.getcwd(),
                                           "approvalPolicy": "never", "sandbox": "read-only"}, 4)
             thread_id = thread["thread"]["id"]
+            if live:
+                rpc("turn/start", {"threadId": thread_id, "input": [
+                    {"type": "text", "text": "Return only OK. Do not call tools."}]}, 5)
+                sample = None
+                for line in process.stdout:
+                    event = json.loads(line)
+                    if event.get("params", {}).get("threadId") != thread_id:
+                        continue
+                    if event.get("method") == "thread/tokenUsage/updated":
+                        sample = codex_sample(event, thread_id)
+                        publish(Path.cwd() / "usage.json", "synthetic", sample)
+                    if event.get("method") == "turn/completed":
+                        break
+                if sample is None:
+                    raise RuntimeError("No usable tokenUsage event from local provider")
+                result = rpc("mcpServer/tool/call", {"threadId": thread_id, "server": "vec2context",
+                             "tool": "context_budget_status", "arguments": {}}, 6)
+                state = result["structuredContent"]["budget_state"]
+                assert state["reported_used"] == sample.used
+                print("Live Codex usage", sample.used, sample.capacity, state["action"])
+                return
             # Bind this single ephemeral client to a launcher-selected channel.
             for i, used in enumerate((1, 8192, 15800, 16384)):
                 event = {"method": "thread/tokenUsage/updated", "params": {
@@ -83,6 +105,13 @@ def check_claude(examples):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ollama", help="Run a live Codex turn with a locally installed model")
+    parser.add_argument("--window", type=int, help="Actual context size configured in the local engine")
+    args = parser.parse_args()
+    if args.ollama:
+        if "cloud" in args.ollama.casefold() or not args.window or args.window < 1:
+            parser.error("Specify a local Ollama model and its actual --window")
     base = Path(__file__).resolve().parent
     examples = {
         p.name: p.read_text().replace("/absolute/path", str(base.parent))
@@ -100,15 +129,34 @@ def main():
             CLAUDE_CONFIG_DIR=root,
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
         )
+        if args.ollama:
+            inventory = subprocess.check_output(["ollama", "list"], text=True,
+                                                env={"PATH": path, "HOME": root,
+                                                     "OLLAMA_HOST": "127.0.0.1:11434"})
+            if args.ollama not in {line.split()[0] for line in inventory.splitlines()[1:] if line.strip()}:
+                parser.error("Only a locally installed Ollama tag is accepted")
         config = examples["codex.config.toml"].replace(
             "env = {", f'env = {{ VEC_HOME = "{root}/vault", VEC_TELEMETRY_FILE = "{root}/usage.json", '
             'VEC_TELEMETRY_SESSION = "synthetic", ')
+        if args.ollama:
+            config = config.replace("env = {", 'env = { VEC_MCP_READ_ONLY = "1", VEC_MCP_PROFILE = "standard", ')
+            config = f"""model_provider = "local-ollama"
+model = {json.dumps(args.ollama)}
+model_context_window = {args.window}
+[features]
+shell_tool = false
+[model_providers.local-ollama]
+name = "local-ollama"
+base_url = "http://127.0.0.1:11434/v1"
+wire_api = "responses"
+requires_openai_auth = false
+""" + config
         Path("config.toml").write_text(config)
         Path("hooks.json").write_text(examples["codex.hooks.json"])
         Path("settings.json").write_text(examples["claude.hooks.json"])
-        signal.alarm(50)
+        signal.alarm(150 if args.ollama else 50)
         check_claude(examples)
-        check_codex()
+        check_codex(bool(args.ollama))
 
 
 if __name__ == "__main__":

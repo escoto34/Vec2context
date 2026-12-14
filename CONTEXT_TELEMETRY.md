@@ -162,3 +162,22 @@ thread and calls `context_retrieve` through App Server with synthetic last-use
 counts 1, 8192, 15800 and 16384 in a 16384 window. A null/zero sample from a
 client is unavailable. A trusted synchronous host can report zero explicitly.
 The probe does not request generation or compaction.
+
+### Local gateway ceiling
+
+The client can report a much larger capacity than the backend actually
+allocates. In a live Claude Code session with Ollama the status line reported
+2905/1000000 while the server allocated 4096. Set `VEC_CONTEXT_CEILING=4096`
+for that configuration, using the real engine limit. Set it on the MCP server,
+publisher and hooks. The smaller capacity wins. Passive counts saturate at
+that ceiling. An explicit sync above it fails, so the host must correct its
+measurement. This option does not activate telemetry by itself. Keep the
+operator-defined ceiling current when changing models or inference settings.
+
+For a disposable live Codex check, run
+`python examples/check_clients.py --ollama LOCAL_TAG --window ACTUAL_CAPACITY`
+with both clients installed and a local tool-capable Ollama model. This
+explicitly starts a synthetic turn on loopback and checks whether the MCP
+budget matches the numeric App Server event. Use only preinstalled local
+models. A short context can be completely occupied by client instructions.
+The default check continues to use synthetic counts without generation.
