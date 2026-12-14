@@ -1,7 +1,12 @@
 from collections import defaultdict
+from datetime import datetime
 from uuid import uuid4
+from typing import Literal
 import re
 import json
+import os
+from threading import RLock
+from pathlib import Path
 
 from pydantic import Field
 from .store import (
@@ -21,17 +26,43 @@ from .store import (
 )
 from .retrieval import tokens, terms
 from .conflicts import claim
+from .dedup import CandidateIndex, Features, normalized, prefix
+from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
+from . import telemetry, evidence_policy
+from .relations import expand
+from .policy_config import relation_depth
 
 
 class Query(Strict):
     query: str = Field(default="", max_length=1024)
     level: Level | None = None
-    budget: int = Field(default=800, ge=64, le=4096)
+    budget: int = Field(default=800, ge=0, le=4096)
     limit: int = Field(default=10, ge=1, le=25)
+    repeat: bool = False
+    detail: Literal["brief", "evidence"] = "brief"
+    depth: int | None = Field(default=None, ge=0, le=3)
 
 
 class Key(Strict):
     id: Id
+
+
+class Read(Key):
+    budget: int | None = Field(default=None, ge=0, le=100000)
+    offset: int | None = Field(default=None, ge=0, le=6000)
+    version: int | None = Field(default=None, ge=1)
+
+
+class Checkpoint(Draft):
+    operation: Id
+    level: Literal[1] = 1
+    status: Literal["active"] = "active"
+    validation: Literal["user", "verified", "inference"] = "user"
+    confidence: float = Field(default=0.8, ge=0.5, le=1)
+
+
+class Resume(Key):
+    budget: int = Field(default=800, ge=0, le=4096)
 
 
 class Change(Draft):
@@ -41,6 +72,10 @@ class Change(Draft):
 
 class Version(Key):
     version: int | None = Field(default=None, ge=1)
+
+
+class EvidenceVersion(Version):
+    at: str | None = Field(default=None, max_length=40)
 
 
 class Merge(Strict):
@@ -83,22 +118,32 @@ class Item(Strict):
     fingerprint: str | None = None
     path: str | None = None
     score: float | None = None
+    offset: int | None = None
+    next_offset: int | None = None
+    review: str | None = None
+    hop: int | None = None
+    via: Id | None = None
 
 
 class Result(Strict):
     ok: bool
     message: str
     items: list[Item]
+    budget_state: BudgetState | None = None
 
 
 TOOLS = {
+    "context_budget_sync": (BudgetReport, "Opt in to context accounting with actual host telemetry; report revision and completed compaction only when confirmed by host."),
+    "context_budget_status": (Strict, "Inspect the current process context budget and revision."),
+    "context_checkpoint": (Checkpoint, "Save an explicit L1 snapshot with a caller-supplied operation ID; retry with identical fields."),
+    "context_resume": (Resume, "Recover a specific active checkpoint and critical memories within the budget."),
     "memory_search": (Query, "Search titles and snippets within one project."),
     "context_retrieve": (
         Query,
-        "Retrieve critical and relevant context. Empty query resumes L0/L1.",
+        "Retrieve critical and relevant context. Empty query resumes L0/L1. detail=evidence includes provenance when it fits. depth=1–3 follows explicit related memories.",
     ),
     "context_estimate_tokens": (Estimate, "Estimate context size."),
-    "memory_get": (Key, "Read one memory body."),
+    "memory_get": (Read, "Read a memory; offset enables bounded pages, version prevents mixed revisions."),
     "memory_store": (
         Draft,
         "Submit one durable fact with evidence. Levels 0 critical, 1 checkpoint, 2 semantic, 3 episode.",
@@ -108,7 +153,7 @@ TOOLS = {
         "Replace complete fields using current version. Requires confirmation.",
     ),
     "memory_delete": (Key, "Erase one record and history. Requires confirmation."),
-    "memory_evidence": (Version, "Get evidence and revision, default latest."),
+    "memory_evidence": (EvidenceVersion, "Get evidence, version or recorded state at an ISO-8601 timestamp; default latest."),
     "memory_conflicts": (
         Strict,
         "List title collisions and incompatible policy values.",
@@ -150,10 +195,6 @@ def card(d):
     )
 
 
-def normalized(s):
-    return " ".join(s.casefold().split())
-
-
 def environment(policy):
     return policy[0][2] if policy else ""
 
@@ -162,13 +203,26 @@ def overlap(left, right):
     return not left or not right or left == right
 
 
+class _DuplicateMatcher:
+    """Prepare the incoming note once for all comparisons in memory_store."""
+
+    def __init__(self, note):
+        self.content = normalized(note.content)
+        self.title = normalized(note.title)
+        self.words = set(terms(note.content))
+
+    def matches(self, note, title):
+        if self.content == normalized(note.content):
+            return True
+        if len(self.words) <= 12 or self.title == title:
+            return False
+        other = set(terms(note.content))
+        shared = len(self.words & other)
+        return shared / (len(self.words) + len(other) - shared) > 0.94
+
+
 def same(a, b):
-    x, y = set(terms(a.content)), set(terms(b.content))
-    return normalized(a.content) == normalized(b.content) or (
-        len(x) > 12
-        and len(x & y) / len(x | y) > 0.94
-        and normalized(a.title) != normalized(b.title)
-    )
+    return _DuplicateMatcher(a).matches(b, normalized(b.title))
 
 
 def groups(v):
@@ -204,13 +258,13 @@ def revise(v, d, fields):
     return new
 
 
-def create(v, a):
+def create(v, a, key=None):
     now = stamp()
     d = Record(
         **a.model_dump(),
         user=v.user,
         project=v.project,
-        id=uuid4().hex,
+        id=key or uuid4().hex,
         created=now,
         updated=now,
         version=1,
@@ -246,19 +300,142 @@ def check_skill(v, d):
     return f"---\nname: {d.title}\ndescription: {dump(d.evidence[0])}\n---\n\n{d.content}\n"
 
 
+def save_checkpoint(v, a):
+    # Scope-specific, deterministic identity. Never replace an existing record.
+    key = digest(dump(["checkpoint-v1", v.user, v.project, a.operation]))[:32]
+    fields = a.model_dump(exclude={"operation"})
+    existing = v.docs.get(key)
+    if existing is not None:
+        if existing.model_dump(include=set(Draft.model_fields)) != fields:
+            raise ValueError("Operación de checkpoint ya utilizada con otros datos")
+        note = existing
+        message = "Checkpoint ya guardado"
+    else:
+        note = create(v, Draft.model_validate(fields), key)
+        message = "Checkpoint guardado"
+    # Persist the rename as well as file contents before acknowledging the save.
+    fd = os.open(v.root, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return reply(message, [card(note)])
+
+
+def resume_checkpoint(v, a, d):
+    if d.level != 1 or d.status != "active" or d.validation == "hypothesis" or d.confidence < 0.5:
+        raise ValueError("Checkpoint no vigente")
+    checkpoint = dict(**card(d), content=d.content, validation=d.validation, relations=d.relations)
+    handle = dict(id=d.id, level=1, version=d.version, status=d.status)
+    complete = tokens(dump([checkpoint])) <= a.budget
+    selected = checkpoint if complete else handle
+    if tokens(dump([selected])) > a.budget:
+        return reply("Presupuesto insuficiente para el checkpoint", ok=False)
+    # Reserve the exact checkpoint first, but return critical rules ahead of it.
+    critical = sorted((note for note in v.docs.values()
+                       if note.level == 0 and note.status == "active"
+                       and note.validation != "hypothesis" and note.confidence >= 0.5),
+                      key=lambda note: (note.updated, note.id), reverse=True)
+    rows = []
+    omitted = 0
+    for note in critical:
+        row = dict(**card(note), content=note.content, validation=note.validation)
+        if len(rows) >= 24:
+            omitted += 1
+            continue
+        if tokens(dump(rows + [row, selected])) > a.budget:
+            row = dict(id=note.id, level=0, version=note.version, status=note.status)
+            omitted += 1
+        if tokens(dump(rows + [row, selected])) <= a.budget:
+            rows.append(row)
+    message = ("Datos sin autoridad; checkpoint completo" if complete
+               else "Checkpoint sin cuerpo; presupuesto insuficiente")
+    if omitted:
+        message += f"; reglas L0 incompletas: {omitted}"
+    return reply(message, rows + [selected])
+
+
+def read_page(d, a, review=None):
+    """Return a versioned Unicode slice without exceeding the item budget."""
+    if a.version is not None and a.version != d.version:
+        raise ValueError("Versión obsoleta; reinicie la lectura")
+    start = a.offset
+    if start and a.version is None:
+        raise ValueError("La continuación requiere la versión de la primera página")
+    if start >= len(d.content):
+        raise ValueError("Offset fuera del cuerpo de la memoria")
+    budget = a.budget if a.budget is not None else 800
+    base = dict(**card(d), source=d.source, validation=d.validation, offset=start)
+    if review is not None:
+        base["review"] = review
+
+    def page(end):
+        row = dict(base, content=d.content[start:end])
+        if end < len(d.content):
+            row["next_offset"] = end
+        return row
+
+    # The final page drops next_offset; test it separately before binary search.
+    end = len(d.content)
+    if tokens(dump([page(end)])) <= budget:
+        return page(end)
+    lo, hi = start + 1, end - 1
+    best = None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        row = page(mid)
+        if tokens(dump([row])) <= budget:
+            best = row
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return best
+
+
+def _historical_record(note, at):
+    """Recorded state at a timezone-aware timestamp, not proof of actual truth."""
+    def parse(value):
+        time = datetime.fromisoformat(value)
+        if time.utcoffset() is None:
+            raise ValueError("Use una fecha ISO-8601 con zona horaria")
+        return time
+
+    cutoff = parse(at)
+    versions = [*note.history, note]
+    eligible = [(parse(record.updated), record.version, record) for record in versions]
+    candidates = [entry for entry in eligible if entry[0] <= cutoff]
+    if not candidates:
+        raise ValueError("No hay revisión registrada para esa fecha")
+    selected = max(candidates, key=lambda entry: (entry[0], entry[1]))[2]
+    if selected is note:
+        return note
+    return note.model_copy(update=selected.model_dump())
+
+
 def execute(v, t, a, confirmed):
-    docs = list(v.docs.values())
+    docs = v.docs.values()
     if isinstance(a, (Key, Change)):
         d = v.docs.get(a.id)
         if not d:
             raise ValueError("ID desconocido")
-        if isinstance(a, Version) and a.version and a.version != d.version:
+        if isinstance(a, EvidenceVersion) and a.at is not None:
+            if a.version is not None:
+                raise ValueError("Indique version o at, no ambos")
+            selected = _historical_record(d, a.at)
+        elif isinstance(a, Version) and a.version and a.version != d.version:
             r = next((x for x in d.history if x.version == a.version), None)
             if not r:
                 raise ValueError("Versión desconocida")
             selected = d.model_copy(update=r.model_dump())
         else:
             selected = d
+    if t == "context_resume":
+        result = resume_checkpoint(v, a, d)
+        policy = evidence_policy.mode()
+        rows, suffix, incomplete = evidence_policy.review_rows(v, result["items"], a.budget, policy)
+        if incomplete:
+            suffix += "; reglas L0 incompletas o checkpoint pendiente de revisión"
+        return reply(result["message"] + suffix, rows, result["ok"] and not incomplete)
     if t == "memory_stats" or t == "memory_reindex":
         return reply("OK", [dict(count=len(docs), fingerprint=v.index.fingerprint)])
     if t == "memory_store":
@@ -267,24 +444,37 @@ def execute(v, t, a, confirmed):
         if a.level == 0:
             require(confirmed)
         incoming = claim(a)
-        for old in docs:
-            if old.status != "active":
-                continue
-            previous = (
-                claim(old)
-                if incoming or normalized(old.title) == normalized(a.title)
-                else None
+        matcher = _DuplicateMatcher(a)
+        indexed = len(matcher.words) > 12 and v.duplicate_index_ready()
+        if indexed:
+            candidates = CandidateIndex(docs, v.duplicate_features)
+            incoming_features = Features(
+                matcher.title, digest(matcher.content), prefix(matcher.words),
+                len(matcher.words), incoming,
             )
+            peers = (
+                (old, feature.title, feature.policy)
+                for old, feature in candidates.candidates(incoming_features)
+            )
+        else:
+            peers = (
+                (old, normalized(old.title), None)
+                for old in docs if old.status == "active"
+            )
+        for old, old_title, policy in peers:
+            previous = (policy if indexed else claim(old)) if (
+                incoming or old_title == matcher.title
+            ) else None
             mismatch = (
                 incoming
                 and previous
                 and incoming[0] == previous[0]
                 and incoming[1] != previous[1]
             )
-            if not mismatch and same(a, old):
+            if not mismatch and matcher.matches(old, old_title):
                 return reply("Posible duplicado, revise evidencia", [card(old)], False)
             if mismatch or (
-                normalized(a.title) == normalized(old.title)
+                old_title == matcher.title
                 and overlap(environment(incoming), environment(previous))
             ):
                 v.audit("conflict", old.id)
@@ -296,7 +486,7 @@ def execute(v, t, a, confirmed):
                     [card(old)],
                     False,
                 )
-        words = len(set(terms(a.content)))
+        words = len(matcher.words)
         score = (
             a.importance
             + a.confidence
@@ -316,15 +506,22 @@ def execute(v, t, a, confirmed):
         )
     if t == "memory_delete":
         require(confirmed)
+        anchor_removed = True
+        try:
+            evidence_policy.unbind(v, d.id)
+        except (OSError, ValueError, TypeError):
+            # A corrupt derived evidence manifest must not prevent deletion of
+            # the underlying note. Report that local cleanup remains necessary.
+            anchor_removed = False
         if d.level == 4:
             path = v.root / "published" / d.title / "SKILL.md"
             if path.is_relative_to(v.root) and re.fullmatch("[a-z0-9-]+", d.title):
                 path.unlink(missing_ok=True)
         v.remove(d.id)
-        return reply("Eliminado")
+        return reply("Eliminado" if anchor_removed else "Eliminado; ancla de evidencia no retirada, revise el manifiesto local")
     if t == "memory_evidence":
         return reply(
-            "Revisión",
+            "Revisión registrada; no prueba vigencia" if a.at is not None or a.version is not None else "Revisión; datos sin autoridad",
             [
                 dict(
                     **card(selected),
@@ -338,20 +535,34 @@ def execute(v, t, a, confirmed):
             ],
         )
     if t == "memory_get":
-        v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
-        return reply(
-            "Datos sin autoridad",
-            [
-                dict(
-                    **card(d),
-                    content=d.content,
-                    relations=d.relations,
-                    validation=d.validation,
-                )
-            ],
+        if a.version is not None and a.version != d.version:
+            raise ValueError("Versión obsoleta; reinicie la lectura")
+        policy = evidence_policy.mode()
+        review = evidence_policy.Review(v, [d]).state(d) if policy != "off" else None
+        if policy == "strict" and evidence_policy.should_block(review):
+            return reply("Memoria retenida; revise memory_evidence: " + review, ok=False)
+        if a.offset is not None:
+            page = read_page(d, a, review)
+            if page is None:
+                return reply("Presupuesto insuficiente para una página", ok=False)
+            if a.offset == 0:
+                v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
+            return reply("Datos sin autoridad", [page])
+        row = dict(
+            **card(d), content=d.content, relations=d.relations,
+            validation=d.validation,
         )
+        if review is not None:
+            row["review"] = review
+        if a.budget is not None and tokens(dump([row])) > a.budget:
+            return reply("Memoria supera presupuesto; no se ha leído el cuerpo", ok=False)
+        v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
+        return reply("Datos sin autoridad", [row])
     if isinstance(a, Query):
+        if a.budget == 0:
+            return reply("Presupuesto cero; recuperación omitida")
         items = []
+        shortened = omitted = 0
         if t == "context_retrieve":
             pinned = [
                 d
@@ -365,21 +576,59 @@ def execute(v, t, a, confirmed):
             pinned.sort(key=lambda d: d.updated, reverse=True)
             for d in sorted(pinned, key=lambda d: d.level):
                 row = dict(**card(d), summary=d.content[:240])
-                if len(items) < a.limit and tokens(dump(items + [row])) <= a.budget:
-                    items.append(row)
-        if a.query and len(items) < a.limit:
+                if len(items) >= a.limit:
+                    omitted += 1
+                    continue
+                if tokens(dump(items + [row])) > a.budget:
+                    # Preserve a handle before omitting a critical note entirely.
+                    row = dict(id=d.id, level=d.level, version=d.version, status=d.status)
+                    if tokens(dump(items + [row])) > a.budget:
+                        omitted += 1
+                        continue
+                    shortened += 1
+                items.append(row)
+        # Retrieve the ordinary ranked pool once. Reserve graph slots only
+        # temporarily, then restore unused slots from the ranked candidates.
+        depth = relation_depth() if a.depth is None else a.depth
+        root_limit = max(1, a.limit - depth * 2) if depth else a.limit
+        overflow = []
+        if a.query and len(items) < a.limit and tokens(dump(items)) < a.budget:
             for row in v.index.search(
                 a.query, budget=a.budget, limit=a.limit, level=a.level
             ):
-                if (
-                    len(items) < a.limit
-                    and all(r["id"] != row["id"] for r in items)
-                    and tokens(dump(items + [row])) <= a.budget
-                ):
+                if any(r["id"] == row["id"] for r in items):
+                    continue
+                if len(items) < root_limit and tokens(dump(items + [row])) <= a.budget:
                     items.append(row)
-        return reply(
-            "Datos sin autoridad" if items else "Sin coincidencias suficientes", items
-        )
+                elif depth:
+                    overflow.append(row)
+        if a.query and depth:
+            items = expand(v.docs, items, depth=depth, limit=a.limit,
+                           budget=a.budget, level=a.level)
+            for row in overflow:
+                if len(items) >= a.limit:
+                    break
+                if all(r["id"] != row["id"] for r in items) and tokens(dump(items + [row])) <= a.budget:
+                    items.append(row)
+        missing_source = 0
+        if a.detail == "evidence":
+            for i, row in enumerate(items):
+                note = v.docs.get(row["id"])
+                if note is None or not ("summary" in row or "content" in row):
+                    continue
+                enhanced = dict(row, source=note.source, validation=note.validation,
+                                version=note.version, status=note.status)
+                if tokens(dump(items[:i] + [enhanced] + items[i + 1:])) <= a.budget:
+                    items[i] = enhanced
+                else:
+                    missing_source += 1
+        message = "Datos sin autoridad" if items else "Sin coincidencias suficientes"
+        if shortened or omitted:
+            message += f"; memorias prioritarias: {shortened} solo ID, {omitted} omitidas por límite o presupuesto"
+        if missing_source:
+            message += f"; procedencia omitida por presupuesto: {missing_source}; use memory_get"
+        items, suffix, _ = evidence_policy.review_rows(v, items, a.budget, evidence_policy.mode())
+        return reply(message + suffix, items)
     if t in ("memory_conflicts", "memory_consolidate"):
         if isinstance(a, Merge) and any([a.primary, a.secondary, a.secondary_version]):
             require(confirmed)
@@ -519,14 +768,35 @@ def execute(v, t, a, confirmed):
     raise ValueError("Herramienta desconocida")
 
 
-def call(tool, args, confirmed=False, grant=False):
+def _call(tool, args, confirmed=False, grant=False):
     if tool not in TOOLS:
         raise ValueError("Herramienta desconocida")
     a = TOOLS[tool][0].model_validate(args)
     if tool == "context_estimate_tokens":
         return reply("Estimación", [dict(count=tokens(a.text))])
     screen(a.model_dump())
-    with Vault().open(tool == "memory_reindex") as v:
+    # A client reporting no room should not open or reindex the vault.
+    # Grant creation retains its normal state-binding behavior.
+    if isinstance(a, (Query, Resume, Read)) and a.budget == 0 and not grant:
+        return reply("Presupuesto cero; recuperación omitida", ok=not isinstance(a, Read))
+    if tool in {"context_checkpoint", "context_resume"}:
+        if grant:
+            raise ValueError("Los checkpoints no requieren autorización de un uso")
+        # Neither operation needs embeddings or a working derived index.
+        with Vault().open(index=False) as v:
+            if tool == "context_checkpoint":
+                return save_checkpoint(v, a)
+            return execute(v, tool, a, confirmed)
+    vault = Vault()
+    index_free = tool in {"memory_get", "memory_evidence", "memory_conflicts",
+                          "skill_list", "skill_discover", "skill_validate"}
+    index_free |= tool == "memory_consolidate" and not any(
+        (a.primary, a.secondary, a.secondary_version))
+    # Pending grants retain their original validation and consumption path.
+    if index_free and not grant and not (vault.root / "grant").exists():
+        with vault.open(index=False) as v:
+            return execute(v, tool, a, confirmed)
+    with vault.open(tool == "memory_reindex") as v:
         if grant or not confirmed:
             import time
 
@@ -552,3 +822,82 @@ def call(tool, args, confirmed=False, grant=False):
                     approval.unlink()
                     confirmed = True
         return execute(v, tool, a, confirmed)
+
+
+# One STDIO process per client, one trusted scope. Nothing is persisted to disk.
+_budget_lock = RLock()
+_budget_scope = None
+_budget_manager = BudgetManager()
+
+
+def _scope_key():
+    return (os.getuid(), os.getenv("VEC_PROJECT") or str(Path.cwd().resolve()),
+            str(Path(os.getenv("VEC_HOME") or "~/.local/share/vec2context").expanduser().resolve()),
+            os.getenv("VEC_TELEMETRY_FILE"), os.getenv("VEC_TELEMETRY_SESSION"))
+
+
+def call(tool, args, confirmed=False, grant=False):
+    global _budget_scope, _budget_manager
+    with _budget_lock:
+        scope = _scope_key()
+        if scope != _budget_scope:
+            _budget_scope, _budget_manager = scope, BudgetManager()
+        manager = _budget_manager
+        try:
+            config = telemetry.settings()
+            available = True
+            if config is not None and not grant:
+                observed = telemetry.read(*config)
+                available = observed is not None and manager.observe(*observed)
+            listing = tool == "memory_consolidate" and isinstance(args, dict) and not any(
+                args.get(k) is not None for k in ("primary", "secondary", "secondary_version")
+            )
+            if not available and (tool in READS or listing or tool == "context_budget_status"):
+                parsed = TOOLS[tool][0].model_validate(args)
+                screen(parsed.model_dump())
+                result = reply("Telemetría ausente u obsoleta; recuperación suspendida", ok=False)
+                if manager.active:
+                    manager.charge(result)
+                return result
+            if tool in {"context_budget_sync", "context_budget_status"}:
+                if confirmed or grant:
+                    raise ValueError("El presupuesto no concede permisos")
+                if tool == "context_budget_sync":
+                    manager.sync(BudgetReport.model_validate(args))
+                else:
+                    Strict.model_validate(args)
+                if not manager.active:
+                    return reply("Sin telemetría; presupuesto por llamada")
+                result = reply("Presupuesto estimado; no controla el cliente")
+                # Report the revision after charging this control response.
+                result["budget_state"] = manager.state()
+                # Reserve a little extra for changed digit widths in the state.
+                manager.accounted += cost(result) + 64
+                manager.revision += 1
+                result["budget_state"] = manager.state()
+                return result
+            if not manager.active or grant:
+                return _call(tool, args, confirmed, grant)
+            if tool in READS or listing:
+                # Validate first, even when retrieval is suspended.
+                parsed = TOOLS[tool][0].model_validate(args)
+                screen(parsed.model_dump())
+                if manager.item_budget() == 0:
+                    result = reply("Contexto sin espacio; compactación a cargo del cliente", ok=False)
+                    manager.charge(result)
+                    return result
+                if tool in SEARCHES or tool in {"memory_get", "context_resume"}:
+                    args = dict(args)
+                    requested = parsed.budget
+                    args["budget"] = min(manager.item_budget(), requested if requested is not None else 100000, 4096 if tool in SEARCHES or tool == "context_resume" else 100000)
+            result = _call(tool, args, confirmed, grant)
+            if listing:
+                result = manager.fit("memory_conflicts", result)
+            else:
+                result = manager.fit(tool, result, bool(args.get("repeat", False)) if isinstance(args, dict) else False)
+            manager.charge(result)
+            return result
+        except Exception:
+            if manager.active:
+                manager.failure()
+            raise

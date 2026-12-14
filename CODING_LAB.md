@@ -1,0 +1,63 @@
+# Vec2context Core candidate and Lab evaluation (phase 10)
+
+`VEC_CONTEXT_POLICY=core` is a candidate alias of `adaptive` with conservative preventive retrieval, evidence warnings, guarded model writes and no multi-hop expansion. `lab` keeps the graph available. The old default (`off`) remains unchanged; no implementation is removed. One codebase prevents two versions diverging before independent evidence exists.
+
+## Evidence obtained locally
+
+100 synthetic coding cases (ten task families with ten related variants), each with two target memories and nine distractors. Four retrieval arms, 400 searches. This is not an LLM benchmark. Graph relations are authored by the fixture; production-quality graph extraction is not tested. The four searches were warm-index queries on fresh per-arm scopes using FTS5 and a test-only NumPy substitute for sqlite-vec. The corpus is a development set, not an independent real repository dataset.
+
+| arm | recall | both facts | precision | mean estimated item tokens |
+|---|---:|---:|---:|---:|
+| raw | 46% | 40% | 47.33% | 71.36 |
+| raw + graph | 46% | 40% | 47.33% | 80.33 |
+| preventive | 81% | 73% | 80.50% | 111.36 |
+| preventive + graph | 81.5% | 74% | 80.83% | 127.03 |
+
+The graph is still available, but the incremental benefit was small on these tasks. Preventive recall was weak for release (45%) and retention (50%); cache recall regressed from 100% to 95% without graph. These failures need independent validation rather than tuning and reporting on the same cases.
+
+Separate deterministic risks: 10 stale anchors per policy; off and warn allowed all 10 changed reads (warn flagged all 10); strict rejected all 10 and allowed all 10 unrelated edits. Ten scripted write attempts per setting: declared permitted 10 self-verified records, inference permitted zero self-verified records. These checks do not measure whether real agents use warnings correctly.
+
+## Reproduce and run actual models
+
+From the complete source checkout, install the normal dependencies (`uv sync --locked --extra dense`). For the synthetic retrieval/risk checks:
+
+```sh
+PYTHONPATH=. .venv/bin/python benchmarks/coding_lab.py retrieval
+PYTHONPATH=. .venv/bin/python benchmarks/coding_lab.py risks
+```
+
+The full corpus plan has ten named *slots* (`model-01` … `model-10`), 100 cases, ten repetitions, eight arms: 80,000 trials. Slots are not real models until configured. Begin with a pilot (one variant per family, one repetition) before the full plan; this is 800 trials with ten model slots. Do not present pilot results as independent confirmatory results. The user supplies and pins actual model names, versions, endpoint, quantization, profile and inference configuration. Set consistent decoding parameters and environment across arms for each model. The local model API must support tool calls for MCP arms. No API credentials belong in the config file or repository.
+
+```sh
+PYTHONPATH=. .venv/bin/python benchmarks/coding_lab.py prepare pilot \
+  $(printf -- ' --model model-%02d' $(seq 1 10)) --repeats 1 --pilot
+```
+
+Use `--repeats 10` without `--pilot` for the full design. The manifest order is randomized using a fixed seed. The oracle is in a separate directory and is never transmitted to the model. The runner reads reviewed synthetic memories into a disposable scope; this deliberately isolates retrieval rather than evaluating long-session memory creation. It exposes read-only tool calls via a direct Python adapter, not the actual Codex or Claude client. Native arm means complete synthetic history without Vec2context, not a native client's proprietary compaction. Evidence/write protection have dedicated deterministic risk tests; read-only coding arms do not exercise model writes or changing anchors. Do not interpret their differences as measured write-guard effects.
+
+Example config for one slot (replace the placeholder with a real endpoint model name):
+
+```json
+{"model-01":{"model":"REPLACE_WITH_PINNED_MODEL","endpoint":"http://127.0.0.1:11434/v1/chat/completions","profile":"compact","temperature":0.2,"max_tokens":1024}}
+```
+
+The runner makes actual provider requests only when explicitly invoked. HTTPS remote endpoints require `--allow-remote`; only synthetic fixture data is used. API keys may be supplied in `VEC_BENCH_API_KEY` or a named environment variable (`key_env`). It limits new trials explicitly, resumes from existing unique trial records, and stores generated solutions separately. No provider requests were made during this phase.
+
+Install and configure a trusted rootless Podman environment or isolated VM, and preinstall a reviewed Python image, pinned by digest. The evaluator intentionally never runs generated code on the host. The container is not a proof of perfect isolation; do not run untrusted generated code on a sensitive host. Docker/Podman were unavailable for integration testing in the development environment. Do not execute the saved `.solutions` files outside the grader.
+
+```sh
+PYTHONPATH=. .venv/bin/python benchmarks/coding_runner.py pilot models.json results.jsonl \
+  --engine podman --image YOUR_PINNED_PYTHON_IMAGE --limit 1
+```
+
+Once a smoke trial works, increase `--limit` explicitly according to available resources. Run one writer per output file. Do not mix models/configs between resumed invocations; save the model configuration and versions separately. Once every planned trial has a recorded result:
+
+```sh
+PYTHONPATH=. .venv/bin/python benchmarks/agent_matrix.py score pilot/design.jsonl results.jsonl
+```
+
+The scorer requires all trials, including failures. The runner records only provider-reported token usage, or null if unknown. The grader checks expected return values independently; no oracle is supplied to the model. API usage excludes unrelated agent/shell workloads, and generation timing does not include grading. The tasks are small Python functions, not full vibe-coding projects. Further confirmation requires independently authored multi-session projects, real client integration, small and large models, native sqlite-vec/E5, and comparisons with other memory systems.
+
+## Gate for eventual feature removal
+
+Do not remove a feature because of its synthetic latency or token cost alone. First test on independent tasks, separate small/large models, and report paired task success differences, failures, input/output tokens, cache usage, latency and security regressions. Treat variants from the same family as correlated. Require a predeclared noninferiority margin, uncertainty estimates over task families and multiple independent workloads before promoting a Core candidate. Any security regression blocks promotion. Keep the experimental code if results are uncertain.

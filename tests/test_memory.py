@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 import pytest
 from vec2context import call, safe
-from vec2context.api import TOOLS
 from vec2context.store import Vault
 
 
@@ -140,26 +139,31 @@ def test_skills():
     assert not path.exists()
 
 
-def test_stdio():
+@pytest.mark.parametrize("profile", ["compact", "standard", "advanced"])
+def test_stdio(profile):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
+    from vec2context.profiles import ToolSurface
 
     async def test():
         cmd = StdioServerParameters(
             command=str(Path(sys.executable).with_name("vec2context")),
             args=["serve"],
-            env=dict(os.environ),
+            env=dict(os.environ, VEC_MCP_PROFILE=profile, VEC_MCP_HOST_CONTROL="0"),
         )
         async with stdio_client(cmd) as streams, ClientSession(*streams) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert {t.name for t in tools} == set(TOOLS)
+            assert {t.name for t in tools} == set(ToolSurface(profile, False).tools)
             for t in tools:
                 assert t.outputSchema and t.inputSchema["additionalProperties"] is False
-            for tool, args in [
-                ("memory_store", fact),
-                ("memory_search", dict(query="quasarproject")),
-            ]:
+            if profile == "compact":
+                fields = {key: fact[key] for key in ("title", "content", "source", "evidence")}
+                search = "context_retrieve"
+            else:
+                fields = fact
+                search = "memory_search"
+            for tool, args in [("memory_store", fields), (search, dict(query="quasarproject"))]:
                 result = await session.call_tool(tool, args)
                 assert result.structuredContent["items"]
             result = await session.call_tool("memory_get", dict(id="invalid"))

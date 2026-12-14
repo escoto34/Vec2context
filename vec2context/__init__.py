@@ -1,7 +1,7 @@
 import argparse
 import json
 import sys
-from .api import TOOLS, call, Result, reply
+from .api import TOOLS, call, reply
 from pydantic import ValidationError
 
 __all__ = ["call", "main"]
@@ -41,23 +41,18 @@ async def serve():
     from mcp.server.stdio import stdio_server
     from mcp.types import Tool
 
+    from .profiles import ToolSurface
+
+    surface = ToolSurface()
     server = Server("vec2context")
 
     @server.list_tools()
     async def tools():
-        return [
-            Tool(
-                name=name,
-                description=desc,
-                inputSchema=schema.model_json_schema(),
-                outputSchema=Result.model_json_schema(),
-            )
-            for name, (schema, desc) in TOOLS.items()
-        ]
+        return [Tool(**spec) for spec in surface.catalog()]
 
     @server.call_tool(validate_input=False)
     async def handle(name, arguments):
-        return await anyio.to_thread.run_sync(safe, name, arguments)
+        return await anyio.to_thread.run_sync(surface.invoke, name, arguments, safe)
 
     async with stdio_server() as streams:
         await server.run(*streams, server.create_initialization_options())

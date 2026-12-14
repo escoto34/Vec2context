@@ -6,14 +6,20 @@ import json
 import os
 import re
 import sqlite3
+import stat
 import tempfile
 import time
 import unicodedata
 from contextlib import contextmanager, closing
+from dataclasses import dataclass
+from threading import Lock
 from pathlib import Path
 from datetime import datetime, timezone
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TYPE_CHECKING
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+
+if TYPE_CHECKING:
+    from .dedup import Features
 
 
 class Strict(BaseModel):
@@ -85,13 +91,17 @@ def screen(data):
         for value in data:
             screen(value)
     elif isinstance(data, str):
-        clean = " ".join(
-            "".join(
-                c
-                for c in unicodedata.normalize("NFKC", data)
-                if unicodedata.category(c) != "Cf"
-            ).split()
-        )
+        # ASCII is unchanged by NFKC and has no Unicode format characters.
+        if data.isascii():
+            clean = " ".join(data.split())
+        else:
+            clean = " ".join(
+                "".join(
+                    c
+                    for c in unicodedata.normalize("NFKC", data)
+                    if unicodedata.category(c) != "Cf"
+                ).split()
+            )
         if BAD.search(clean) or "\x00" in data:
             raise ValueError("Posible secreto o instrucción incrustada")
 
@@ -109,6 +119,44 @@ def atomic(path, text):
             Path(f.name).unlink(missing_ok=True)
 
 
+# A single bounded, process-local snapshot. No new persistent private data.
+# The scope flock serializes operations; the mutex protects snapshot ownership
+# across scopes in concurrent Python callers.
+_CACHE_LOCK = Lock()
+_CACHE_MAX_NOTES = 4096
+_CACHE_MAX_BYTES = 16 * 1024 * 1024
+
+
+@dataclass
+class _CachedNote:
+    signature: tuple[int, ...]
+    record: Record
+    index_hash: tuple[str, str] | None = None
+    duplicate: "Features | None" = None
+
+
+def _signature(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+_snapshot: tuple[Path, dict[str, _CachedNote]] | None = None
+
+
+def _take_snapshot(root, enabled):
+    global _snapshot
+    with _CACHE_LOCK:
+        previous, _snapshot = _snapshot, None
+    if enabled and previous is not None and previous[0] == root:
+        return previous[1]
+    return {}
+
+
+def _publish_snapshot(root, notes):
+    global _snapshot
+    with _CACHE_LOCK:
+        _snapshot = (root, notes)
+
+
 class Vault:
     def __init__(self):
         self.project = os.getenv("VEC_PROJECT") or str(Path.cwd().resolve())
@@ -124,6 +172,9 @@ class Vault:
         ):
             raise PermissionError("Directorio privado requerido (0700)")
         self.docs = {}
+        self._dirty: set[str] = set()
+        self._cache: dict[str, _CachedNote] = {}
+        self._warm = False
 
     def verify(self, d):
         if (d.user, d.project) != (self.user, self.project):
@@ -138,21 +189,36 @@ class Vault:
             self.root / (d.id + ".md"), "---\n" + dump(meta) + "\n---\n" + body + "\n"
         )
         self.docs[d.id] = d
+        self._dirty.add(d.id)
+        self._cache.pop(d.id, None)
 
     def audit(self, action, key):
-        with (self.root / "events.jsonl").open("a") as log:
+        fd = os.open(self.root / "events.jsonl", os.O_WRONLY | os.O_APPEND | os.O_CREAT
+                     | os.O_NONBLOCK | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "a") as log:
+            if not stat.S_ISREG(os.fstat(log.fileno()).st_mode):
+                raise ValueError("Registro de auditoría inválido")
             print(dump([stamp(), action, key]), file=log)
 
     def remove(self, key):
         (self.root / (key + ".md")).unlink()
         del self.docs[key]
+        self._dirty.add(key)
+        self._cache.pop(key, None)
         self.audit("delete", key)
 
     @contextmanager
-    def open(self, rebuild=False):
-        if (self.root / "lock").is_symlink():
-            raise ValueError("Bloqueo inválido")
-        with (self.root / "lock").open("a") as lock:
+    def open(self, rebuild=False, *, index=True):
+        # Nonblocking open prevents a stale FIFO at lock from hanging before
+        # the flock timeout. Never follow a symlink at the lock pathname.
+        try:
+            fd = os.open(self.root / "lock", os.O_WRONLY | os.O_APPEND | os.O_CREAT
+                         | os.O_NONBLOCK | os.O_NOFOLLOW, 0o600)
+        except OSError as exc:
+            raise ValueError("Bloqueo inválido") from exc
+        with os.fdopen(fd, "a") as lock:
+            if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode):
+                raise ValueError("Bloqueo inválido")
             end = time.monotonic() + 10
             while True:
                 try:
@@ -162,52 +228,159 @@ class Vault:
                     if time.monotonic() > end:
                         raise TimeoutError("Memoria ocupada")
                     time.sleep(0.025)
-            if any(p.is_symlink() for p in self.root.iterdir()):
-                raise ValueError("Enlace simbólico en ámbito privado")
+            enabled = os.getenv("VEC_RECORD_CACHE", "1") != "0"
+            scope = self.root.resolve()
+            previous = _take_snapshot(scope, enabled and not rebuild)
+            self._warm = bool(previous)
             self.docs = {}
-            for p in self.root.glob("*.md"):
-                try:
-                    if p.is_symlink():
-                        raise ValueError
-                    start, meta, sep, body = p.read_text().split("\n", 3)
-                    d = self.verify(
-                        Record.model_validate(dict(json.loads(meta), content=body))
+            self._dirty.clear()
+            self._cache = {}
+            try:
+                self._load_notes(previous, enabled)
+                if not index:
+                    yield self
+                    if enabled:
+                        _publish_snapshot(scope, self._cache)
+                    return
+                path = self.root / "index.sqlite"
+                if rebuild:
+                    for ext in ("", "-wal", "-shm", "-journal"):
+                        Path(str(path) + ext).unlink(missing_ok=True)
+                with closing(sqlite3.connect(path)) as db, db:
+                    from .retrieval import Index
+
+                    db.execute("PRAGMA secure_delete=ON")
+                    db.execute(
+                        "CREATE TABLE IF NOT EXISTS manifest(id TEXT PRIMARY KEY,hash TEXT)"
                     )
-                    if start != "---" or sep != "---" or p.stem != d.id:
+                    self.db = db
+                    backend = os.getenv("VEC_VECTOR_BACKEND", "exact")
+                    if backend == "exact":
+                        from .experimental_vectors import drop_shared
+
+                        drop_shared()
+                        self.index = Index(db)
+                    elif backend in {"hnsw", "hnsw-int8"}:
+                        from .experimental_vectors import HNSWVectors
+
+                        self.index = Index(db, HNSWVectors(
+                            db, shared=True, quantized=backend == "hnsw-int8"))
+                    else:
+                        raise ValueError("Unknown vector backend")
+                    self.sync(cached=True)
+                    yield self
+                    if self._dirty:
+                        self.sync(self._dirty)
+                # Publish only after the index transaction commits. Any error
+                # discards the borrowed snapshot, forcing full validation next time.
+                if enabled:
+                    _publish_snapshot(scope, self._cache)
+            finally:
+                self._cache = {}
+
+    def _load_notes(self, previous, enabled):
+        cached_bytes = 0
+        with os.scandir(self.root) as entries:
+            for entry in entries:
+                if entry.is_symlink():
+                    raise ValueError("Enlace simbólico en ámbito privado")
+                if not entry.name.endswith(".md"):
+                    if (entry.name in {"events.jsonl", "grant", "index.sqlite", "index.sqlite-wal",
+                                       "index.sqlite-shm", "index.sqlite-journal"}
+                            or entry.name.endswith(".json")) and not entry.is_file(follow_symlinks=False):
+                        raise ValueError("Archivo especial en ámbito privado")
+                    continue
+                key = entry.name[:-3]
+                try:
+                    info = entry.stat(follow_symlinks=False)
+                    if not stat.S_ISREG(info.st_mode):
                         raise ValueError
-                    self.docs[d.id] = d
+                    signature = _signature(info)
+                    note = previous.get(key)
+                    hit = note is not None and note.signature == signature
+                    if not hit:
+                        path = Path(entry.path)
+                        start, meta, sep, body = path.read_text(encoding="utf8").split(
+                            "\n", 3
+                        )
+                        d = self.verify(
+                            Record.model_validate(dict(json.loads(meta), content=body))
+                        )
+                        if (
+                            start != "---"
+                            or sep != "---"
+                            or key != d.id
+                            or signature != _signature(path.stat(follow_symlinks=False))
+                        ):
+                            raise ValueError
+                        note = _CachedNote(signature, d)
+                    # Do not expose the cached Pydantic model or its mutable lists.
+                    keep = (
+                        enabled
+                        and len(self._cache) < _CACHE_MAX_NOTES
+                        and cached_bytes + info.st_size <= _CACHE_MAX_BYTES
+                    )
+                    if keep:
+                        self._cache[key] = note
+                        cached_bytes += info.st_size
+                    self.docs[key] = (
+                        note.record.model_copy(deep=True) if keep or hit else note.record
+                    )
                 except (ValueError, TypeError, ValidationError):
                     raise ValueError("Markdown inválido o inseguro") from None
-            path = self.root / "index.sqlite"
-            if rebuild:
-                for ext in ("", "-wal", "-shm", "-journal"):
-                    Path(str(path) + ext).unlink(missing_ok=True)
-            with closing(sqlite3.connect(path)) as db, db:
-                from .retrieval import Index
 
-                db.execute("PRAGMA secure_delete=ON")
-                db.execute(
-                    "CREATE TABLE IF NOT EXISTS manifest(id TEXT PRIMARY KEY,hash TEXT)"
-                )
-                self.db = db
-                self.index = Index(db)
-                self.sync()
-                yield self
-                self.sync()
+    def duplicate_index_ready(self):
+        # A one-shot CLI should avoid paying the extra build cost. Large scopes
+        # which do not fit in the record cache likewise use the linear scan.
+        return (self._warm and os.getenv("VEC_DUPLICATE_INDEX", "1") != "0"
+                and len(self.docs) >= 128 and len(self._cache) == len(self.docs))
 
-    def sync(self):
+    def duplicate_features(self, doc):
+        from .dedup import features
+
+        note = self._cache.get(doc.id)
+        if note is None:
+            return features(doc)
+        if note.duplicate is None:
+            note.duplicate = features(doc)
+        return note.duplicate
+
+    def sync(self, keys=None, *, cached=False):
         changed = []
-        old = dict(self.db.execute("SELECT * FROM manifest"))
-        for key, d in self.docs.items():
+        if keys is None:
+            old = dict(self.db.execute("SELECT * FROM manifest"))
+            docs = self.docs.items()
+        else:
+            old = {}
+            for key in keys:
+                row = self.db.execute(
+                    "SELECT hash FROM manifest WHERE id=?", (key,)
+                ).fetchone()
+                if row is not None:
+                    old[key] = row[0]
+            docs = ((key, self.docs.get(key)) for key in sorted(keys))
+        fingerprint = self.index.fingerprint
+        excluded = {"history", "uses", "accessed", "conflicts"}
+        for key, d in docs:
             if (
-                d.status != "active"
+                d is None
+                or d.status != "active"
                 or d.confidence < 0.5
                 or d.validation == "hypothesis"
             ):
                 continue
-            data = d.model_dump(exclude={"history", "uses", "accessed", "conflicts"})
-            h = digest(str(self.index.fingerprint) + dump(data))
+            note = self._cache.get(key) if cached else None
+            data = None
+            if note and note.index_hash and note.index_hash[0] == fingerprint:
+                h = note.index_hash[1]
+            else:
+                data = d.model_dump(exclude=excluded)
+                h = digest(str(fingerprint) + dump(data))
+                if note:
+                    note.index_hash = (fingerprint, h)
             if old.pop(key, None) != h:
+                if data is None:
+                    data = d.model_dump(exclude=excluded)
                 changed.append(data)
                 self.db.execute("INSERT OR REPLACE INTO manifest VALUES(?,?)", (key, h))
         self.index.put_many(changed)
