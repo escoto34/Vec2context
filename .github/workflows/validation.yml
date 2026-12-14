@@ -1,0 +1,66 @@
+name: Native validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e5:
+        description: Test the checksum-verified optional E5 model
+        type: boolean
+        default: false
+      ann:
+        description: Test optional CatBoost HNSW across committed vault openings
+        type: boolean
+        default: false
+      oracle:
+        description: Evaluate the checksum-verified LongMemEval oracle subset
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra dense
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/pytest -q
+      - name: Default retrieval benchmark
+        run: |
+          mkdir -p "$RUNNER_TEMP/vec-results"
+          PYTHONPATH=. .venv/bin/python benchmarks/run.py > "$RUNNER_TEMP/vec-results/hash.json"
+          PYTHONPATH=. .venv/bin/python benchmarks/generative.py prepare "$RUNNER_TEMP/reader"
+      - name: Optional ANN validation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.ann }}
+        run: |
+          uv pip install --python .venv/bin/python catboost==1.2.8
+          .venv/bin/pytest -q tests/test_advanced_optimization.py tests/test_compaction.py
+          OPENBLAS_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python benchmarks/compaction.py > "$RUNNER_TEMP/vec-results/compaction-ann.json"
+      - name: Optional external corpus
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.oracle }}
+        run: |
+          .venv/bin/python benchmarks/fetch.py oracle "$RUNNER_TEMP/vec-oracle"
+          PYTHONPATH=. .venv/bin/python benchmarks/run.py "$RUNNER_TEMP/vec-oracle/oracle.json" > "$RUNNER_TEMP/vec-results/hash-oracle.json"
+      - name: Optional E5 validation
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.e5 }}
+        run: |
+          .venv/bin/python benchmarks/fetch.py e5 "$RUNNER_TEMP/vec-e5"
+          export VEC_E5_DIR="$RUNNER_TEMP/vec-e5"
+          export PYTHONPATH=.
+          .venv/bin/pytest -q tests/test_retrieval.py
+          .venv/bin/python benchmarks/run.py > "$RUNNER_TEMP/vec-results/e5.json"
+          VEC_WINDOW_POLICY=markdown .venv/bin/pytest -q tests/test_retrieval.py
+          VEC_WINDOW_POLICY=markdown .venv/bin/python benchmarks/run.py > "$RUNNER_TEMP/vec-results/e5-markdown.json"
+          if test -f "$RUNNER_TEMP/vec-oracle/oracle.json"; then
+            .venv/bin/python benchmarks/run.py "$RUNNER_TEMP/vec-oracle/oracle.json" > "$RUNNER_TEMP/vec-results/e5-oracle.json"
+            VEC_WINDOW_POLICY=markdown .venv/bin/python benchmarks/run.py "$RUNNER_TEMP/vec-oracle/oracle.json" > "$RUNNER_TEMP/vec-results/e5-oracle-markdown.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: native-benchmarks
+          path: ${{ runner.temp }}/vec-results
+          if-no-files-found: warn

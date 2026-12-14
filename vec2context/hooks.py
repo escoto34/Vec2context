@@ -1,6 +1,7 @@
 """Opt-in, bounded hook adapters. No transcript, tool output or session file access."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,6 +41,8 @@ def _context(event, items):
 
 def _shared(payload):
     event = payload.get("hook_event_name")
+    profile = os.getenv("VEC_MCP_PROFILE", "advanced")
+    audit = os.getenv("VEC_HOOK_AUDIT", "1") != "0"
     if event == "UserPromptSubmit":
         prompt = payload.get("prompt", "")
         if not isinstance(prompt, str):
@@ -48,8 +51,14 @@ def _shared(payload):
             content = prompt[13:].strip()
             if not 12 <= len(content) <= 1000:
                 return {"systemMessage": "Use 12–1000 characters for the checkpoint."}
+            # Idempotent for retries of the same explicit checkpoint in this session.
+            session = payload.get("session_id")
+            session = session if isinstance(session, str) else "local"
+            operation = hashlib.sha256(json.dumps(["hook-checkpoint-v1", session, content],
+                                                  ensure_ascii=False).encode()).hexdigest()[:32]
             result = _operate(
-                "memory_store",
+                "context_checkpoint",
+                operation=operation,
                 title=content.splitlines()[0][:75],
                 content=content,
                 level=1,
@@ -58,11 +67,20 @@ def _shared(payload):
             )
             return {"systemMessage": "Vec2context • " + result["message"]}
         if not prompt.startswith("[recall] "):
-            return None
+            from .preventive import configured_plan, retrieve
+
+            plan = configured_plan(prompt, profile)
+            if plan is None:
+                return None
+            result = retrieve(plan, lambda name, args: _operate(name, **args))
+            # Only IDs/levels go into elevated hook context, never free text.
+            return _context(event, result["items"] if result["ok"] else [])
         query = prompt[9:].strip()[:400]
     elif event == "SessionStart":
         query = ""
     elif event == "Stop":
+        if not audit or profile != "advanced":
+            return None
         result = _operate("memory_consolidate")
         if result["items"]:
             return {
@@ -73,6 +91,8 @@ def _shared(payload):
         "mcp__vec2context__memory_store",
         "mcp__vec2context__memory_update",
     }:
+        if not audit or profile == "compact":
+            return None
         if _operate("memory_conflicts")["items"]:
             return {
                 "systemMessage": "Review memory_conflicts before relying on stored data."
@@ -80,7 +100,7 @@ def _shared(payload):
         return None
     else:
         return None
-    result = _operate("context_retrieve", query=query, budget=500)
+    result = _operate("context_retrieve", query=query, budget=320 if profile == "compact" else 500)
     return _context(event, result["items"] if result["ok"] else [])
 
 

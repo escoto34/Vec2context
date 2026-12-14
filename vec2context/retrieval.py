@@ -7,8 +7,10 @@ import os
 import re
 import sqlite3
 import unicodedata
+from bisect import bisect_right
 from collections import Counter
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 from typing import Protocol
 
@@ -35,16 +37,37 @@ def terms(text: str) -> list[str]:
     return [word for word in words if word not in _STOP]
 
 
+def _normalized_match_start(body, words):
+    normalized, offsets = [], []
+    for i, char in enumerate(body):
+        for c in unicodedata.normalize("NFKD", char.casefold()):
+            if not unicodedata.combining(c):
+                normalized.append(c)
+                offsets.append(i)
+    expression = re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b")
+    match = expression.search("".join(normalized))
+    return offsets[match.start()] if match else 0
+
+
+def _near_duplicate(left, right):
+    shared = len(left & right)
+    return shared >= 0.9 * max(1, len(left) + len(right) - shared)
+
+
 def _hash_embedding(text: str) -> bytes:
     """Signed word and character trigram features, usable without model files."""
     values = [0.0] * 768
-    for word in sorted(set(terms(text))):
-        for i in range(-1, len(word) - 2):
-            feature = word if i < 0 else word[i : i + 3]
-            h = hashlib.blake2s(feature.encode(), digest_size=4).digest()
-            values[int.from_bytes(h[:3], "little") % len(values)] += (
-                1 if h[3] < 128 else -1
-            ) * (2.0 if i < 0 else 0.5)
+    # Count half-unit weights before hashing; common trigrams are hashed once.
+    # A one-character programming language (e.g. R or C) is a valid word.
+    weights = Counter()
+    for word in set(terms(text)):
+        weights[word] += 4
+        weights.update(word[i : i + 3] for i in range(len(word) - 2))
+    for feature, weight in weights.items():
+        h = hashlib.blake2s(feature.encode(), digest_size=4).digest()
+        values[int.from_bytes(h[:3], "little") % len(values)] += (
+            1 if h[3] < 128 else -1
+        ) * (weight * 0.5)
     norm = math.hypot(*values)
     if not norm:
         values[0] = norm = 1
@@ -66,14 +89,32 @@ def _model(directory, stamp):
     )
 
 
+def _model_stamp(directory):
+    files = [(directory / name).stat() for name in ("tokenizer.json", "model.onnx")]
+    return tuple((f.st_dev, f.st_ino, f.st_size, f.st_mtime_ns, f.st_ctime_ns) for f in files)
+
+
 def _load(directory):
-    return _model(
-        directory,
-        tuple(
-            (directory / file).stat().st_mtime_ns
-            for file in ("tokenizer.json", "model.onnx")
-        ),
-    )
+    return _model(directory, _model_stamp(directory))
+
+
+def _window_ranges(offsets, text, start, stop, adaptive=False):
+    # Character boundaries converted to token positions; retain 32-token overlap.
+    boundaries = []
+    if adaptive:
+        starts = [span[0] for span in offsets[start:stop]]
+        for m in re.finditer(r"\n[ \t]*\n|\n(?=#{1,6} )", text):
+            boundaries.append(start + bisect_right(starts, m.end() + len("passage: ") - 1))
+    while start < stop:
+        end = min(start + 256, stop)
+        if adaptive and end < stop:
+            i = bisect_right(boundaries, end) - 1
+            if i >= 0 and boundaries[i] >= start + 192:
+                end = boundaries[i]
+        yield start, end
+        if end == stop:
+            break
+        start = end - 32
 
 
 def _windows(directory, text):
@@ -89,16 +130,27 @@ def _windows(directory, text):
         return
     prefix = tokenizer.encode("passage:").ids[:-1]
     offsets = enc.offsets
-    start = len(prefix)
-    while start < len(ids) - 1:
-        end = min(start + 256, len(ids) - 1)
+    adaptive = os.getenv("VEC_WINDOW_POLICY", "fixed") == "markdown"
+    for start, end in _window_ranges(offsets, text, len(prefix), len(ids) - 1, adaptive):
         yield (
             max(0, offsets[start][0] - len("passage: ")),
             prefix + ids[start:end] + ids[-1:],
         )
-        if end == len(ids) - 1:
-            break
-        start = end - 32
+
+
+def _mean_pool(hidden, lengths):
+    import numpy as np
+
+    # Inputs are right-padded; summing only valid tokens avoids allocating a
+    # second B x L x D tensor. No change to the mean-pooling formula.
+    pooled = np.stack([
+        row[:length].sum(axis=0, dtype=np.float32) / np.float32(length)
+        for row, length in zip(hidden, lengths, strict=True)
+    ])
+    norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+    if not np.isfinite(pooled).all() or not np.isfinite(norms).all() or (norms == 0).any():
+        raise ValueError("Invalid embedding returned by model")
+    return pooled / norms
 
 
 def _embed(directory, inputs):
@@ -119,9 +171,7 @@ def _embed(directory, inputs):
         "token_type_ids": np.zeros_like(ids),
     }
     hidden = session.run(None, {x.name: data[x.name] for x in session.get_inputs()})[0]
-    mask = data["attention_mask"][:, :, None].astype(np.float32)
-    pooled = (hidden * mask).sum(1) / mask.sum(1)
-    pooled /= np.linalg.norm(pooled, axis=1, keepdims=True)
+    pooled = _mean_pool(hidden, list(map(len, inputs)))
     return [row.astype("<f4").tobytes() for row in pooled]
 
 
@@ -178,13 +228,16 @@ class SQLiteVectors:
     def clear(self):
         self.db.execute("DELETE FROM embeddings")
 
-    def nearest(self, embedding, level, k):
+    def nearest(self, embedding, level, k, allowed=None):
+        if allowed is not None and not allowed:
+            return []
+        clause = "" if allowed is None else " AND id IN (" + ",".join("?" for _ in allowed) + ")"
         # SQLite returns the bare offset from the row contributing the single MAX.
         # Group before LIMIT so many windows of one note consume a single slot.
         return self.db.execute(
-            """SELECT id, max(1-vec_distance_cosine(v,?)) AS sim,offset,count(*)>1 FROM embeddings
-            WHERE (? IS NULL OR level=?) GROUP BY id ORDER BY sim DESC,id LIMIT ?""",
-            (embedding, level, level, k),
+            f"""SELECT id, max(1-vec_distance_cosine(v,?)) AS sim,offset,count(*)>1 FROM embeddings
+            WHERE (? IS NULL OR level=?){clause} GROUP BY id ORDER BY sim DESC,id LIMIT ?""",
+            (embedding, level, level, *(allowed or ()), k),
         ).fetchall()
 
 
@@ -197,18 +250,15 @@ class Index:
             if os.getenv("VEC_E5_DIR")
             else None
         )
-        self.fingerprint = "hash-v1"
+        self.fingerprint = "hash-v2"
         if self.directory:
-            stamp = [
-                (p.stat().st_size, p.stat().st_mtime_ns)
-                for p in (
-                    self.directory / "tokenizer.json",
-                    self.directory / "model.onnx",
-                )
-            ]
+            stamp = _model_stamp(self.directory)
+            policy = os.getenv("VEC_WINDOW_POLICY", "fixed")
+            if policy not in ("fixed", "markdown"):
+                raise ValueError("Unknown window policy")
             self.fingerprint = (
-                "e5-v2-"
-                + hashlib.sha256(str((self.directory, stamp)).encode()).hexdigest()
+                "e5-v3-"
+                + hashlib.sha256(str((self.directory, stamp, policy)).encode()).hexdigest()
             )
         db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(
             title, keywords, content, tokenize='unicode61 remove_diacritics 2')""")
@@ -228,13 +278,13 @@ class Index:
         self.vectors.clear()
 
     def delete(self, key):
-        self.db.execute(
+        removed = self.db.execute(
             "DELETE FROM passages WHERE rowid=(SELECT rowid FROM cards WHERE id=?)",
             (key,),
-        )
+        ).rowcount
         self.db.execute("DELETE FROM cards WHERE id=?", (key,))
         self.vectors.delete(key)
-        if sqlite3.sqlite_version_info < (3, 42):
+        if removed and sqlite3.sqlite_version_info < (3, 42):
             self.db.execute("INSERT INTO passages(passages) VALUES('optimize')")
 
     def put(self, doc):
@@ -253,7 +303,11 @@ class Index:
                 doc["content"],
             )
             text = "\n".join(parts)
-            digest = hashlib.sha256((self.fingerprint + text).encode()).hexdigest()
+            # Preserve field boundaries: concatenating title, tags and body
+            # with newlines can collide when a title/body contains a newline.
+            digest = hashlib.sha256(
+                (self.fingerprint + json.dumps(parts, ensure_ascii=False)).encode()
+            ).hexdigest()
             old = self.db.execute(
                 "SELECT rowid,digest,level FROM cards WHERE id=?", (key,)
             ).fetchone()
@@ -277,13 +331,12 @@ class Index:
                     digest,
                 ),
             )
-        entries = [
+        entries = (
             (key, level, offset, window)
             for key, (level, text) in pending.items()
             for offset, window in _windows(self.directory, text)
-        ]
-        for start in range(0, len(entries), 8):
-            batch = entries[start : start + 8]
+        )
+        while batch := list(islice(entries, 8)):
             encoded = _embed(self.directory, [entry[-1] for entry in batch])
             for (key, level, offset, _), embedding in zip(batch, encoded, strict=True):
                 self.vectors.put(key, level, embedding, offset)
@@ -297,11 +350,19 @@ class Index:
         ).fetchone()
 
     def search(
-        self, query: str, budget=800, limit=10, mode="F", level=None
+        self, query: str, budget=800, limit=10, mode="F", level=None, *, allowed=None
     ) -> list[dict]:
         words = list(dict.fromkeys(terms(query)))[:32]
         if not words or budget <= 0 or limit <= 0:
             return []
+        if allowed is not None:
+            allowed = tuple(dict.fromkeys(allowed))
+            if not allowed:
+                return []
+            if len(allowed) > 800:
+                raise ValueError("Candidate filter limited to 800 IDs")
+            if not isinstance(self.vectors, SQLiteVectors):
+                raise ValueError("Candidate filter requires SQLiteVectors")
         ranks = Counter()
         pool = max(limit * 3, 30)
         lexical = set()
@@ -309,26 +370,31 @@ class Index:
         segmented = set()
         if mode != "C":
             expression = " OR ".join(f'"{word}"' for word in words)
+            clause = "" if allowed is None else " AND id IN (" + ",".join("?" for _ in allowed) + ")"
             matches = self.db.execute(
-                """SELECT id FROM passages JOIN cards ON cards.rowid=passages.rowid
-                WHERE passages MATCH ? AND (? IS NULL OR level=?)
+                f"""SELECT id FROM passages JOIN cards ON cards.rowid=passages.rowid
+                WHERE passages MATCH ? AND (? IS NULL OR level=?){clause}
                 ORDER BY bm25(passages,3,2,1),id LIMIT ?""",
-                (expression, level, level, pool),
+                (expression, level, level, *(allowed or ()), pool),
             )
             for rank, (key,) in enumerate(matches, 1):
                 ranks[key] += 1 / (60 + rank)
                 if rank <= limit:
                     lexical.add(key)
-        if mode != "B":
+        if mode != "B" and self.db.execute(
+            "SELECT 1 FROM cards WHERE (? IS NULL OR level=?) LIMIT 1", (level, level)
+        ).fetchone():
             encoded = query
             if self.directory:
                 tokenizer, _ = _load(self.directory)
                 ids = tokenizer.encode("query: " + query).ids
                 encoded = ids[:511] + ids[-1:] if len(ids) > 512 else ids
             vector = _embed(self.directory, [encoded])[0]
-            for rank, (key, sim, anchor, multiple) in enumerate(
-                self.vectors.nearest(vector, level, pool), 1
-            ):
+            neighbors = (
+                self.vectors.nearest(vector, level, pool) if allowed is None
+                else self.vectors.nearest(vector, level, pool, allowed=allowed)
+            )
+            for rank, (key, sim, anchor, multiple) in enumerate(neighbors, 1):
                 if multiple:
                     segmented.add(key)
                 # With lexical evidence, weak vector matches can displace better BM25 hits.
@@ -336,9 +402,18 @@ class Index:
                 if sim >= (threshold if self.directory else 0.22):
                     ranks[key] += 1 / (60 + rank)
                     anchors[key] = anchor
-        cards = {key: self._card(key, level) for key in ranks}
+        cards = {}
+        if ranks:
+            placeholders = ",".join("?" for _ in ranks)
+            cards = {row[0]: row for row in self.db.execute(
+                f"""SELECT id,title,content,level,confidence,importance,related,keywords
+                FROM cards JOIN passages ON cards.rowid=passages.rowid
+                WHERE id IN ({placeholders}) AND (? IS NULL OR level=?)""",
+                (*ranks, level, level),
+            )}
         if mode in ("E", "F"):
-            for key, card in cards.items():
+            for key in ranks:
+                card = cards[key]
                 _, title, body, tier, confidence, importance, _, tags = card
                 if mode == "E":
                     overlap = len(
@@ -359,38 +434,40 @@ class Index:
                 or (key in lexical and key in segmented)
             ][: min(limit, 2 + len(words))]
             for key in json.loads(cards[best][6])[:2]:
-                if key not in order and (row := self._card(key, level)):
+                if (allowed is None or key in allowed) and key not in order and (row := self._card(key, level)):
                     cards[key] = row
                     order.append(key)
         results, seen = [], []
+        # JSON lists use two brackets and the default separator ", ".
+        result_bytes = 2
+        pattern = re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b", re.I)
         for key in order:
-            if tokens(json.dumps(results, ensure_ascii=False)) + 16 > budget:
+            if (result_bytes + 2) // 3 + 16 > budget:
                 break
             _, title, body, tier, *_ = cards[key]
             if mode == "F":
                 features = set(terms(body))
-                if any(
-                    len(features & old) >= 0.9 * max(1, len(features | old))
-                    for old in seen
-                ):
+                if any(_near_duplicate(features, old) for old in seen):
                     continue
-                seen.append(features)
-            start = min(
-                (
-                    m.start()
-                    for word in words
-                    if (m := re.search(rf"\b{re.escape(word)}\b", body, re.I))
-                ),
-                default=0,
-            )
+            match = pattern.search(body)
+            start = match.start() if match else 0
+            # FTS5 removes diacritics; recover the original character offset
+            # when the literal regular expression misses an accented word.
+            if not match and not body.isascii():
+                start = _normalized_match_start(body, words)
             offset = max(0, start - 35) if start > 140 else 0
             if anchors.get(key) and (mode == "C" or key not in lexical):
                 offset = max(0, anchors[key] - len(title) - len(cards[key][7]) - 2)
             summary = " ".join(body[offset : offset + 180].split())
             result = dict(id=key, title=title, summary=summary, level=tier)
-            if tokens(json.dumps(results + [result], ensure_ascii=False)) > budget:
+            size = result_bytes + len(json.dumps(result, ensure_ascii=False).encode())
+            size += 2 if results else 0
+            if (size + 2) // 3 > budget:
                 continue
             results.append(result)
+            if mode == "F":
+                seen.append(features)
+            result_bytes = size
             if len(results) >= limit:
                 break
         return results

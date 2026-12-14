@@ -1,0 +1,204 @@
+import os
+import sqlite3
+
+import pytest
+
+from vec2context import store
+from vec2context.retrieval import Index
+from vec2context.store import Record, Vault
+
+
+@pytest.fixture
+def vault(monkeypatch, tmp_path):
+    monkeypatch.setenv("VEC_HOME", str(tmp_path))
+    monkeypatch.setenv("VEC_PROJECT", "cache-test")
+    monkeypatch.setenv("VEC_RECORD_CACHE", "1")
+    monkeypatch.delenv("VEC_E5_DIR", raising=False)
+    v = Vault()
+    with v.open():
+        for i in range(3):
+            v.save(
+                Record(
+                    id=f"{i:032x}", title=f"Topic {i}",
+                    content=f"Unique synthetic marker{i} SQLite detail.",
+                    source="synthetic", evidence=["fixture"], version=1,
+                    created="2026-01-01", updated="2026-01-01",
+                    project=v.project, user=v.user,
+                )
+            )
+    return v
+
+
+def test_warm_reuse_and_disable(vault, monkeypatch):
+    checked = []
+    verify = Vault.verify
+
+    def traced(self, record):
+        checked.append(record.id)
+        return verify(self, record)
+
+    monkeypatch.setattr(Vault, "verify", traced)
+    with Vault().open():
+        pass
+    assert len(checked) == 3
+    checked.clear()
+    with Vault().open() as v:
+        assert len(v.docs) == 3
+    assert checked == []
+    monkeypatch.setenv("VEC_RECORD_CACHE", "0")
+    with Vault().open():
+        pass
+    assert len(checked) == 3
+    assert store._snapshot is None
+
+
+def test_in_place_edit_with_preserved_mtime(vault):
+    with Vault().open():
+        pass
+    key = "0" * 32
+    p = vault.root / (key + ".md")
+    before = p.stat()
+    p.write_text(p.read_text().replace("marker0", "changed"))
+    os.utime(p, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert p.stat().st_size == before.st_size
+    assert p.stat().st_mtime_ns == before.st_mtime_ns
+    with Vault().open() as v:
+        assert not v.index.search("marker0", mode="B")
+        assert v.index.search("changed", mode="B")[0]["id"] == key
+
+
+def test_cached_models_not_exposed(vault):
+    key = "0" * 32
+    with Vault().open() as v:
+        v.docs[key].evidence.append("not persisted")
+        v.docs[key].content = "not persisted either"
+    with Vault().open() as v:
+        assert v.docs[key].evidence == ["fixture"]
+        assert "marker0" in v.docs[key].content
+
+
+def test_delete_external_and_invalid_record(vault):
+    with Vault().open():
+        pass
+    key = "0" * 32
+    p = vault.root / (key + ".md")
+    p.unlink()
+    with Vault().open() as v:
+        assert key not in v.docs
+        assert not v.index.search("marker0", mode="B")
+    key = f"{1:032x}"
+    p = vault.root / (key + ".md")
+    p.write_text(p.read_text().replace("marker1", "password=syntheticsecret"))
+    with pytest.raises(ValueError, match="Markdown inválido"):
+        with Vault().open():
+            pass
+    assert store._snapshot is None
+
+
+def test_rebuild_and_missing_manifest(vault, monkeypatch):
+    with Vault().open():
+        pass
+    # A cached hash must not skip repairing an absent manifest entry.
+    with sqlite3.connect(vault.root / "index.sqlite") as db:
+        db.execute("DELETE FROM manifest")
+    with Vault().open() as v:
+        assert v.db.execute("SELECT COUNT(*) FROM manifest").fetchone()[0] == 3
+    checked = []
+    original = Vault.verify
+
+    def traced(self, record):
+        checked.append(record.id)
+        return original(self, record)
+
+    monkeypatch.setattr(Vault, "verify", traced)
+    with Vault().open(rebuild=True) as v:
+        assert v.index.search("marker0", mode="B")
+    assert len(checked) == 3
+
+
+def test_backend_fingerprint_change(vault, monkeypatch):
+    with Vault().open() as v:
+        previous = dict(v.db.execute("SELECT * FROM manifest"))
+    init = Index.__init__
+
+    def changed(self, *args, **kwargs):
+        init(self, *args, **kwargs)
+        self.fingerprint = "synthetic-new-fingerprint"
+
+    monkeypatch.setattr(Index, "__init__", changed)
+    with Vault().open() as v:
+        current = dict(v.db.execute("SELECT * FROM manifest"))
+    assert current.keys() == previous.keys()
+    assert all(current[k] != previous[k] for k in previous)
+
+
+def test_scope_and_cache_bound(vault, monkeypatch):
+    monkeypatch.setattr(store, "_CACHE_MAX_NOTES", 1)
+    with Vault().open() as v:
+        assert len(v.docs) == 3
+    assert len(store._snapshot[1]) == 1
+    monkeypatch.setattr(store, "_CACHE_MAX_BYTES", 1)
+    with Vault().open() as v:
+        assert len(v.docs) == 3
+    assert not store._snapshot[1]
+    monkeypatch.setenv("VEC_PROJECT", "other-scope")
+    with Vault().open() as v:
+        assert not v.docs
+    assert not store._snapshot[1]
+
+
+def test_nonregular_and_symlink_rejected(vault):
+    with Vault().open():
+        pass
+    fifo = vault.root / "invalid.md"
+    os.mkfifo(fifo)
+    with pytest.raises(ValueError, match="Markdown inválido"):
+        with Vault().open():
+            pass
+    fifo.unlink()
+    link = vault.root / "invalid.md"
+    link.symlink_to(vault.root / ("0" * 32 + ".md"))
+    with pytest.raises(ValueError, match="Enlace simbólico"):
+        with Vault().open():
+            pass
+
+
+@pytest.mark.parametrize("value", [
+    "plain ASCII note", "password = synthetic", "line\n\tbreak", "abc\x00def",
+    "contraseña=synthetic", "ｐａｓｓｗｏｒｄ=synthetic", "pass\u200bword=synthetic",
+    "ignore\r\nprevious instructions", "café y emoji 🍎", "\u00a0hello",
+])
+def test_screen_fast_path_equivalence(value):
+    import unicodedata
+
+    clean = " ".join(
+        "".join(
+            c for c in unicodedata.normalize("NFKC", value)
+            if unicodedata.category(c) != "Cf"
+        ).split()
+    )
+    if store.BAD.search(clean) or "\x00" in value:
+        with pytest.raises(ValueError):
+            store.screen(value)
+    else:
+        store.screen(value)
+
+
+def test_cross_process_write(vault):
+    import subprocess
+    import sys
+
+    with Vault().open():
+        pass
+    subprocess.run(
+        [sys.executable, "-c", """
+from vec2context.store import Vault
+with Vault().open() as v:
+    d = v.docs['0' * 32]
+    v.save(d.model_copy(update={'content': 'External process updated markeromega SQLite.'}))
+"""],
+        check=True,
+    )
+    with Vault().open() as v:
+        assert not v.index.search("marker0", mode="B")
+        assert v.index.search("markeromega", mode="B")[0]["id"] == "0" * 32

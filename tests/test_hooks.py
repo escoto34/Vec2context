@@ -42,7 +42,8 @@ def test_prompt_modes(adapter, monkeypatch):
         "saved" in prompt("[checkpoint] Use widgets for this release.")["systemMessage"]
     )
     tool, args = calls.pop()
-    assert tool == "memory_store"
+    assert tool == "context_checkpoint"
+    assert len(args["operation"]) == 32
     assert args["level"] == 1 and args["content"] == "Use widgets for this release."
     assert "private" not in str(args)
     adapter({"hook_event_name": "SessionStart"})
