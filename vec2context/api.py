@@ -31,6 +31,7 @@ from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
 from . import telemetry, evidence_policy
 from .relations import expand
+from .journal import commit
 from .policy_config import relation_depth, read_only
 
 
@@ -242,11 +243,11 @@ def groups(v):
     }
 
 
-def revise(v, d, fields):
+def revision(d, fields):
     previous = Revision(**d.model_dump(include=set(Revision.model_fields)))
     new = Record.model_validate(
         {
-            **d.model_dump(),
+            **d.model_dump(exclude={"history"}),
             **fields,
             "version": d.version + 1,
             "conflicts": 0,
@@ -254,6 +255,11 @@ def revise(v, d, fields):
             "history": d.history + [previous],
         }
     )
+    return new
+
+
+def revise(v, d, fields):
+    new = revision(d, fields)
     v.save(new)
     v.audit("update", d.id)
     return new
@@ -659,8 +665,11 @@ def execute(v, t, a, confirmed):
             Draft.model_validate(
                 {**y.model_dump(include=set(Draft.model_fields)), "relations": links}
             )
-            primary = revise(v, x, merged)
-            secondary = revise(v, y, dict(status="superseded", relations=links))
+            primary = revision(x, merged)
+            secondary = revision(y, dict(status="superseded", relations=links))
+            commit(v, (primary, secondary))
+            for record in (primary, secondary):
+                v.audit("update", record.id)
             return reply("Fusionado", [card(primary), card(secondary)])
         candidates = [
             dict(**card(x), count=x.conflicts)
@@ -713,8 +722,8 @@ def execute(v, t, a, confirmed):
         restore = [v.verify(Record.model_validate(x)) for x in raw]
         if len({x.id for x in restore}) != len(restore):
             raise ValueError("Copia con identificadores duplicados")
-        for x in restore:
-            v.save(x)
+        del raw
+        commit(v, restore)
         v.audit("import", a.backup)
         return reply("Restaurado", [dict(count=len(restore))])
     if t == "skill_discover":

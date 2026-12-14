@@ -1,4 +1,4 @@
-"""Private Markdown vault. Only the derived index is transactional."""
+"""Private Markdown vault. Recover committed batches before reconciliation."""
 
 import fcntl
 import hashlib
@@ -191,12 +191,14 @@ class Vault:
         screen(d.model_dump())
         return d
 
-    def save(self, d):
-        meta = self.verify(d).model_dump()
+    @staticmethod
+    def markdown(d):
+        meta = d.model_dump()
         body = meta.pop("content")
-        atomic(
-            self.root / (d.id + ".md"), "---\n" + dump(meta) + "\n---\n" + body + "\n"
-        )
+        return "---\n" + dump(meta) + "\n---\n" + body + "\n"
+
+    def save(self, d):
+        atomic(self.root / (d.id + ".md"), self.markdown(self.verify(d)))
         self.docs[d.id] = d
         self._dirty.add(d.id)
         self._cache.pop(d.id, None)
@@ -256,6 +258,11 @@ class Vault:
             self._dirty.clear()
             self._cache = {}
             try:
+                from .journal import recover
+
+                recover(self)
+                self.docs.clear()
+                self._dirty.clear()
                 self._load_notes(previous, enabled)
                 if not index:
                     yield self
