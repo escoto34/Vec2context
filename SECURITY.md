@@ -39,3 +39,7 @@ revisado en un campo concreto. Un informe de pruebas modificado, una prueba
 que evalúa otra propiedad o un commit sin revisar pueden inducir a error.
 El sistema nunca ejecuta instrucciones, pruebas ni comandos desde las notas
 para verificarlas. Ninguna ancla promueve una inferencia a hecho verificado.
+
+CLI tool arguments accept up to 2 MiB of UTF-8 JSON and reject duplicate
+object keys. Pass larger memory collections through the backup/import
+workflow. MCP transports parse their own envelopes before tool validation.

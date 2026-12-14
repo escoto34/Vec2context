@@ -2,6 +2,7 @@ import argparse
 import json
 import sys
 from .api import TOOLS, call, reply
+from .store import unique_object
 from pydantic import ValidationError
 
 __all__ = ["call", "main"]
@@ -77,8 +78,11 @@ def main():
         asyncio.run(serve())
         return
     try:
-        args = json.loads(sys.stdin.read() if a.json == "-" else a.json)
-    except ValueError:
+        raw = sys.stdin.buffer.read(2_097_153) if a.json == "-" else a.json.encode()
+        if len(raw) > 2_097_152:
+            parser.error("JSON exceeds 2 MiB")
+        args = json.loads(raw.decode("utf8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError):
         parser.error("Invalid JSON")
     result = safe(a.tool, args, a.confirm, a.grant)
     print(json.dumps(result, ensure_ascii=False))

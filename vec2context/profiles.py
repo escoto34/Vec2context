@@ -152,7 +152,9 @@ class ToolSurface:
         try:
             args = self.tools[name][0].model_validate(arguments).model_dump(exclude_none=True)
         except ValidationError as exc:
-            fields = ", ".join(str(error["loc"][0]) if error["loc"] else "arguments"
+            allowed = self.tools[name][0].model_fields
+            fields = ", ".join(str(error["loc"][0])
+                               if error["loc"] and error["loc"][0] in allowed else "arguments"
                                for error in exc.errors()[:3])
             return reply("Entrada inválida; revise: " + fields, ok=False)
         if name in {"memory_store", "context_checkpoint"} and option("VEC_MCP_MODEL_WRITES") == "inference":
