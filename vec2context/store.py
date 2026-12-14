@@ -106,6 +106,9 @@ def screen(data):
             raise ValueError("Posible secreto o instrucción incrustada")
 
 
+MAX_BACKUP_BYTES = 64 * 1024 * 1024
+
+
 def atomic(path, text):
     with tempfile.NamedTemporaryFile(
         mode="w", dir=path.parent, delete=False, encoding="utf8"
@@ -115,6 +118,12 @@ def atomic(path, text):
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, path)
+            # fsync the containing directory as well as the new file.
+            directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
         finally:
             Path(f.name).unlink(missing_ok=True)
 
@@ -191,6 +200,17 @@ class Vault:
         self.docs[d.id] = d
         self._dirty.add(d.id)
         self._cache.pop(d.id, None)
+
+    def read_backup(self, key):
+        path = self.root / (key + ".json")
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        with os.fdopen(fd, "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ValueError("Copia no regular")
+            data = stream.read(MAX_BACKUP_BYTES + 1)
+        if len(data) > MAX_BACKUP_BYTES:
+            raise ValueError("Copia supera el límite de 64 MiB")
+        return data.decode("utf8")
 
     def audit(self, action, key):
         fd = os.open(self.root / "events.jsonl", os.O_WRONLY | os.O_APPEND | os.O_CREAT

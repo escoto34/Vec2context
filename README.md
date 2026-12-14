@@ -2,6 +2,10 @@
 
 Memoria local de proyecto para Codex, Claude Code y clientes MCP por STDIO. La versión 0.2 guarda notas verificables en Markdown y reconstruye búsqueda BM25 y vectorial con SQLite. Funciona en CPU sin cuentas, GPU, servicios residentes ni llamadas de red durante el uso. [English guide](README.en.md).
 
+## Uso recomendado
+
+Consulta [la guía de producción](PRODUCTION.md) para elegir un perfil, proteger las memorias, instalar, actualizar y recuperar una copia. Los motores aproximados y los experimentos Lab son opcionales. El modo de sólo lectura MCP se activa con `VEC_MCP_READ_ONLY=1`.
+
 ## Inicio en Linux
 
 En CachyOS o Arch, instala `uv` con `sudo pacman -S uv` si hace falta. Desde la raíz del código o el tarball descomprimido, usa un directorio nuevo. El instalador sincroniza .venv con uv.lock y Python 3.12. La primera instalación puede descargar Python y dependencias.

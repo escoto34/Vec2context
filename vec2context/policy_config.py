@@ -35,3 +35,10 @@ def relation_depth():
     if value not in {"0", "1", "2", "3"}:
         raise ValueError("VEC_RELATION_DEPTH must be 0–3")
     return int(value)
+
+def read_only():
+    """Launcher-owned policy, never a model tool argument."""
+    value = os.getenv("VEC_MCP_READ_ONLY", "0")
+    if value not in {"0", "1"}:
+        raise ValueError("VEC_MCP_READ_ONLY must be 0 or 1")
+    return value == "1"

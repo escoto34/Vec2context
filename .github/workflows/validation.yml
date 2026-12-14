@@ -41,6 +41,16 @@ jobs:
       - run: uv sync --locked --extra dense
       - run: .venv/bin/ruff check .
       - run: .venv/bin/pytest -q
+      - name: Build and smoke-test distributable package
+        run: |
+          uv build
+          uv venv "$RUNNER_TEMP/vec-wheel" --python 3.12
+          uv pip install --python "$RUNNER_TEMP/vec-wheel/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          export VEC_HOME="$(mktemp -d)"
+          export VEC_PROJECT=package-smoke
+          "$RUNNER_TEMP/vec-wheel/bin/vec2context" memory_stats
+          "$RUNNER_TEMP/vec-wheel/bin/python" -c 'from importlib.resources import files; assert files("vec2context").joinpath("skills/vec-recall/SKILL.md").is_file()'
       - name: Default retrieval benchmark
         run: |
           mkdir -p "$RUNNER_TEMP/vec-results"

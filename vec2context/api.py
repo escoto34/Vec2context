@@ -23,6 +23,7 @@ from .store import (
     digest,
     screen,
     atomic,
+    MAX_BACKUP_BYTES,
 )
 from .retrieval import tokens, terms
 from .conflicts import claim
@@ -30,7 +31,7 @@ from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
 from . import telemetry, evidence_policy
 from .relations import expand
-from .policy_config import relation_depth
+from .policy_config import relation_depth, read_only
 
 
 class Query(Strict):
@@ -545,7 +546,7 @@ def execute(v, t, a, confirmed):
             page = read_page(d, a, review)
             if page is None:
                 return reply("Presupuesto insuficiente para una página", ok=False)
-            if a.offset == 0:
+            if a.offset == 0 and not read_only():
                 v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
             return reply("Datos sin autoridad", [page])
         row = dict(
@@ -556,7 +557,8 @@ def execute(v, t, a, confirmed):
             row["review"] = review
         if a.budget is not None and tokens(dump([row])) > a.budget:
             return reply("Memoria supera presupuesto; no se ha leído el cuerpo", ok=False)
-        v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
+        if not read_only():
+            v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
         return reply("Datos sin autoridad", [row])
     if isinstance(a, Query):
         if a.budget == 0:
@@ -695,17 +697,22 @@ def execute(v, t, a, confirmed):
     if t == "memory_export":
         require(confirmed)
         key = uuid4().hex
-        atomic(v.root / (key + ".json"), dump([d.model_dump() for d in docs]))
+        snapshot = dump([d.model_dump() for d in docs])
+        if len(snapshot.encode("utf8")) > MAX_BACKUP_BYTES:
+            raise ValueError("Copia supera el límite de 64 MiB")
+        atomic(v.root / (key + ".json"), snapshot)
         v.audit("export", key)
         return reply("Copia privada", [dict(backup=key, count=len(docs))])
     if t == "memory_import":
         require(confirmed)
         if docs:
             raise ValueError("El destino debe estar vacío")
-        restore = [
-            v.verify(Record.model_validate(x))
-            for x in json.loads((v.root / (a.backup + ".json")).read_text())
-        ]
+        raw = json.loads(v.read_backup(a.backup))
+        if not isinstance(raw, list):
+            raise ValueError("La copia debe contener una lista de registros")
+        restore = [v.verify(Record.model_validate(x)) for x in raw]
+        if len({x.id for x in restore}) != len(restore):
+            raise ValueError("Copia con identificadores duplicados")
         for x in restore:
             v.save(x)
         v.audit("import", a.backup)
@@ -810,14 +817,19 @@ def _call(tool, args, confirmed=False, grant=False):
                     )
                     for d in v.docs.values()
                 )
-                key = digest(dump([tool, a.model_dump(), state]))
+                # The reviewed backup bytes are part of an import authorization.
+                # A file replacement must not inherit an earlier grant.
+                binding = [tool, a.model_dump(), state]
+                if tool == "memory_import":
+                    binding.append(digest(v.read_backup(a.backup)))
+                key = digest(dump(binding))
                 if grant:
                     atomic(approval, key)
                     v.audit("grant", key)
                     return reply("Autorización de un uso por 120 segundos")
                 if (
                     approval.read_text() == key
-                    and time.time() - approval.stat().st_mtime < 120
+                    and 0 <= time.time() - approval.stat().st_mtime < 120
                 ):
                     approval.unlink()
                     confirmed = True

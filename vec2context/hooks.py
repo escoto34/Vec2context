@@ -48,6 +48,10 @@ def _shared(payload):
         if not isinstance(prompt, str):
             return None
         if prompt.startswith("[checkpoint] "):
+            from .policy_config import read_only
+
+            if read_only():
+                return {"systemMessage": "Vec2context: read-only mode; checkpoint not saved."}
             content = prompt[13:].strip()
             if not 12 <= len(content) <= 1000:
                 return {"systemMessage": "Use 12–1000 characters for the checkpoint."}

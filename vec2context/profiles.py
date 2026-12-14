@@ -8,7 +8,7 @@ from pydantic import Field
 
 from .api import Item, Result, TOOLS
 from .store import Id, Short, Strict, digest, dump
-from .policy_config import option
+from .policy_config import option, read_only
 
 
 class CompactQuery(Strict):
@@ -52,6 +52,13 @@ _STANDARD = ("context_retrieve", "memory_get", "memory_store", "context_checkpoi
              "memory_search", "memory_evidence", "memory_conflicts", "memory_update",
              "memory_stats", "context_estimate_tokens", "context_budget_status")
 
+_READ_ONLY = frozenset({
+    "context_retrieve", "context_resume", "context_estimate_tokens",
+    "memory_get", "memory_search", "memory_evidence", "memory_conflicts",
+    "memory_stats", "skill_discover", "skill_validate", "skill_list",
+    "context_budget_status",
+})
+
 # Compact schemas only describe fields these tools actually return. No false
 # claim that tool JSON bytes are identical to a provider's tokenizer cost.
 _COMMON = {"id", "title", "level", "version", "status"}
@@ -80,6 +87,10 @@ class ToolSurface:
             # A trusted host may proxy these separately. This switch is not authentication.
             for name in ("context_budget_sync", "context_budget_status"):
                 self.tools[name] = TOOLS[name]
+        if read_only():
+            # No mixed read/write tools, even when a host-control flag is set.
+            self.tools = {name: spec for name, spec in self.tools.items()
+                          if name in _READ_ONLY}
         self._catalog = None
         self._full_output = None
         self._item_properties = None
