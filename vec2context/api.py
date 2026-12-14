@@ -31,7 +31,7 @@ from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
 from . import telemetry, evidence_policy
 from .relations import expand
-from .journal import commit
+from .journal import commit, skill_path, skill_text
 from .policy_config import relation_depth, read_only
 
 
@@ -304,7 +304,7 @@ def check_skill(v, d):
         d.content + d.evidence[0],
     ):
         raise ValueError("Procedimiento requiere revisión manual")
-    return f"---\nname: {d.title}\ndescription: {dump(d.evidence[0])}\n---\n\n{d.content}\n"
+    return skill_text(d)
 
 
 def save_checkpoint(v, a):
@@ -524,11 +524,11 @@ def execute(v, t, a, confirmed):
             # A corrupt derived evidence manifest must not prevent deletion of
             # the underlying note. Report that local cleanup remains necessary.
             anchor_removed = False
-        if d.level == 4:
-            path = v.root / "published" / d.title / "SKILL.md"
-            if path.is_relative_to(v.root) and re.fullmatch("[a-z0-9-]+", d.title):
-                path.unlink(missing_ok=True)
-        v.remove(d.id)
+        if d.level == 4 and re.fullmatch("[a-z][a-z0-9]*(-[a-z0-9]+)*", d.title) and len(d.title) <= 63:
+            commit(v, [d], action="withdraw")
+            v.audit("delete", d.id)
+        else:
+            v.remove(d.id)
         return reply("Eliminado" if anchor_removed else "Eliminado; ancla de evidencia no retirada, revise el manifiesto local")
     if t == "memory_evidence":
         return reply(
@@ -769,11 +769,10 @@ def execute(v, t, a, confirmed):
                 [dict(**card(selected), content=text)],
             )
         require(confirmed)
-        path = v.root / "published" / d.title / "SKILL.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        atomic(path, text)
-        current = revise(
-            v,
+        if selected.title != d.title:
+            raise ValueError("Nombre de skill incompatible")
+        path = skill_path(v.root, d)
+        current = revision(
             d,
             dict(
                 content=selected.content,
@@ -782,6 +781,8 @@ def execute(v, t, a, confirmed):
                 validation="verified",
             ),
         )
+        commit(v, [current], action="publish")
+        v.audit("update", d.id)
         return reply(
             "Publicado en ámbito privado", [dict(**card(current), path=str(path))]
         )

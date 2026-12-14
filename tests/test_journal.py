@@ -93,3 +93,33 @@ def test_precommit_failure_and_unsafe_journal(batch):
     os.mkfifo(v.root / PENDING)
     with pytest.raises(ValueError), v.open():
         pass
+
+
+def test_skill_publish_recovery_and_withdraw(batch, monkeypatch):
+    from vec2context import journal
+
+    v, records = batch
+    skill = records[0].model_copy(update=dict(title="fixture", level=4, validation="verified"))
+    target = v.root / "published" / "fixture" / "SKILL.md"
+    with monkeypatch.context() as patch:
+        def fail(*args):
+            raise OSError("interrupted")
+        patch.setattr(journal, "atomic", fail)
+        with pytest.raises(OSError), v.open():
+            commit(v, [skill], action="publish")
+    with v.open():
+        assert skill.id in v.docs and skill.content in target.read_text()
+    assert call("memory_delete", {"id": skill.id}, confirmed=True)["ok"]
+    assert not target.exists()
+    with v.open():
+        assert not v.docs
+
+
+def test_skill_nested_symlink_rejected(batch, tmp_path):
+    v, records = batch
+    skill = records[0].model_copy(update=dict(title="fixture", level=4, validation="verified"))
+    (v.root / "published").mkdir()
+    (v.root / "published" / "fixture").symlink_to(tmp_path)
+    with pytest.raises(ValueError), v.open():
+        commit(v, [skill], action="publish")
+    assert not (tmp_path / "SKILL.md").exists()
