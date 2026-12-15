@@ -200,7 +200,11 @@ class BudgetManager:
             used += increment
         if duplicate or truncated:
             # Preserve important upstream notices (e.g. incomplete L0/checkpoint).
-            result = dict(result, items=accepted, message=result["message"] + suffix)
+            message = result["message"] + suffix
+            # A clipped/deduplicated snapshot is no longer complete.
+            if "strategy=full_scope" in message:
+                message = message.replace("strategy=full_scope", "strategy=selective")
+            result = dict(result, items=accepted, message=message)
             if truncated and (not accepted and tool not in SEARCHES or tool == "context_resume"):
                 result["ok"] = False
         if cost(result) > ceiling:

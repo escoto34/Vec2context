@@ -146,7 +146,10 @@ def select(plan, invoke, *, profile, available, history=None, history_complete=F
         full = history_selection(history, available)
         if full is not None:
             return full
-    budget = min(_PROFILE_BUDGET[profile], available // 3)
+    # Leave space for the envelope, evidence warnings and strategy marker.
+    budget = min(_PROFILE_BUDGET[profile], max(0, available - 256) // 3)
+    if budget < 64:
+        return None
     # Use additional room when it is measured; retain a strict item bound.
     limit = min(25, max(plan.limit, budget // 100))
     result = invoke("context_retrieve", dict(query=plan.query, budget=budget,

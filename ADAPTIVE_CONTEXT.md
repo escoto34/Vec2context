@@ -65,3 +65,5 @@ See CODING_LAB.md for safe isolated execution and scoring.
 
 This is a reversible Lab feature, not a claim of non-inferiority on real
 agents or a replacement for native context management.
+
+Run the deterministic pressure sweep with `python -m benchmarks.adaptive_context`. It tests the same 100 synthetic fixtures at four remaining-context allowances, checks conservative budget bounds and records full-history/scope/selective choices. CI uploads the results; it does not run any LLM inference. A ranked hit is only evidence availability, not task success.

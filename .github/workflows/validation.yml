@@ -60,6 +60,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vec-results"
           PYTHONPATH=. .venv/bin/python benchmarks/run.py > "$RUNNER_TEMP/vec-results/hash.json"
           PYTHONPATH=. .venv/bin/python benchmarks/generative.py prepare "$RUNNER_TEMP/reader"
+          PYTHONPATH=. .venv/bin/python -m benchmarks.adaptive_context > "$RUNNER_TEMP/vec-results/adaptive-context.json"
       - name: Optional ANN validation
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.ann }}
         run: |

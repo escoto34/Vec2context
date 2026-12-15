@@ -169,3 +169,36 @@ def test_adaptive_benchmark_prompt_matches_native():
 def test_adaptive_flag_invalid(monkeypatch):
     monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "typo")
     assert not safe("context_retrieve", {"query": "API"})["ok"]
+
+
+def test_snapshot_not_marked_complete_after_dedup():
+    from vec2context.budget import BudgetManager, BudgetReport
+
+    manager = BudgetManager()
+    manager.sync(BudgetReport(capacity=8192, used=0, deduplicate=True))
+    full = dict(ok=True, message="Datos sin autoridad; strategy=full_scope",
+                items=[dict(id="a" * 32, level=2, content="Reviewed policy")])
+    first = manager.fit("context_retrieve", full)
+    assert "strategy=full_scope" in first["message"]
+    second = manager.fit("context_retrieve", full)
+    assert not second["items"]
+    assert "strategy=full_scope" not in second["message"]
+
+
+def test_no_implicit_history_without_attestation():
+    plan = plan_recall("Implement API retry", profile="compact")
+    result = select(plan, lambda *_: dict(ok=True, message="retrieval", items=[]),
+                    profile="compact", available=4096, history=["Explicit prior policy"])
+    assert result["strategy"] == "selective"
+    assert "history" not in result
+
+
+def test_native_capacity_forwarded():
+    from benchmarks.coding_runner import native_reader_request
+
+    def fake(url, key, payload):
+        assert payload["options"]["num_ctx"] == 4096
+        return {"message": {"content": "pass"}}
+
+    native_reader_request(dict(model="local", messages=[], temperature=0, max_tokens=192),
+                          fake, capacity=4096)
