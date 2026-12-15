@@ -210,3 +210,15 @@ Las 90 solicitudes finalizaron sin errores del proveedor. En comparación paread
 | Promoción a Core | Exigir al menos paridad funcional y de seguridad en corpus externos, con una mejora medible de latencia, energía o coste total. Conservar las opciones reversibles hasta contar con evidencia suficiente. |
 
 Las comparaciones y la investigación no constituyen certificación de producción. El resultado respalda un despliegue local controlado con copias probadas, límites explícitos y seguimiento de fallos.
+
+## Réplica de Gemma 4 E4B
+
+Se ejecutó de nuevo el piloto de código nativo contra el mismo modelo local c6eb396dbd59. Se reutilizaron el manifiesto, orden, semilla 2026, ventana 4.096, temperatura cero, máximo 192 y evaluador. Para reproducir la réplica hay que usar un archivo de salida nuevo con el mismo corpus y configuración. Reutilizar el anterior reanudaría la ejecución y omitiría los ensayos ya registrados.
+
+| Variante | Tareas en ambas ejecuciones | Grupos en ambas | p50 inicial s | p50 réplica s | p95 y p99 réplica s |
+|---|---:|---:|---:|---:|---:|
+| Sin historial | 0/10 | 7/30 | 21,40 | 29,42 | 50,60 |
+| Recuperación Core sin herramientas | 5/10 | 17/30 | 24,37 | 30,19 | 40,39 |
+| Historial completo | 7/10 | 21/30 | 19,92 | 31,16 | 40,28 |
+
+Los 30 archivos de código extraídos fueron idénticos byte por byte frente a sus pares. Coincidieron los 90 resultados de grupos y los recuentos agregados de entrada y salida. Diez generaciones volvieron a alcanzar el límite de salida. Las medianas de tiempo subieron en las tres variantes. Esta réplica comprueba reproducibilidad a semilla fija. Las diez familias siguen siendo las mismas y las observaciones adicionales no son muestras independientes.

@@ -3451,5 +3451,149 @@
         }
       }
     }
+  },
+  "gemma_fixed_seed_replication": {
+    "paired": {
+      "empty": {
+        "trials": 10,
+        "wins": 0,
+        "losses": 0,
+        "same_groups": 10,
+        "identical_code": 10,
+        "success": 0,
+        "groups": 7,
+        "inputs": 988,
+        "outputs": 1470,
+        "at_limit": 4,
+        "p50": 29.41552158599734,
+        "p95": 50.60390514499886,
+        "p99": 50.60390514499886
+      },
+      "host_only": {
+        "trials": 10,
+        "wins": 0,
+        "losses": 0,
+        "same_groups": 10,
+        "identical_code": 10,
+        "success": 5,
+        "groups": 17,
+        "inputs": 2842,
+        "outputs": 1530,
+        "at_limit": 3,
+        "p50": 30.186668476002524,
+        "p95": 40.38736435999817,
+        "p99": 40.38736435999817
+      },
+      "native": {
+        "trials": 10,
+        "wins": 0,
+        "losses": 0,
+        "same_groups": 10,
+        "identical_code": 10,
+        "success": 7,
+        "groups": 21,
+        "inputs": 4282,
+        "outputs": 1592,
+        "at_limit": 3,
+        "p50": 31.1624213469986,
+        "p95": 40.2803054870019,
+        "p99": 40.2803054870019
+      }
+    },
+    "score": {
+      "empty": {
+        "p95_seconds": 50.60390514499886,
+        "p99_seconds": 50.60390514499886,
+        "total_seconds": 278.9610962839979,
+        "errors": 0,
+        "timeouts": 0,
+        "trials": 10,
+        "success_rate": 0,
+        "check_pass_rate": 0.2333333333333333,
+        "mean_input_tokens": 98.8,
+        "mean_output_tokens": 147,
+        "mean_tool_errors": 0,
+        "measurement_coverage": {
+          "input_tokens": 10,
+          "output_tokens": 10,
+          "tool_errors": 10,
+          "cached_input_tokens": 0
+        },
+        "median_duration_seconds": 29.625968422498772,
+        "mean_cached_input_tokens": null,
+        "paired": {
+          "native": {
+            "success_wins": 0,
+            "success_losses": 7,
+            "success_delta": -0.7,
+            "input_token_savings": 0.7692666978047641
+          }
+        }
+      },
+      "host_only": {
+        "p95_seconds": 40.38736435999817,
+        "p99_seconds": 40.38736435999817,
+        "total_seconds": 314.03747858000133,
+        "errors": 0,
+        "timeouts": 0,
+        "trials": 10,
+        "success_rate": 0.5,
+        "check_pass_rate": 0.5666666666666667,
+        "mean_input_tokens": 284.2,
+        "mean_output_tokens": 153,
+        "mean_tool_errors": 0,
+        "measurement_coverage": {
+          "input_tokens": 10,
+          "output_tokens": 10,
+          "tool_errors": 10,
+          "cached_input_tokens": 0
+        },
+        "median_duration_seconds": 33.20868724900174,
+        "mean_cached_input_tokens": null,
+        "paired": {
+          "native": {
+            "success_wins": 0,
+            "success_losses": 2,
+            "success_delta": -0.2,
+            "input_token_savings": 0.3362914525922466
+          },
+          "empty": {
+            "success_wins": 5,
+            "success_losses": 0,
+            "success_delta": 0.5,
+            "input_token_savings": -1.876518218623482
+          }
+        }
+      },
+      "native": {
+        "p95_seconds": 40.2803054870019,
+        "p99_seconds": 40.2803054870019,
+        "total_seconds": 324.17830461799895,
+        "errors": 0,
+        "timeouts": 0,
+        "trials": 10,
+        "success_rate": 0.7,
+        "check_pass_rate": 0.7,
+        "mean_input_tokens": 428.2,
+        "mean_output_tokens": 159.2,
+        "mean_tool_errors": 0,
+        "measurement_coverage": {
+          "input_tokens": 10,
+          "output_tokens": 10,
+          "tool_errors": 10,
+          "cached_input_tokens": 0
+        },
+        "median_duration_seconds": 31.323563280999224,
+        "mean_cached_input_tokens": null,
+        "paired": {
+          "empty": {
+            "success_wins": 7,
+            "success_losses": 0,
+            "success_delta": 0.7,
+            "input_token_savings": -3.3340080971659916
+          }
+        }
+      }
+    }
   }
 }
