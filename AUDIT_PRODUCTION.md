@@ -159,3 +159,54 @@ Cada fila contiene tareas completas sobre diez, grupos de pruebas sobre treinta,
 Las 120 solicitudes finalizaron con una sola llamada al proveedor en cada caso. Ninguna usó una segunda vuelta de herramientas. El resultado mide principalmente la información preventiva, el formato y el coste de anunciar herramientas. No demuestra eficacia del control de escritura. Frente a native, Core ganó en una familia y perdió en cuatro, Lab ganó en una y perdió en cinco. Core consumió 45 % más entrada y Lab 53 % más. Quitar el catálogo con host_only redujo 32,8 % la entrada frente a native y perdió cuatro tareas sin ganar ninguna. Las diferencias entre Core y minus_graph, que aplican las mismas políticas, advierten de variabilidad entre ejecuciones.
 
 El control native incluye las once decisiones sintéticas en orden. La variante 00 coloca primero las dos relevantes. Esta posición favorece el historial completo y debe variarse para una evaluación confirmatoria. La compactación nativa del cliente queda sin medir.
+
+### Lectura local con protocolo nativo
+
+Ollama /api/chat, pensamiento desactivado, temperatura cero, semilla 2026, máximo 64 tokens, 87 solicitudes independientes por modelo en orden barajado. Se comparan aciertos exactos sobre 29 preguntas, positivas sobre 24 y abstenciones correctas sobre cinco. Las instrucciones exigen responder solo con los datos suministrados, de modo que none es un control de abstención. El conteo de entrada corresponde a prompt_eval_count. El servidor no informó caché. Qwen compartió máquina y cola con el piloto de programación, lo que afecta a los tiempos.
+
+| Modelo | Contexto | Aciertos | Positivas | Abstenciones | Entrada / salida | p50/95/99 s | Fin por límite |
+|---|---|---:|---:|---:|---|---|---:|
+| minicpm | none | 5 | 0 | 5 | 1920 / 116 | 0.22 / 0.23 / 3.86 | 0 |
+| minicpm | full | 17 | 12 | 5 | 26483 / 131 | 4.01 / 4.08 / 18.42 | 0 |
+| minicpm | hybrid | 7 | 2 | 5 | 3345 / 129 | 0.39 / 0.98 / 4.79 | 0 |
+| qwen | none | 5 | 0 | 5 | 1651 / 58 | 2.64 / 7.58 / 8.43 | 0 |
+| qwen | full | 15 | 11 | 4 | 25924 / 115 | 8.49 / 15.65 / 15.75 | 0 |
+| qwen | hybrid | 10 | 6 | 4 | 3072 / 126 | 2.44 / 10.55 / 11.34 | 0 |
+| gemma | none | 5 | 0 | 5 | 1729 / 58 | 1.38 / 1.60 / 1.80 | 0 |
+| gemma | full | 9 | 4 | 5 | 23711 / 302 | 7.08 / 10.35 / 11.06 | 0 |
+| gemma | hybrid | 9 | 4 | 5 | 3080 / 275 | 2.11 / 6.08 / 6.26 | 0 |
+
+MiniCPM perdió diez respuestas exactas con la recuperación híbrida y Qwen perdió cinco. Gemma mantuvo el mismo número de aciertos. La disminución de entrada no compensó la pérdida de calidad en los dos primeros modelos. En un intento previo con una interfaz compatible distinta, MiniCPM produjo 83 respuestas vacías de 87 y cero aciertos. Se interrumpió Gemma tras cinco vacías de cinco. Qwen obtuvo 14, 12 y 5 aciertos con contexto completo, híbrido y vacío. Ese protocolo no garantizaba desactivar el razonamiento y se excluyó del análisis nativo.
+
+### Código con protocolo nativo
+
+Los tres modelos utilizaron los mismos controles sin herramientas, a temperatura cero, semilla 2026, con hasta 192 tokens. El host aplicó la recuperación Core en host_only. Los ensayos usaron el mismo evaluador aislado y las mismas diez familias del piloto anterior. Las columnas tienen el significado de la tabla de código anterior.
+
+| Modelo | Variante | Tareas | Grupos | Entrada / salida / caché | p50/95/99 s | 192 | Sintaxis |
+|---|---|---:|---:|---|---|---:|---:|
+| gemma | empty | 0 | 7 | 988 / 1470 / — | 21.40 / 34.20 / 34.20 | 4 | 4 |
+| gemma | host_only | 5 | 17 | 2842 / 1530 / — | 24.37 / 39.61 / 39.61 | 3 | 3 |
+| gemma | native | 7 | 21 | 4282 / 1592 / — | 19.92 / 26.69 / 26.69 | 3 | 3 |
+| minicpm | empty | 0 | 1 | 1002 / 720 / — | 1.21 / 9.26 / 9.26 | 1 | 1 |
+| minicpm | host_only | 2 | 8 | 2717 / 1323 / — | 5.15 / 7.23 / 7.23 | 4 | 3 |
+| minicpm | native | 4 | 14 | 4198 / 452 / — | 2.69 / 4.96 / 4.96 | 0 | 0 |
+| qwen | empty | 0 | 2 | 882 / 591 / — | 3.14 / 7.47 / 7.47 | 0 | 0 |
+| qwen | host_only | 2 | 13 | 2749 / 474 / — | 2.90 / 10.25 / 10.25 | 0 | 0 |
+| qwen | native | 5 | 20 | 4088 / 335 / — | 2.41 / 7.04 / 7.04 | 0 | 0 |
+
+Las 90 solicitudes finalizaron sin errores del proveedor. En comparación pareada con el historial completo, host_only perdió dos tareas en Gemma, dos en MiniCPM y tres en Qwen, sin victorias. El ahorro de entrada fue 33,6 %, 35,3 % y 32,8 % respectivamente. El historial está muy comprimido de origen y cabe íntegro en la ventana. Para estas tareas pequeñas conviene conservarlo cuando se pueda.
+
+**Hipótesis de modelos pequeños.** MiniCPM y Qwen con recuperación resolvieron dos tareas cada uno y Gemma sin historial ninguna. Las decisiones que se necesitan para resolverlas se omitieron deliberadamente en el control vacío. Gemma con las mismas ayudas obtuvo cinco y con historial completo siete. El piloto demuestra el valor de suministrar información ausente en este conjunto. No establece equivalencia entre capacidades ni superioridad en proyectos largos.
+
+## Pendientes y criterios de salida
+
+| Pendiente | Límite observado y siguiente comprobación |
+|---|---|
+| Matriz completa de 80.000 ensayos | Se encontraron ocho etiquetas locales, entre ellas cuantizaciones del mismo modelo. Solo se validaron tres modelos principales y una variante por familia. Repetir el diseño de [Coding Lab](CODING_LAB.md) con diez modelos distintos, diez repeticiones y 100 tareas, conservando resultados individuales, uso y errores. |
+| Sesiones reales prolongadas | Repetir con repositorios independientes, valores rotados, historia distractora, pruebas privadas y varias sesiones. Comparar por familia con intervalos de incertidumbre. Medir también coste por tarea resuelta y consumo de energía. |
+| Compactación nativa y alternativas | Las pruebas de los clientes se limitaron a telemetría, descubrimiento y recuperación. Pendientes una compactación nativa completa y comparaciones ejecutadas de Mem0, Letta y Claude-mem en entornos aislados con la misma política de privacidad. |
+| Recuperación adaptativa | Medir un selector de estrategias bajo presión de RAM, reranking semántico, resolución temporal de contradicciones y expansión multilingüe más allá de las reglas actuales. Mantener el ranking exacto como referencia. |
+| Integridad y privacidad | Revisar rutas de baja cobertura, fallos de energía y escrituras con historiales extensos. Verificar rotación de autorizaciones y no conceder al agente la capacidad de verificar sus propias afirmaciones. |
+| Promoción a Core | Exigir al menos paridad funcional y de seguridad en corpus externos, con una mejora medible de latencia, energía o coste total. Conservar las opciones reversibles hasta contar con evidencia suficiente. |
+
+Las comparaciones y la investigación no constituyen certificación de producción. El resultado respalda un despliegue local controlado con copias probadas, límites explícitos y seguimiento de fallos.
