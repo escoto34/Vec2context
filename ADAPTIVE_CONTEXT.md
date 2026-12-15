@@ -1,0 +1,67 @@
+# Adaptive Context Orchestrator (Lab)
+
+The 0.3 native coding pilot solved 16/30 tasks with complete history and
+9/30 with selective host-only recovery. Smaller input is not necessarily
+better. This opt-in policy therefore chooses information completeness when
+affordable, before optimizing away relevant text.
+
+```sh
+export VEC_CONTEXT_POLICY=core
+export VEC_ADAPTIVE_CONTEXT=auto
+```
+
+Modes:
+
+- `off` (default): preserves existing ranking and output behavior.
+- `selective`: preserve ranked roots, use explicit graph relations only
+  when slots remain, and upgrade reviewed snippets to complete bodies when
+  the entire result still fits.
+- `auto`: additionally allows a complete snapshot of a small vault for
+  nonempty context_retrieve queries when all eligible L0–L3 records and
+  their evidence metadata fit. This is a scope-wide disclosure opt-in:
+  unrelated active notes can be returned. Do not enable on mixed-sensitive
+  vaults. Empty queries still resume critical rules and checkpoints only.
+  Explicit graph depth and skill requests retain ranked behavior.
+
+The strict evidence policy is applied before enrichment. Stale handles
+never acquire a body. No extra model or dependency is required. Search and
+retrieval budgets are still estimated in UTF-8 bytes/3; they do not represent
+provider billing or a hard tokenizer guarantee.
+
+## Host integration
+
+A trusted host can call ContextSession.before_prompt(prompt, history=...,
+history_complete=True) with explicitly authorized, reviewed history that
+includes the current critical project rules and has NOT been injected yet.
+The sample must include the upcoming prompt, system context, tool catalog,
+and all previously injected material. The host must account for the selected
+data in its next measurement. A successful result with strategy=full_history
+contains the chronological text in the history field, not items. Insert as
+untrusted data only. Raw history is not revalidated against source files;
+strict policy disables this route. No history is read from transcripts or
+persisted automatically. Without reviewed history the same scoped retrieval
+is used; without a measured allowance the host does not inject anything.
+The existing separate-process hooks still expose only handles and levels.
+
+## Evaluation
+
+Use a new corpus directory and the explicit adaptive arm alongside existing
+controls. The default eight-arm design remains unchanged.
+
+```sh
+python -m benchmarks.coding_lab prepare /tmp/vec-adaptive \
+  --model local --pilot --repeats 1 \
+  --arm empty --arm native --arm host_only --arm adaptive
+```
+
+The model config must set context_capacity to the real engine window (for
+local_reader=true, num_ctx is set for every arm). The adaptive runner subtracts
+a pessimistic byte estimate of the base prompt, output reserve and headroom;
+it records context_strategy for each trial. Full-history prompt formatting
+is identical to the native control. That parity is a routing check, not
+evidence of improved model intelligence. Repeat with large independent
+histories, shuffled evidence positions, and multiple pressure levels.
+See CODING_LAB.md for safe isolated execution and scoring.
+
+This is a reversible Lab feature, not a claim of non-inferiority on real
+agents or a replacement for native context management.

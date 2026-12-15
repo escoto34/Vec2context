@@ -1,0 +1,171 @@
+"""Adaptive selection must preserve budget, scope, evidence and existing behavior."""
+
+import json
+
+import pytest
+
+from vec2context import call, safe
+from vec2context.budget import cost
+from vec2context.evidence_policy import bind
+from vec2context.host_context import ContextSession
+from vec2context.orchestrator import history_selection, measured_room, select
+from vec2context.preventive import plan_recall
+from vec2context.profiles import ToolSurface
+from vec2context.retrieval import tokens
+from vec2context.store import Vault, dump
+
+
+@pytest.fixture(autouse=True)
+def scope(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    project.mkdir()
+    monkeypatch.setenv("VEC_HOME", str(tmp_path / "vault"))
+    monkeypatch.setenv("VEC_PROJECT", str(project))
+    monkeypatch.setenv("VEC_CONTEXT_POLICY", "core")
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "auto")
+    for key in ("VEC_E5_DIR", "VEC_TELEMETRY_FILE", "VEC_TELEMETRY_SESSION",
+                "VEC_EVIDENCE_POLICY", "VEC_PREVENTIVE_RECALL", "VEC_RELATION_DEPTH",
+                "VEC_CONTEXT_CEILING", "VEC_MCP_READ_ONLY"):
+        monkeypatch.delenv(key, raising=False)
+    return project
+
+
+def save(title, body, **fields):
+    result = call("memory_store", dict(title=title, content=body, source="test#review",
+                                       evidence=["synthetic"], **fields))
+    assert result["ok"], result
+    return result["items"][0]["id"]
+
+
+def test_small_vault_returns_complete_bodies(monkeypatch):
+    a = save("API limit", "API returns at most 25 records per page.")
+    b = save("Boundary handling", "A negative input must return an empty result.")
+    args = dict(query="API", budget=800, limit=10)
+    result = call("context_retrieve", args)
+    assert "strategy=full_scope" in result["message"]
+    assert {x["id"] for x in result["items"]} == {a, b}
+    assert all(x["content"] and x["source"] for x in result["items"])
+    assert tokens(dump(result["items"])) <= args["budget"]
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "off")
+    assert "strategy=" not in call("context_retrieve", args)["message"]
+
+
+def test_scope_and_resume_semantics(monkeypatch):
+    save("API", "Use the local API for ordinary requests.")
+    save("Checkpoint", "Review the database migration before shipping.", level=1)
+    result = call("context_retrieve", {"query": ""})
+    assert [x["level"] for x in result["items"]] == [1]
+    monkeypatch.setenv("VEC_PROJECT", "another-project")
+    assert call("context_retrieve", {"query": "API"})["items"] == []
+
+
+def test_strict_blocks_full_snapshot_and_upgrade(scope, monkeypatch):
+    key = save("API port", "The API listens on port 8042 for development.")
+    source = scope / "source.md"
+    source.write_text("port 8042")
+    with Vault().open(index=False) as vault:
+        bind(vault, key, "source.md")
+    source.write_text("port 9091")
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    result = call("context_retrieve", {"query": "API port", "budget": 800})
+    assert "strategy=full_scope" not in result["message"]
+    row = next(r for r in result["items"] if r["id"] == key)
+    assert row["review"] == "source_changed"
+    assert "content" not in row and "summary" not in row
+
+
+def test_selective_preserves_results_and_budget(monkeypatch):
+    save("Database policy", "Database migration batching requires positive row counts.")
+    save("Database transaction", "Database migration commits after each checked batch.")
+    args = dict(query="database migration", budget=400, limit=2, depth=0)
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "off")
+    base = call("context_retrieve", args)
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "selective")
+    result = call("context_retrieve", args)
+    assert [r["id"] for r in base["items"]] == [r["id"] for r in result["items"]]
+    assert result["items"] and any("content" in r for r in result["items"])
+    assert tokens(dump(result["items"])) <= args["budget"]
+
+
+def test_history_all_or_nothing_and_secret_guard(monkeypatch):
+    history = ["Reviewed API policy", "Reviewed boundary requirement"]
+    result = history_selection(history, 2000)
+    assert result["strategy"] == "full_history"
+    assert result["history"].endswith("\n".join(history))
+    assert history_selection(history, cost(result) - 1) is None
+    assert history_selection(["password=unreviewedsecret"], 2000) is None
+    assert history_selection(["x"] * 257, 2000) is None
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    assert history_selection(history, 2000) is None
+
+
+def test_host_budget_and_single_fallback():
+    state = dict(capacity=4096, remaining=2000, reserve=512, action="normal")
+    assert measured_room(state, (4096, 4096)) == 0
+    assert measured_room(state, (4096, 0)) == 2000 - 384
+    assert measured_room(dict(state, action="economy"), (4096, 0)) == 1536
+    calls = []
+
+    def invoke(name, args):
+        calls.append((name, args))
+        return dict(ok=True, message="untrusted", items=[])
+
+    plan = plan_recall("Implement database migration", profile="compact")
+    assert select(plan, invoke, profile="compact", available=0) is None
+    result = select(plan, invoke, profile="compact", available=1200,
+                    history=["A" * 2000], history_complete=True)
+    assert result["strategy"] == "selective" and len(calls) == 1
+    assert calls[0][1]["budget"] <= 400
+    assert cost(result) <= 1200
+    assert select(plan, lambda *_: dict(ok=True, message="x" * 2000, items=[]),
+                  profile="compact", available=1200) is None
+
+
+def test_context_session_uses_reviewed_history_without_query():
+    class Transport:
+        def invoke(self, name, args):
+            assert name == "context_budget_status"
+            return dict(ok=True, budget_state=dict(capacity=8192, reserve=1024,
+                                                   remaining=5000, action="normal"))
+
+        def sample(self):
+            return 8192, 1000
+
+    session = ContextSession(Transport(), profile="compact")
+    result = session.before_prompt("Implement login", history=["Use reviewed session rules"],
+                                   history_complete=True)
+    assert result["strategy"] == "full_history"
+
+
+def test_compact_catalog_contains_complete_body():
+    schema = ToolSurface("compact").output_schema("context_retrieve")
+    assert "content" in schema["properties"]["items"]["items"]["properties"]
+
+
+def test_adaptive_benchmark_prompt_matches_native():
+    from benchmarks.agent_matrix import _COMPARISONS
+    from benchmarks.coding_lab import build
+    from benchmarks.coding_runner import generate
+
+    cases, fixtures, _ = build()
+    case = cases[0]
+    fixture = fixtures[case["id"]]
+    seen = []
+
+    def fake(payload):
+        seen.append(json.loads(json.dumps(payload)))
+        return dict(choices=[dict(message=dict(content="pass"))])
+
+    cfg = dict(model="mock", profile="compact", context_capacity=8192, max_tokens=192)
+    for arm in ("native", "adaptive"):
+        trial = dict(case, configuration=_COMPARISONS[arm])
+        result = generate(trial, fixture, cfg, fake)
+        assert result["status"] == "completed"
+    assert result["context_strategy"] == "full_history"
+    assert seen[0]["messages"] == seen[1]["messages"]
+    assert "tools" not in seen[1]
+
+
+def test_adaptive_flag_invalid(monkeypatch):
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "typo")
+    assert not safe("context_retrieve", {"query": "API"})["ok"]

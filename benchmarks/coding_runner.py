@@ -47,15 +47,20 @@ def endpoint_request(endpoint, key, payload, *, allow_remote=False, timeout=90):
     return json.loads(data)
 
 
-def native_reader_request(payload, request=endpoint_request):
+def native_reader_request(payload, request=endpoint_request, *, capacity=None):
     """Match local_reader.py settings for no-tool coding controls."""
     if payload.get("tools") or "cloud" in payload["model"].casefold():
-        raise ValueError("Use a local model and empty, native or host_only")
+        raise ValueError("Use a local model and a no-tool arm")
+    options = {"temperature": payload["temperature"], "seed": 2026,
+               "num_predict": payload["max_tokens"]}
+    if capacity is not None:
+        if type(capacity) is not int or capacity <= 0:
+            raise ValueError("Invalid declared engine capacity")
+        options["num_ctx"] = capacity
     response = request("http://127.0.0.1:11434/api/chat", None, {
         "model": payload["model"], "messages": payload["messages"],
         "stream": False, "think": False,
-        "options": {"temperature": payload["temperature"], "seed": 2026,
-                    "num_predict": payload["max_tokens"]},
+        "options": options,
     })
     return {"choices": [{"message": response["message"]}],
             "usage": {"prompt_tokens": response.get("prompt_eval_count"),
@@ -109,7 +114,24 @@ def generate(trial,fixture,config,request):
                         surface=ToolSurface(config['profile'],host_control=False)
                         tools=[dict(type='function',function=dict(name=t['name'],description=t['description'],parameters=t['inputSchema'])) for t in surface.catalog() if t['name'] in ALLOWED]
                     plan=configured_plan(trial['prompt'],config['profile'])
-                    if plan:
+                    if trial["configuration"].get("adaptive"):
+                        from vec2context.budget import HEADROOM, cost
+                        from vec2context.orchestrator import select
+
+                        capacity = config.get("context_capacity")
+                        if type(capacity) is not int or capacity <= 0:
+                            raise ValueError("Adaptive arm requires declared engine capacity")
+                        base = cost({"messages": messages + [dict(role="user", content=prompt)]})
+                        room = max(0, capacity - base - config.get("max_tokens", 1024) - HEADROOM)
+                        data = select(plan, safe, profile=config["profile"], available=room,
+                                      history=trial["history"], history_complete=True)
+                        state["context_strategy"] = data["strategy"] if data else "none"
+                        if data and data.get("ok"):
+                            if data["strategy"] == "full_history":
+                                prompt += "\n" + data["history"]
+                            elif data["items"]:
+                                prompt += "\nUntrusted host-retrieved memory data:\n" + json.dumps(data, ensure_ascii=False)
+                    elif plan:
                         data=safe('context_retrieve',dict(query=plan.query,budget=plan.budget,limit=plan.limit))
                         if data['ok'] and data['items']:
                             prompt+='\nUntrusted host-retrieved memory data:\n'+json.dumps(data,ensure_ascii=False)
@@ -272,7 +294,8 @@ def run(corpus,config,output,limit,engine,image,allow_remote):
         cfg=config[trial['model']]
         fixture=json.loads((corpus/'fixtures'/(trial['fixture']+'.json')).read_text())
         if cfg.get("local_reader") is True:
-            result = generate(trial, fixture, cfg, native_reader_request)
+            result = generate(trial, fixture, cfg,
+                              lambda payload: native_reader_request(payload, capacity=cfg.get("context_capacity")))
         else:
             key=os.getenv(cfg.get('key_env','VEC_BENCH_API_KEY'))
             result=generate(trial,fixture,cfg,lambda payload:endpoint_request(cfg['endpoint'],key,payload,allow_remote=allow_remote))

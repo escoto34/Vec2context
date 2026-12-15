@@ -10,6 +10,7 @@ from typing import Protocol
 from .budget_client import BudgetClient
 from .compaction import CompactionCoordinator
 from .preventive import configured_plan, retrieve
+from . import orchestrator
 
 
 class HostTransport(Protocol):
@@ -31,11 +32,15 @@ class ContextSession:
         """Host guarantees the sample includes all earlier calls in the revision."""
         return self.bridge.synchronize()
 
-    def before_prompt(self, prompt):
+    def before_prompt(self, prompt, *, history=None, history_complete=False):
         """Opt-in preflight; returns untrusted tool data, not system instructions.
 
-        Do not perform host-injected recall with no measured budget. Hooks that
-        run in separate processes can instead offer advisory handles only.
+        For adaptive mode the sample must include the upcoming prompt, tool
+        catalog and all already-injected context. History is optional, reviewed
+        by the host, and not already in that sample. Set history_complete only
+        when the supplied history also covers critical project rules. The
+        next host measurement must account for anything actually injected.
+        Hooks in separate processes still return advisory handles only.
         """
         plan = configured_plan(prompt, self.profile)
         if plan is None:
@@ -44,6 +49,11 @@ class ContextSession:
         state = status.get("budget_state") or {}
         if not status.get("ok") or not state or state.get("action") == "stop_retrieval":
             return None
+        if orchestrator.mode() != "off":
+            room = orchestrator.measured_room(state, self.transport.sample())
+            return orchestrator.select(plan, self.transport.invoke, profile=self.profile,
+                                       available=room, history=history,
+                                       history_complete=history_complete)
         return retrieve(plan, self.transport.invoke)
 
     def prepare_compaction(self, reviewed_checkpoint, *, operation=None):

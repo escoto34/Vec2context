@@ -31,7 +31,7 @@ from .retrieval import tokens, terms, estimate
 from .conflicts import claim
 from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
-from . import telemetry, evidence_policy
+from . import telemetry, evidence_policy, orchestrator
 from .relations import expand
 from .journal import commit, skill_path, skill_text
 from .policy_config import relation_depth, read_only
@@ -589,6 +589,12 @@ def execute(v, t, a, confirmed):
     if isinstance(a, Query):
         if a.budget == 0:
             return reply("Presupuesto cero; recuperación omitida")
+        adaptive = orchestrator.mode() if t == "context_retrieve" else "off"
+        if adaptive == "auto":
+            full = orchestrator.full_scope(v, a)
+            if full is not None:
+                rows, message = full
+                return reply(message, rows)
         items = []
         shortened = omitted = 0
         if t == "context_retrieve":
@@ -618,7 +624,7 @@ def execute(v, t, a, confirmed):
         # Retrieve the ordinary ranked pool once. Reserve graph slots only
         # temporarily, then restore unused slots from the ranked candidates.
         depth = relation_depth() if a.depth is None else a.depth
-        root_limit = max(1, a.limit - depth * 2) if depth else a.limit
+        root_limit = max(1, a.limit - depth * 2) if depth and adaptive == "off" else a.limit
         overflow = []
         if a.query and len(items) < a.limit and tokens(dump(items)) < a.budget:
             options = dict(budget=a.budget, limit=a.limit, level=a.level)
@@ -664,6 +670,9 @@ def execute(v, t, a, confirmed):
         if missing_source:
             message += f"; procedencia omitida por presupuesto: {missing_source}; use memory_get"
         items, suffix, _ = evidence_policy.review_rows(v, items, a.budget, evidence_policy.mode())
+        if adaptive != "off":
+            items = orchestrator.enrich(v, items, a.budget)
+            message += "; strategy=selective"
         return reply(message + suffix, items)
     if t in ("memory_conflicts", "memory_consolidate"):
         if isinstance(a, Merge) and any([a.primary, a.secondary, a.secondary_version]):

@@ -81,3 +81,7 @@ uv build
 La prueba E5 requiere VEC_E5_DIR. La de clientes requiere ambos ejecutables. Las skills [vec-recall](skills/vec-recall/SKILL.md), [vec-curate](skills/vec-curate/SKILL.md) y [vec-distill](skills/vec-distill/SKILL.md) se distribuyen con el código. Revisa y copia sólo las carpetas deseadas a .agents/skills/ o .claude/skills/ del proyecto. El servidor no instala skills activas.
 
 [Arquitectura](ARCHITECTURE.md) · [Investigación](RESEARCH.md) · [Pruebas de rendimiento](BENCHMARKS.md) · [Cambios](CHANGELOG.md)
+
+### Orquestación adaptativa (Lab)
+
+`VEC_ADAPTIVE_CONTEXT=auto` permite preservar una memoria completa cuando cabe, o recuperar selectivamente y ampliar fragmentos sin desplazar evidencias. Es una opción explícita que puede devolver notas de todo el ámbito. Consulta [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) antes de habilitarla.

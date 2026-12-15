@@ -63,7 +63,7 @@ _READ_ONLY = frozenset({
 # claim that tool JSON bytes are identical to a provider's tokenizer cost.
 _COMMON = {"id", "title", "level", "version", "status"}
 _FIELDS = {
-    "context_retrieve": _COMMON | {"summary", "source", "validation", "review", "hop", "via"},
+    "context_retrieve": _COMMON | {"summary", "content", "source", "validation", "review", "hop", "via"},
     "memory_get": _COMMON | {"content", "source", "validation", "offset", "next_offset", "relations", "review"},
     "memory_store": _COMMON | {"score"},
     "context_checkpoint": _COMMON,

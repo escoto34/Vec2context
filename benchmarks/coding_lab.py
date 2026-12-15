@@ -73,7 +73,8 @@ def write_corpus(path, models, repeats=10, seed=2026, pilot=False, arms=None):
 @contextmanager
 def fixture_scope(root, case, fixture, settings):
     from vec2context.store import Vault, Record, stamp
-    env=dict(settings,VEC_HOME=str(root/'vault'),VEC_PROJECT=str(root/case),VEC_VECTOR_BACKEND='exact')
+    env=dict({"VEC_ADAPTIVE_CONTEXT": "off"} | settings,
+             VEC_HOME=str(root/'vault'),VEC_PROJECT=str(root/case),VEC_VECTOR_BACKEND='exact')
     with patch.dict(os.environ,env):
         for name in ('VEC_E5_DIR','VEC_TELEMETRY_FILE','VEC_TELEMETRY_SESSION','VEC_EVIDENCE_ROOT'):
             os.environ.pop(name,None)
