@@ -1,5 +1,13 @@
 # Cambios
 
+## Sin publicar (Adaptive Lab y Google Antigravity)
+
+- Integración nativa con Google Antigravity: adaptador `antigravity` en `vec2context-hook` (`SessionStart`, `PreInvocation`, `PostToolUse`, `Stop`), detección de capacidades por cliente, aislamiento opcional por subagente (`VEC_SUBAGENT_ISOLATE=1`), plantillas de configuración y plugin en `examples/` y guía en [ANTIGRAVITY.md](ANTIGRAVITY.md).
+- Módulo experimental de representaciones (`vec2context.representation`, `VEC_CONTEXT_FORMAT`): `json`, `compact_markdown`, `natural_text`, `kv`, `toon`, `declarative` y `code_specialized` con ordenación por dependencias y preservación de procedencia.
+- Recuperación progresiva acotada (`vec2context.progressive`, `VEC_PROGRESSIVE_RETRIEVAL`): extracción de identificadores, expansión de relaciones/cuerpos sin expulsar restricciones L0, prevención de ciclos, resolución temporal y abstención.
+- Orquestador de probabilidad de éxito (`vec2context.success_orchestrator`, `VEC_SUCCESS_SELECTOR`): reglas deterministas, regresión logística, árbol de decisión, gradient boosting, contextual bandit (LinUCB) y frontera de Pareto multiobjetivo con fallback determinista por incertidumbre.
+- Auditoría experimental en [AUDIT_ADAPTIVE.md](AUDIT_ADAPTIVE.md) y métricas en [benchmarks/audit-adaptive.json](benchmarks/audit-adaptive.json).
+
 ## 0.3.0
 
 - Diario privado para reanudar lotes Markdown, validación de copias y exportación incremental.
