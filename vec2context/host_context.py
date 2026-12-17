@@ -53,7 +53,7 @@ class ContextSession:
             room = orchestrator.measured_room(state, self.transport.sample())
             return orchestrator.select(plan, self.transport.invoke, profile=self.profile,
                                        available=room, history=history,
-                                       history_complete=history_complete)
+                                       history_complete=history_complete, prompt=prompt)
         return retrieve(plan, self.transport.invoke)
 
     def prepare_compaction(self, reviewed_checkpoint, *, operation=None):

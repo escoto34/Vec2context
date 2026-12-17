@@ -1,0 +1,117 @@
+"""Tests for progressive multi-round retrieval, pinning, cycle guard, and abstention."""
+
+import pytest
+
+from vec2context import safe
+from vec2context.progressive import (
+    assess_sufficiency,
+    enabled,
+    extract_identifiers,
+    progressive_retrieve,
+)
+from vec2context.store import Record, Vault, stamp
+
+
+@pytest.fixture(autouse=True)
+def scope(tmp_path, monkeypatch):
+    monkeypatch.setenv("VEC_HOME", str(tmp_path / "vault"))
+    monkeypatch.setenv("VEC_PROJECT", str(tmp_path / "project"))
+    monkeypatch.setenv("VEC_CONTEXT_POLICY", "core")
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "off")
+    monkeypatch.delenv("VEC_E5_DIR", raising=False)
+    monkeypatch.delenv("VEC_PROGRESSIVE_RETRIEVAL", raising=False)
+
+
+def _save(title, content, *, level=2, relations=None, key=None, status="active"):
+    import hashlib
+
+    note_id = key or hashlib.sha256((title + content).encode()).hexdigest()[:32]
+    with Vault().open(index=False) as v:
+        now = stamp()
+        v.save(
+            Record(
+                id=note_id,
+                user=v.user,
+                project=v.project,
+                title=title,
+                content=content,
+                source="tests#progressive",
+                evidence=["synthetic"],
+                validation="user",
+                level=level,
+                status=status,
+                relations=relations or [],
+                created=now,
+                updated=now,
+                version=1,
+            )
+        )
+    return note_id
+
+
+def test_identifier_extraction_and_flag(monkeypatch):
+    assert extract_identifiers("Complete function can_release(failed_checks) in solution.py") == [
+        "can_release",
+        "failed_checks",
+    ]
+    assert not enabled()
+    monkeypatch.setenv("VEC_PROGRESSIVE_RETRIEVAL", "on")
+    assert enabled()
+    monkeypatch.setenv("VEC_PROGRESSIVE_RETRIEVAL", "bad")
+    with pytest.raises(ValueError):
+        enabled()
+
+
+def test_progressive_follows_relations_and_preserves_pinned_l0():
+    l0_id = _save("Global rule", "Always reject negative input counts across all endpoints.", level=0)
+    bound_id = _save("Invalid input rule", "A negative number of failed checks is invalid and must block release.")
+    main_id = _save(
+        "Deployment release policy",
+        "At most 2 optional checks may fail before a release is blocked.",
+        relations=[bound_id],
+    )
+    # Query misses bound_id lexically on round 1 with limit=1; progressive must follow
+    # the relation AND keep L0 pinned without evicting it.
+    result, trace = progressive_retrieve(
+        "Implement can_release(failed_checks)",
+        "release policy",
+        safe,
+        budget=450,
+        max_budget=900,
+        limit=2,
+        max_rounds=3,
+    )
+    assert result["ok"] and not result["abstained"]
+    ids = {row["id"] for row in result["items"]}
+    assert l0_id in ids
+    assert main_id in ids
+    assert bound_id in ids
+    assert l0_id in trace.pinned_ids
+
+
+def test_progressive_abstains_on_unrelated_query():
+    _save("Auth policy", "Session lifetime is 10 seconds.")
+    result, trace = progressive_retrieve(
+        "What is the lunar tide schedule in Tokyo?",
+        "lunar tide tokyo",
+        safe,
+        budget=400,
+        max_rounds=3,
+    )
+    assert result["abstained"] is True
+    assert result["items"] == []
+    assert trace.stop_reason == "abstain"
+
+
+def test_progressive_prevents_cycles_and_detects_gaps():
+    assert "empty_results" in assess_sufficiency("Implement session_valid(age)", [])
+    # Repeated identical reformulations must not exceed max_rounds.
+    calls = []
+
+    def fake_invoke(name, args):
+        calls.append((name, args.get("query")))
+        return {"ok": True, "message": "ok", "items": []}
+
+    result, trace = progressive_retrieve("Implement retry_delay(attempt)", "retry", fake_invoke, max_rounds=3)
+    assert trace.rounds <= 3
+    assert result["abstained"]

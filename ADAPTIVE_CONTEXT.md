@@ -67,3 +67,11 @@ This is a reversible Lab feature, not a claim of non-inferiority on real
 agents or a replacement for native context management.
 
 Run the deterministic pressure sweep with `python -m benchmarks.adaptive_context`. It tests the same 100 synthetic fixtures at four remaining-context allowances, checks conservative budget bounds and records full-history/scope/selective choices. CI uploads the results; it does not run any LLM inference. A ranked hit is only evidence availability, not task success.
+
+## Experimental extensions (Lab)
+
+- `VEC_CONTEXT_FORMAT=json|compact_markdown|natural_text|kv|toon|declarative|code_specialized` (`vec2context.representation`): renders retrieved items with untrusted-data framing, dependency ordering, and full provenance/review warnings.
+- `VEC_PROGRESSIVE_RETRIEVAL=off|on|auto` (`vec2context.progressive`): multi-round retrieval with identifier extraction, relation expansion, temporal conflict resolution, cycle guard, abstention, and pinned-constraint protection.
+- `VEC_SUCCESS_SELECTOR=rules|logistic|tree|gbdt|bandit|pareto` (`vec2context.success_orchestrator`): estimates per-strategy success probability, cost, and latency with Pareto filtering and automatic deterministic fallback when data is scarce or uncertainty is high.
+
+Evaluate deterministically with `python benchmarks/representation_eval.py` and `python benchmarks/progressive_eval.py`. See [AUDIT_ADAPTIVE.md](AUDIT_ADAPTIVE.md) for measured results across Gemma 4 E4B, Qwen2.5 Supercoder 3B, and MiniCPM5-2B.

@@ -202,3 +202,43 @@ def test_native_capacity_forwarded():
 
     native_reader_request(dict(model="local", messages=[], temperature=0, max_tokens=192),
                           fake, capacity=4096)
+
+
+def test_select_with_progressive_and_format_selection(monkeypatch):
+    from vec2context.orchestrator import format_selection
+
+    a = save("Release gate", "At most 2 checks may fail before blocking release.")
+    save("Negative check rule", "A negative number of failed checks must block release.", relations=[a])
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "selective")
+    monkeypatch.setenv("VEC_PROGRESSIVE_RETRIEVAL", "on")
+    plan = plan_recall("Implement can_release(failed_checks)", profile="compact")
+    result = select(plan, safe, profile="compact", available=1800, prompt="Implement can_release(failed_checks)")
+    assert result is not None and result["ok"]
+    assert result["strategy"] == "progressive"
+    formatted = format_selection(result, style="compact_markdown")
+    assert "Untrusted" in formatted and "Release gate" in formatted
+
+
+def test_select_success_routing_and_fallback():
+    from vec2context.orchestrator import select_success
+
+    save("Auth policy", "Session lifetime is 8 seconds.")
+    plan = plan_recall("Implement session_valid(age)", profile="compact")
+    res = select_success(
+        plan, safe, profile="compact", available=2400,
+        prompt="Implement session_valid(age)",
+        history=["Prior decision: Session lifetime is 8 seconds."],
+        history_complete=True,
+    )
+    assert res is not None and res["strategy"] == "full_history"
+    assert res["selector_decision"] == "rules"
+
+    # Under diluted/long history (position_risk=1), rules avoid full_history and retrieve cleanly.
+    long_hist = ["Distractor policy item " * 8 for _ in range(25)]
+    res2 = select_success(
+        plan, safe, profile="compact", available=2400,
+        prompt="Implement session_valid(age)",
+        history=long_hist,
+        history_complete=True,
+    )
+    assert res2 is not None and res2["strategy"] != "full_history"
