@@ -6,6 +6,7 @@ Los adaptadores son opcionales. Instala el paquete, sustituye `/absolute/path/.v
 
 | Cliente | MCP por STDIO | Hooks |
 |---|---|---|
+| Google Antigravity | [configuración](examples/antigravity.mcp_config.json) en `~/.gemini/config/mcp_config.json` | [eventos](examples/antigravity.hooks.json) en `.agents/hooks.json` ([guía](ANTIGRAVITY.md)) |
 | Codex CLI | [configuración](examples/codex.config.toml) en `.codex/config.toml` | [eventos](examples/codex.hooks.json) en `.codex/hooks.json` |
 | Claude Code | [configuración](examples/claude.mcp.json) en `.mcp.json` | [eventos](examples/claude.hooks.json) en `.claude/settings.local.json` |
 

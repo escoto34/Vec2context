@@ -1,0 +1,25 @@
+{
+  "vec2context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook antigravity",
+        "timeout": 8
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook antigravity",
+        "timeout": 8
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "VEC_PROJECT=/absolute/path /absolute/path/.venv/bin/vec2context-hook antigravity",
+        "timeout": 8
+      }
+    ]
+  }
+}

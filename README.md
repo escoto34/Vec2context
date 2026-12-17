@@ -48,7 +48,7 @@ Para detectar conflictos entre idiomas incluye en el título la propiedad y el c
 
 El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resuelta. Asigna nombres únicos y estables. Los archivos viven en `$VEC_HOME/<sha256>`, por defecto bajo `~/.local/share/vec2context`. Nunca apuntes VEC_HOME al repositorio. El proceso que inicia MCP fija el ámbito. Lee [seguridad](SECURITY.md) antes de activar la integración.
 
-`vec2context serve` inicia el servidor. [Configuración de los clientes y hooks](INTEGRATIONS.md). Cada nombre de herramienta también es un subcomando con un objeto JSON opcional. La respuesta contiene `ok`, `message` e `items`. Revisa siempre ok. La CLI sale con código 1 si se rechaza la operación.
+`vec2context serve` inicia el servidor. [Configuración de los clientes y hooks](INTEGRATIONS.md) · [Guía de Google Antigravity](ANTIGRAVITY.md). Cada nombre de herramienta también es un subcomando con un objeto JSON opcional. La respuesta contiene `ok`, `message` e `items`. Revisa siempre ok. La CLI sale con código 1 si se rechaza la operación.
 
 | Herramientas | Uso |
 |---|---|

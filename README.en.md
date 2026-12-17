@@ -11,7 +11,7 @@ vec2context context_retrieve '{"query":"offline catalog","budget":400}'
 vec2context serve
 ```
 
-Use the final command as a client subprocess. See [client setup](INTEGRATIONS.md). The vault is under VEC_HOME or ~/.local/share/vec2context, keyed by Linux UID and VEC_PROJECT or working directory. Give each project a unique scope. Keep it out of Git. Read [security](SECURITY.md) before connecting clients. For private JSON use a dash as the second argument and feed stdin. The CLI returns the same structured result as MCP. Always inspect ok.
+Use the final command as a client subprocess. See [client setup](INTEGRATIONS.md) and the [Google Antigravity guide](ANTIGRAVITY.md). The vault is under VEC_HOME or ~/.local/share/vec2context, keyed by Linux UID and VEC_PROJECT or working directory. Give each project a unique scope. Keep it out of Git. Read [security](SECURITY.md) before connecting clients. For private JSON use a dash as the second argument and feed stdin. The CLI returns the same structured result as MCP. Always inspect ok.
 
 Markdown files hold stable IDs, current facts and past versions. SQLite is disposable. Use memory_reindex to rebuild. context_retrieve without a query returns prioritized critical notes and checkpoints. memory_search finds short cards. Use memory_get with id for the body and memory_evidence for provenance and optional version. Budget estimates apply to cards. Keep binding rules in client instructions. The server checks explicit candidates only. Level 0 is critical, 1 working state, 2 durable knowledge, 3 episodes and 4 procedures. Avoid large documents and link related notes by ID.
 
