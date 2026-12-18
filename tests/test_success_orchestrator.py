@@ -111,3 +111,22 @@ def test_lofo_cv_selectors_learn_out_of_sample():
     assert summary["oracle_upper_bound"]["success_rate"] == 1.0
     for sel in ("logistic", "tree", "gbdt", "bandit", "pareto"):
         assert summary[sel]["success_rate"] >= 0.85, (sel, summary[sel])
+
+
+def test_bandit_serialized_features_and_irrelevant_samples():
+    from dataclasses import asdict
+    records = _synthetic_records()
+    orch = AdaptiveSuccessOrchestrator("bandit")
+    orch.fit([dict(strategy="unsupported")] * 1000)
+    assert orch.total_samples == 0
+    orch.fit([dict(row, features=asdict(row["features"])) for row in records])
+    assert orch.total_samples == len(records)
+    assert orch.bandit_models
+
+
+@pytest.mark.parametrize("state", ["policy_unavailable", "disputed", "expired"])
+def test_stale_probe_excludes_snapshot_and_history(state):
+    from vec2context.success_orchestrator import feasible_strategies
+    feats = extract_features("review login", available=2048, history=["prior"], history_complete=True,
+                             vault_fits=True, stage1_items=[dict(id="x", review=state)])
+    assert not {"full_history", "full_scope"}.intersection(feasible_strategies(feats, 2048))

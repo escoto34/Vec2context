@@ -256,3 +256,58 @@ def test_compact_graph_bodies_before_optional_provenance(monkeypatch):
     assert rows[1]["via"] == root
     assert all(r["summary"] and r["review"] for r in rows)
     assert tokens(dump(rows)) <= 200
+
+
+@pytest.mark.parametrize("family,size,style", [("gemma4", 8, "toon"), ("gemma4", 2, None),
+                                              ("qwen2.5", 3, "declarative"), ("unknown", 3, None)])
+def test_success_reuses_probe_and_respects_format_override(monkeypatch, family, size, style):
+    from vec2context.orchestrator import select_success, format_selection
+    calls = []
+    def invoke(name, args):
+        calls.append(name)
+        return dict(ok=True, items=[dict(id=i, content="login session") for i in "ab"])
+    prompt = "Implement login session"
+    result = select_success(plan_recall(prompt), invoke, profile="compact", available=1500,
+                            prompt=prompt, model_family=family, model_params_b=size,
+                            history=["old login policy" * 200], history_complete=True)
+    assert calls == ["context_retrieve"]
+    assert result["strategy"] == "progressive"
+    assert result.get("context_format") == style
+    monkeypatch.setenv("VEC_CONTEXT_FORMAT", "json")
+    assert '"items"' in format_selection(result)
+    assert cost(result) <= 1500
+
+
+def test_compact_host_success_with_real_schema_and_window_pressure():
+    class Transport:
+        used = 0
+        surface = ToolSurface("compact", host_control=True)
+        def invoke(self, name, args):
+            if name == "context_budget_status":
+                return dict(ok=True, budget_state=dict(capacity=4096, reserve=512,
+                                                        remaining=3584, action="normal"))
+            return self.surface.invoke(name, args, safe)
+
+        def sample(self):
+            return 4096, self.used
+
+    save("Login", "Login session expires after 60 seconds.")
+    transport = Transport()
+    session = ContextSession(transport, profile="compact")
+    for used in (0, 1024, 3900, 4096):
+        transport.used = used
+        result = session.before_prompt("Implement login", success_options={})
+        if used >= 3900:
+            assert result is None
+        else:
+            assert result["items"][0]["content"] and cost(result) <= 4096 - used - 896
+
+
+def test_success_host_detected_conflict_blocks_history():
+    from vec2context.orchestrator import select_success
+    save("Login", "Session login expires after 60 seconds.")
+    prompt = "Implement login"
+    result = select_success(plan_recall(prompt), safe, profile="compact", prompt=prompt,
+                            available=3000, history=["login expires after 10 seconds"],
+                            history_complete=True, contradiction_detected=True)
+    assert result["abstained"] and "history" not in result

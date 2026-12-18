@@ -32,7 +32,8 @@ class ContextSession:
         """Host guarantees the sample includes all earlier calls in the revision."""
         return self.bridge.synchronize()
 
-    def before_prompt(self, prompt, *, history=None, history_complete=False):
+    def before_prompt(self, prompt, *, history=None, history_complete=False,
+                      success_options=None):
         """Opt-in preflight; returns untrusted tool data, not system instructions.
 
         For adaptive mode the sample must include the upcoming prompt, tool
@@ -51,7 +52,16 @@ class ContextSession:
             return None
         if orchestrator.mode() != "off":
             room = orchestrator.measured_room(state, self.transport.sample())
-            return orchestrator.select(plan, self.transport.invoke, profile=self.profile,
+            def invoke(name, arguments):
+                if self.profile == "compact" and name == "context_retrieve":
+                    arguments = {k: arguments[k] for k in ("query", "budget")}
+                return self.transport.invoke(name, arguments)
+
+            if success_options is not None:
+                return orchestrator.select_success(
+                    plan, invoke, profile=self.profile, available=room, history=history,
+                    history_complete=history_complete, prompt=prompt, **success_options)
+            return orchestrator.select(plan, invoke, profile=self.profile,
                                        available=room, history=history,
                                        history_complete=history_complete, prompt=prompt)
         return retrieve(plan, self.transport.invoke)

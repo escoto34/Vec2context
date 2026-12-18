@@ -189,7 +189,7 @@ def format_context(
         return f"{_UNTRUSTED_HEADER}\n(No matching records.)"
 
     lines = [_UNTRUSTED_HEADER]
-    if message and ("retenidas" in message or "incompletas" in message or "omiti" in message):
+    if message and any(word in message for word in ("retenidas", "incompletas", "omiti", "Revisión requerida")):
         lines.append(f"Notice: {_clean_inline(message)}")
 
     if style == "compact_markdown":

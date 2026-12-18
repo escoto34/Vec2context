@@ -12,6 +12,7 @@ import math
 import os
 
 from .progressive import extract_identifiers
+from .evidence_policy import should_block
 from .retrieval import terms
 
 SELECTORS = ("rules", "logistic", "tree", "gbdt", "bandit", "pareto")
@@ -22,9 +23,6 @@ STRATEGIES = (
     "progressive",
     "full_scope",
     "full_history",
-)
-_STALE = frozenset(
-    {"source_changed", "value_changed", "source_missing", "source_unavailable", "record_changed", "expired", "disputed", "inactive"}
 )
 
 
@@ -107,8 +105,9 @@ def extract_features(
     item_terms = set(terms(item_text))
     query_terms = set(p_words)
     overlap = len(query_terms & item_terms) / max(1, len(query_terms)) if query_terms else 1.0
+    present = {r.get("id") for r in items}
     has_unfollowed = any(
-        rel not in {r.get("id") for r in items}
+        rel not in present
         for r in items
         for rel in (r.get("relations") or ())
     )
@@ -116,7 +115,7 @@ def extract_features(
     if has_unfollowed:
         coverage *= 0.7
 
-    fresh = sum(1 for r in items if r.get("review") not in _STALE)
+    fresh = sum(1 for r in items if not should_block(r.get("review")))
     fresh_ratio = (fresh / len(items)) if items else 1.0
     disputed = contradiction_detected or any(
         r.get("review") in {"disputed", "review_requested"} for r in items
@@ -147,9 +146,9 @@ def feasible_strategies(features: ContextFeatures, available: int) -> list[str]:
     if available < 256:
         return ["none"]
     allowed = ["none", "selective_summary", "selective_enriched", "progressive"]
-    if features.vault_fits >= 0.5 and features.contradiction_risk < 0.5:
+    if features.vault_fits >= 0.5 and features.contradiction_risk < 0.5 and features.fresh_ratio == 1:
         allowed.append("full_scope")
-    if features.history_fits >= 0.5:
+    if features.history_fits >= 0.5 and not features.contradiction_risk and features.fresh_ratio == 1:
         allowed.append("full_history")
     return allowed
 
@@ -158,6 +157,10 @@ def deterministic_rule_select(features: ContextFeatures, available: int) -> tupl
     """Safe, interpretable baseline selector when learned models lack confidence."""
     if available < 256:
         return "none", "room_below_minimum"
+    if features.contradiction_risk or features.fresh_ratio < 1:
+        return "progressive", "review_required"
+    if features.history_present and not features.history_fits:
+        return "progressive", "history_overflow"
     # Prefer complete history ONLY when small, non-contradictory, and low dilution risk.
     if (
         features.history_fits >= 0.5
@@ -166,9 +169,9 @@ def deterministic_rule_select(features: ContextFeatures, available: int) -> tupl
         and features.history_pressure <= 0.65
     ):
         return "full_history", "clean_small_history_fits"
-    if features.vault_fits >= 0.5 and features.contradiction_risk < 0.5:
+    if features.vault_fits >= 0.5 and features.contradiction_risk < 0.5 and features.fresh_ratio == 1:
         return "full_scope", "small_vault_fits"
-    if features.constraint_coverage < 0.7 or features.stage1_count_norm < 0.5:
+    if features.constraint_coverage < 0.7 + 0.15 * features.prompt_complexity or features.stage1_count_norm < 0.5:
         return "progressive", "insufficient_initial_coverage"
     if features.room_norm < 0.25:
         return "selective_summary", "tight_budget_selective_summary"
@@ -516,7 +519,7 @@ class AdaptiveSuccessOrchestrator:
             if strat in by_strat:
                 by_strat[strat].append(row)
 
-        self.total_samples = len(observations)
+        self.total_samples = sum(map(len, by_strat.values()))
         self.success_models.clear()
         self.cost_models.clear()
         self.latency_models.clear()
@@ -527,7 +530,8 @@ class AdaptiveSuccessOrchestrator:
             if len(rows) < 4:
                 continue
             xs = [
-                r["features"].vector() if isinstance(r["features"], ContextFeatures) else list(r["features"])
+                r["features"].vector() if isinstance(r["features"], ContextFeatures) else (ContextFeatures(**r["features"]).vector() if isinstance(r["features"], dict)
+                   else list(r["features"]))
                 for r in rows
             ]
             ys = [1.0 if r["success"] else 0.0 for r in rows]

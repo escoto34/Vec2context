@@ -186,7 +186,7 @@ def format_selection(selection, *, style=None, order="dependency", detail="prese
         return selection.get("history", "")
     from .representation import format_context, format_mode
 
-    chosen_style = format_mode() if style is None else style
+    chosen_style = style or (format_mode() if "VEC_CONTEXT_FORMAT" in os.environ else selection.get("context_format", "json"))
     return format_context(
         selection.get("items") or [],
         style=chosen_style,
@@ -208,6 +208,8 @@ def select_success(
     model_params_b=4.0,
     max_tokens=512,
     selector=None,
+    model_family="",
+    contradiction_detected=False,
 ):
     """Adaptive success-probability selection over stage-1 probe + history state."""
     if type(available) is not int or available < 0:
@@ -228,8 +230,10 @@ def select_success(
     # Stage-1 compact probe to inspect constraint coverage, disputes, and vault fit.
     probe = invoke("context_retrieve", dict(query=plan.query, budget=min(budget, 480),
                                            limit=limit, detail="evidence"))
-    probe_items = probe.get("items", []) if isinstance(probe, dict) and probe.get("ok") else []
-    vault_fits = isinstance(probe, dict) and "strategy=full_scope" in probe.get("message", "")
+    if not isinstance(probe, dict) or not probe.get("ok"):
+        return None
+    probe_items = probe.get("items", [])
+    vault_fits = "strategy=full_scope" in probe.get("message", "")
     feats = extract_features(
         prompt,
         available=available,
@@ -237,38 +241,59 @@ def select_success(
         history_complete=history_complete,
         vault_fits=vault_fits,
         stage1_items=probe_items,
+        contradiction_detected=contradiction_detected,
         model_params_b=model_params_b,
         max_tokens=max_tokens,
     )
     orch = selector if selector is not None else AdaptiveSuccessOrchestrator(selector_mode())
     decision = orch.select(feats, available)
     chosen = decision.strategy
+    if feats.contradiction_risk or feats.fresh_ratio < 1:
+        chosen = "progressive"
+
+    def finish(data, strategy):
+        if not isinstance(data, dict) or not data.get("ok"):
+            return None
+        selected = dict(data, strategy=strategy, selector_decision=decision.selector,
+                        used_fallback=decision.used_fallback or strategy != decision.strategy)
+        if contradiction_detected:
+            selected["abstained"] = True
+            selected["message"] = "Revisión requerida por contradicción. " + data.get("message", "")
+        family = model_family.casefold()
+        if strategy != "full_history":
+            if family in {"gemma", "gemma4"} and model_params_b >= 4:
+                selected["context_format"] = "toon"
+            elif family in {"qwen", "qwen2.5", "minicpm", "minicpm5"} and feats.model_small:
+                selected["context_format"] = "declarative"
+        if cost(selected) <= available and len(format_selection(selected).encode()) <= available:
+            return selected
+        return None
 
     if chosen == "none":
         return None
-    if chosen == "full_history" and history_complete is True:
-        full = history_selection(history, available)
-        if full is not None:
-            return dict(full, selector_decision=decision.selector, used_fallback=decision.used_fallback)
+    if chosen == "full_history":
+        full = history_selection(history, available) if history_complete is True else None
+        selected = finish(full, chosen)
+        if selected:
+            return selected
         chosen = "progressive"
-    if chosen == "full_scope" and vault_fits and cost(probe) <= available:
-        return dict(probe, strategy="full_scope", selector_decision=decision.selector,
-                    used_fallback=decision.used_fallback)
+    if chosen == "full_scope" and vault_fits:
+        return finish(probe, chosen)
     if chosen == "progressive":
         res, _ = progressive.progressive_retrieve(
-            prompt, plan.query, invoke,
+            prompt, plan.query, invoke, initial_result=probe,
             budget=min(budget, 480), max_budget=budget,
             available_bytes=available, limit=limit,
         )
-        if isinstance(res, dict) and cost(res) <= available:
-            return dict(res, selector_decision=decision.selector, used_fallback=decision.used_fallback)
+        return finish(res, chosen)
     if chosen == "selective_summary":
-        summ = invoke("context_retrieve", dict(query=plan.query, budget=min(budget, 320),
-                                              limit=min(limit, 3), detail="brief"))
-        if isinstance(summ, dict) and cost(summ) <= available:
-            return dict(summ, strategy="selective_summary", selector_decision=decision.selector,
-                        used_fallback=decision.used_fallback)
-    if isinstance(probe, dict) and cost(probe) <= available:
-        return dict(probe, strategy="selective_enriched", selector_decision=decision.selector,
-                    used_fallback=decision.used_fallback)
-    return None
+        # A second query for the same IDs may be suppressed by host deduplication.
+        # Keep the entire reviewed set and its provenance, shortening only bodies.
+        summaries = []
+        for item in probe_items:
+            row = dict(item)
+            if "content" in row:
+                row["summary"] = row.pop("content")[:180]
+            summaries.append(row)
+        return finish(dict(probe, items=summaries), chosen)
+    return finish(probe, "selective_enriched")
