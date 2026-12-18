@@ -311,3 +311,21 @@ def test_success_host_detected_conflict_blocks_history():
                             available=3000, history=["login expires after 10 seconds"],
                             history_complete=True, contradiction_detected=True)
     assert result["abstained"] and "history" not in result
+
+
+def test_progressive_selector_metadata_cannot_displace_roots(monkeypatch):
+    from vec2context import progressive
+    from vec2context.orchestrator import select_success
+
+    rows = [dict(id="root", level=0, content="login"),
+            dict(id="linked", via="root", content="session"),
+            dict(id="other", content="x" * 450)]
+    probe = dict(ok=True, message="untrusted", items=rows, strategy="progressive")
+    available = cost(probe)
+    trace = progressive.RetrievalTrace(pinned_ids=["root", "linked"])
+    monkeypatch.setattr(progressive, "progressive_retrieve", lambda *a, **kw: (probe, trace))
+    result = select_success(plan_recall("Implement login"), lambda *_: probe,
+                            profile="compact", prompt="Implement login", available=available,
+                            history=["x" * 2000], history_complete=True)
+    assert result["items"] == rows[:2] and cost(result) <= available
+    assert len(probe["items"]) == 3

@@ -251,7 +251,7 @@ def select_success(
     if feats.contradiction_risk or feats.fresh_ratio < 1:
         chosen = "progressive"
 
-    def finish(data, strategy):
+    def finish(data, strategy, pinned=None):
         if not isinstance(data, dict) or not data.get("ok"):
             return None
         selected = dict(data, strategy=strategy, selector_decision=decision.selector,
@@ -265,9 +265,22 @@ def select_success(
                 selected["context_format"] = "toon"
             elif family in {"qwen", "qwen2.5", "minicpm", "minicpm5"} and feats.model_small:
                 selected["context_format"] = "declarative"
-        if cost(selected) <= available and len(format_selection(selected).encode()) <= available:
-            return selected
-        return None
+        while cost(selected) > available or len(format_selection(selected).encode()) > available:
+            if pinned is None or selected.get("abstained"):
+                return None
+            # Selector metadata counts too. Evict only unrelated leaf results.
+            rows = selected["items"]
+            parents = {r.get("via") for r in rows}
+            for i in reversed(range(len(rows))):
+                row = rows[i]
+                if row.get("level") != 0 and row["id"] not in pinned and row["id"] not in parents:
+                    selected["items"] = rows[:i] + rows[i+1:]
+                    break
+            else:
+                return None
+            if not any(r.get("content") or r.get("summary") for r in selected["items"]):
+                return None
+        return selected
 
     if chosen == "none":
         return None
@@ -280,12 +293,12 @@ def select_success(
     if chosen == "full_scope" and vault_fits:
         return finish(probe, chosen)
     if chosen == "progressive":
-        res, _ = progressive.progressive_retrieve(
+        res, trace = progressive.progressive_retrieve(
             prompt, plan.query, invoke, initial_result=probe,
             budget=min(budget, 480), max_budget=budget,
             available_bytes=available, limit=limit,
         )
-        return finish(res, chosen)
+        return finish(res, chosen, set(trace.pinned_ids))
     if chosen == "selective_summary":
         # A second query for the same IDs may be suppressed by host deduplication.
         # Keep the entire reviewed set and its provenance, shortening only bodies.
