@@ -242,3 +242,17 @@ def test_select_success_routing_and_fallback():
         history_complete=True,
     )
     assert res2 is not None and res2["strategy"] != "full_history"
+
+
+def test_compact_graph_bodies_before_optional_provenance(monkeypatch):
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "off")
+    monkeypatch.setenv("VEC_RELATION_DEPTH", "2")
+    child = save("Limit", "Block negative counters and cap positive counters at eleven milliseconds.")
+    root = save("Backend retry", "Retry delay starts at two milliseconds and doubles on each attempt.",
+                relations=[child])
+    result = call("context_retrieve", dict(query="backend retry", budget=200, limit=2, detail="evidence"))
+    rows = result["items"]
+    assert [r["id"] for r in rows] == [root, child]
+    assert rows[1]["via"] == root
+    assert all(r["summary"] and r["review"] for r in rows)
+    assert tokens(dump(rows)) <= 200

@@ -652,6 +652,8 @@ def execute(v, t, a, confirmed):
                     break
                 if all(r["id"] != row["id"] for r in items) and tokens(dump(items + [row])) <= a.budget:
                     items.append(row)
+        # Reserve review and graph provenance before optional source enrichment.
+        items, suffix, _ = evidence_policy.review_rows(v, items, a.budget, evidence_policy.mode())
         missing_source = 0
         if a.detail == "evidence":
             for i, row in enumerate(items):
@@ -669,7 +671,6 @@ def execute(v, t, a, confirmed):
             message += f"; memorias prioritarias: {shortened} solo ID, {omitted} omitidas por límite o presupuesto"
         if missing_source:
             message += f"; procedencia omitida por presupuesto: {missing_source}; use memory_get"
-        items, suffix, _ = evidence_policy.review_rows(v, items, a.budget, evidence_policy.mode())
         if adaptive != "off":
             items = orchestrator.enrich(v, items, a.budget)
             message += "; strategy=selective"
