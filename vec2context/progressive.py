@@ -2,7 +2,7 @@
 
 Detects insufficient initial retrieval, expands budget/fragments safely,
 reformulates queries deterministically, follows exact identifiers and
-explicit relations, resolves temporal contradictions, prevents cycles,
+explicit relations, flags temporal contradictions, prevents cycles,
 stops early, and abstains when evidence is insufficient.
 """
 
@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 import os
 import re
 
-from .budget import cost
+from .budget import OVERHEAD, cost
+from .evidence_policy import should_block
 from .retrieval import terms, tokens
 from .store import dump
 
@@ -21,10 +22,6 @@ _BOUNDARY_CUE = frozenset(
     "reintento cache lote lento publicar".split()
 )
 _BOUNDARY_EXPANSION = "boundary limit threshold invalid negative maximum minimum rule"
-_STALE_STATES = frozenset(
-    {"source_changed", "value_changed", "source_missing", "source_unavailable", "record_changed", "expired"}
-)
-
 
 def enabled() -> bool:
     value = os.getenv("VEC_PROGRESSIVE_RETRIEVAL", "off")
@@ -67,6 +64,7 @@ def _item_text(row: dict) -> str:
 @dataclass
 class RetrievalTrace:
     rounds: int = 0
+    search_errors: int = 0
     queries: list[str] = field(default_factory=list)
     stop_reason: str = "sufficient"
     abstained: bool = False
@@ -149,6 +147,13 @@ def _merge_preserving_pinned(
             order.append(key)
         else:
             prev = by_id[key]
+            if (should_block(row.get("review")) or row.get("review") == "review_requested"
+                    or (row.get("version") or 0) > (prev.get("version") or 0)):
+                by_id[key] = dict(row)
+                return
+            if (should_block(prev.get("review")) or prev.get("review") == "review_requested"
+                    or prev.get("version") != row.get("version")):
+                return
             # Upgrade summary -> content, never downgrade content -> summary.
             if "content" in row and "content" not in prev:
                 merged = dict(prev, **row)
@@ -161,55 +166,27 @@ def _merge_preserving_pinned(
         upsert(row)
 
     # Place pinned critical constraints first so budget trimming cannot drop them.
-    pinned_keys = [k for k in order if k in pinned_ids]
+    pinned_keys = sorted((k for k in order if k in pinned_ids), key=lambda k: by_id[k].get("level") != 0)
     other_keys = [k for k in order if k not in pinned_ids]
     prioritized = [by_id[k] for k in pinned_keys + other_keys]
 
     accepted: list[dict] = []
+    # dump(list) adds brackets and ", " separators. For a nonempty list
+    # these cost exactly two UTF-8 bytes per element, including Unicode.
+    remaining = 3 * budget
     for row in prioritized:
-        candidate = accepted + [row]
-        if tokens(dump(candidate)) <= budget:
-            accepted.append(row)
-        elif row.get("id") in pinned_ids:
-            # If full body exceeds remaining budget, keep compact body/summary or handle
-            # rather than silently dropping a pinned constraint.
-            slim = {k: v for k, v in row.items() if k in {"id", "title", "level", "version", "status", "content", "summary", "validation", "review"}}
-            if tokens(dump(accepted + [slim])) <= budget:
-                accepted.append(slim)
-            else:
-                handle = {k: v for k, v in row.items() if k in {"id", "title", "level", "version", "status", "review"}}
-                if tokens(dump(accepted + [handle])) <= budget:
-                    accepted.append(handle)
+        size = len(dump(row).encode()) + 2
+        if size > remaining:
+            if row["id"] not in pinned_ids:
+                continue
+            row = {k: v for k, v in row.items()
+                   if k in {"id", "level", "version", "status", "review", "via", "hop"}}
+            size = len(dump(row).encode()) + 2
+            if size > remaining:
+                continue
+        accepted.append(row)
+        remaining -= size
     return accepted
-
-
-def _resolve_temporal_and_conflicts(items: list[dict], invoke) -> tuple[list[dict], int]:
-    """Prefer latest active versions and surface explicit conflict status without hiding L0."""
-    resolutions = 0
-    out = []
-    for row in items:
-        item = dict(row)
-        if item.get("review") in {"disputed", "review_requested"} and item.get("id"):
-            ev = invoke("memory_evidence", {"id": item["id"]})
-            if ev.get("ok") and ev.get("items"):
-                latest = ev["items"][0]
-                if latest.get("status") == "active" and latest.get("content"):
-                    item["content"] = latest["content"]
-                    item["version"] = latest.get("version", item.get("version"))
-                    item["source"] = latest.get("source", item.get("source"))
-                    item["validation"] = latest.get("validation", item.get("validation"))
-                    item.pop("summary", None)
-                    resolutions += 1
-        out.append(item)
-    # Deduplicate by normalized title keeping active highest version when superseded exists.
-    out.sort(
-        key=lambda r: (
-            r.get("level") != 0,
-            r.get("status") not in ("active", None),
-            -(r.get("version") or 0),
-        )
-    )
-    return out, resolutions
 
 
 def progressive_retrieve(
@@ -223,18 +200,20 @@ def progressive_retrieve(
     limit: int = 4,
     max_rounds: int = 3,
     min_items: int = 2,
+    initial_result: dict | None = None,
 ) -> tuple[dict, RetrievalTrace]:
     """Execute bounded multi-round retrieval with pinned constraint protection."""
     trace = RetrievalTrace()
-    if budget <= 0 or (available_bytes is not None and available_bytes < 256):
+    if min(budget, max_budget, max_rounds) <= 0 or (available_bytes is not None and available_bytes < 256):
         trace.stop_reason = "budget_exhausted"
         trace.abstained = True
         return {"ok": False, "message": "Presupuesto insuficiente", "items": [], "abstained": True}, trace
 
-    cap_budget = budget
+    cap_budget = min(budget, max_budget)
     if available_bytes is not None:
-        cap_budget = min(max_budget, max(budget, (available_bytes - 384) // 3))
+        cap_budget = min(max_budget, (available_bytes - OVERHEAD) // 3)
 
+    budget = min(budget, cap_budget)
     prompt_terms = set(terms(prompt))
     identifiers = extract_identifiers(prompt)
     ident_terms = set(_identifier_terms(identifiers))
@@ -242,6 +221,26 @@ def progressive_retrieve(
     seen_queries: set[str] = set()
     pinned_ids: set[str] = set()
     items: list[dict] = []
+    attempted = set()
+
+    def fetch(key, allowance, version=None):
+        # Each ID gets at most one expansion, including misses and over-budget rows.
+        if key in attempted or len(attempted) >= 25:
+            return None
+        attempted.add(key)
+        args = dict(id=key, budget=allowance)
+        if version is not None:
+            args["version"] = version
+        response = invoke("memory_get", args)
+        if not isinstance(response, dict) or not response.get("ok") or not response.get("items"):
+            return None
+        row = response["items"][0]
+        if (row.get("id") != key or row.get("status") != "active"
+                or row.get("validation") == "hypothesis" or should_block(row.get("review"))
+                or row.get("next_offset") is not None or not row.get("content")
+                or (version is not None and row.get("version") != version)):
+            return None
+        return row
 
     def run_search(q: str, search_budget: int, search_limit: int) -> list[dict]:
         norm_q = " ".join(q.split())
@@ -250,24 +249,30 @@ def progressive_retrieve(
         seen_queries.add(norm_q)
         trace.rounds += 1
         trace.queries.append(norm_q)
-        res = invoke(
+        res = initial_result if trace.rounds == 1 and initial_result is not None else invoke(
             "context_retrieve",
             {"query": norm_q, "budget": search_budget, "limit": search_limit, "detail": "evidence"},
         )
         if not isinstance(res, dict) or not res.get("ok"):
+            trace.search_errors += 1
             return []
-        return res.get("items") or []
+        return [r for r in res.get("items") or []
+                if r.get("status", "active") == "active" and r.get("validation") != "hypothesis"]
 
     # Round 1: Initial retrieval.
     initial_q = base_query.strip() if base_query else ""
     initial_items = run_search(initial_q, budget, limit)
+    if trace.search_errors:
+        trace.abstained = True
+        trace.stop_reason = "search_failed"
+        return dict(ok=False, items=[], message="Error de recuperación", abstained=True), trace
     for row in initial_items:
         if row.get("id") and _is_critical_or_pinned(row, prompt_terms, ident_terms):
             pinned_ids.add(row["id"])
     items = _merge_preserving_pinned([], initial_items, pinned_ids, cap_budget)
 
     # Check sufficiency and run bounded follow-up rounds.
-    while trace.rounds < max_rounds:
+    for _ in range(max_rounds - 1):
         gaps = assess_sufficiency(prompt, items, min_items=min_items)
         trace.gaps_detected = list(dict.fromkeys(trace.gaps_detected + gaps))
         if not gaps:
@@ -282,31 +287,38 @@ def progressive_retrieve(
         if "unfollowed_relations" in gaps:
             present = {r.get("id") for r in items if r.get("id")}
             for row in list(items):
+                if should_block(row.get("review")):
+                    continue
                 for rel in row.get("relations") or ():
                     if isinstance(rel, str) and rel not in present:
                         rem_budget = max(64, cap_budget - tokens(dump(items)))
                         if rem_budget < 80:
                             break
-                        fetched = invoke("memory_get", {"id": rel, "budget": min(rem_budget, 480)})
-                        if fetched.get("ok") and fetched.get("items"):
-                            target_row = dict(fetched["items"][0], via=row.get("id"), hop=(row.get("hop") or 0) + 1)
-                            pinned_ids.add(rel)
-                            items = _merge_preserving_pinned(items, [target_row], pinned_ids, cap_budget)
-                            trace.relations_followed += 1
-                            progressed = True
-                            present.add(rel)
+                        fetched = fetch(rel, min(rem_budget, 480))
+                        if fetched:
+                            target = dict(fetched, via=row.get("id"), hop=(row.get("hop") or 0) + 1)
+                            if tokens(dump(items + [target])) <= cap_budget:
+                                items.append(target)
+                                pinned_ids.add(rel)
+                                trace.relations_followed += 1
+                                progressed = True
+                                present.add(rel)
 
         # 2) Expand summary-only items into complete bodies when budget allows.
         if "summary_only" in gaps and tokens(dump(items)) < cap_budget:
             for row in list(items):
                 if "summary" in row and "content" not in row and row.get("id"):
-                    if row.get("review") in _STALE_STATES:
+                    if should_block(row.get("review")):
                         continue
-                    fetched = invoke("memory_get", {"id": row["id"], "budget": min(cap_budget, 640)})
-                    if fetched.get("ok") and fetched.get("items"):
-                        items = _merge_preserving_pinned(items, fetched["items"], pinned_ids, cap_budget)
-                        trace.expanded_fragments += 1
-                        progressed = True
+                    fetched = fetch(row["id"], min(cap_budget, 640), row.get("version"))
+                    if fetched:
+                        upgraded = dict(row, **fetched)
+                        upgraded.pop("summary", None)
+                        candidate = [upgraded if r is row else r for r in items]
+                        if tokens(dump(candidate)) <= cap_budget:
+                            items = candidate
+                            trace.expanded_fragments += 1
+                            progressed = True
 
         # 3) Exact identifier / reformulated query pass if still few items or missing identifiers.
         if trace.rounds < max_rounds and (
@@ -333,13 +345,6 @@ def progressive_retrieve(
                 if {r.get("id") for r in items} != before_ids or sum(1 for r in items if "content" in r) > before_bodies:
                     progressed = True
 
-        # 4) Temporal / contradiction resolution.
-        if "temporal_or_policy_dispute" in gaps:
-            items, resolved = _resolve_temporal_and_conflicts(items, invoke)
-            if resolved:
-                trace.temporal_resolutions += resolved
-                progressed = True
-
         if not progressed:
             trace.stop_reason = "no_new_evidence"
             break
@@ -347,6 +352,15 @@ def progressive_retrieve(
     # Final check: abstention if no grounded items or zero lexical/semantic overlap on non-resume query.
     trace.pinned_ids = sorted(pinned_ids)
     active_bodies = [r for r in items if r.get("content") or r.get("summary")]
+    if any(should_block(r.get("review")) or r.get("review") == "review_requested"
+           for r in items):
+        trace.abstained = True
+        trace.stop_reason = "review_required"
+        result = dict(ok=True, message="Revisión requerida; datos sin autoridad",
+                      items=items, strategy="progressive", abstained=True)
+        if available_bytes is not None and cost(result) > available_bytes:
+            result.update(items=[], message="Revisión requerida")
+        return result, trace
     if not active_bodies:
         trace.abstained = True
         trace.stop_reason = "abstain"
@@ -384,8 +398,10 @@ def progressive_retrieve(
         # Never drop pinned items first; drop lowest-priority unpinned tail item.
         drop_idx = next(
             (i for i in range(len(result["items"]) - 1, -1, -1) if result["items"][i].get("id") not in pinned_ids),
-            len(result["items"]) - 1,
+            None,
         )
+        if drop_idx is None:
+            break
         result["items"] = result["items"][:drop_idx] + result["items"][drop_idx + 1 :]
     if available_bytes is not None and cost(result) > available_bytes:
         trace.abstained = True

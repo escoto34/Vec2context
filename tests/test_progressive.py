@@ -115,3 +115,45 @@ def test_progressive_prevents_cycles_and_detects_gaps():
     result, trace = progressive_retrieve("Implement retry_delay(attempt)", "retry", fake_invoke, max_rounds=3)
     assert trace.rounds <= 3
     assert result["abstained"]
+
+
+@pytest.mark.parametrize("state", ["source_changed", "expired", "disputed", "policy_unavailable"])
+def test_progressive_never_rehydrates_withheld_content(state):
+    def invoke(tool, args):
+        assert tool == "context_retrieve"
+        return dict(ok=True, items=[dict(id="x", level=0, review=state, version=2)])
+    result, trace = progressive_retrieve("session", "session", invoke)
+    assert trace.abstained and trace.stop_reason == "review_required"
+    assert "content" not in result["items"][0]
+
+
+def test_progressive_limits_graph_work_and_skips_obsolete_links():
+    calls = []
+    root = dict(id="a", level=0, content="session", relations=["b", "old", "old"])
+    def invoke(tool, args):
+        assert tool == "memory_get"
+        key = args["id"]
+        calls.append(key)
+        return dict(ok=True, items=[dict(id=key, content="session", relations=["a", "c"],
+                                         status="active" if key != "old" else "superseded")])
+    result, trace = progressive_retrieve("session", "session", invoke, min_items=1,
+                                        initial_result=dict(ok=True, items=[root]))
+    assert calls == ["b", "old", "c"]
+    assert [r["id"] for r in result["items"]] == ["a", "b", "c"]
+    assert trace.relations_followed == 2
+
+
+def test_large_summary_upgrade_does_not_displace_pinned_rules():
+    rows = [dict(id=i, summary="login á", version=1, level=0) for i in "ab"]
+    def invoke(tool, args):
+        assert args["version"] == 1
+        return dict(ok=True, items=[dict(id=args["id"], version=1, content="login"*100, status="active")])
+    result, trace = progressive_retrieve("login", "login", invoke, budget=90,
+                                        initial_result=dict(ok=True, items=rows))
+    assert result["items"] == rows
+    assert not trace.expanded_fragments
+
+
+def test_transport_failure_is_not_an_empty_search():
+    result, trace = progressive_retrieve("login", "login", lambda *_: {"ok": False})
+    assert not result["ok"] and trace.search_errors == 1 and trace.stop_reason == "search_failed"
