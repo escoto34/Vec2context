@@ -128,6 +128,8 @@ def main():
             CODEX_HOME=root,
             CLAUDE_CONFIG_DIR=root,
             CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+            # The disposable client check needs no remote plugin repositories.
+            GIT_ALLOW_PROTOCOL="file",
         )
         if args.ollama:
             inventory = subprocess.check_output(["ollama", "list"], text=True,
