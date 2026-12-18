@@ -86,11 +86,19 @@ def report(root):
         tuple(map(float, line.split(",")))
         for line in (root / "gpu").read_text().splitlines()
     ]
+    fit_ablation = {}
+    if (root / "before_fit").exists():
+        for line in (root / "before_fit").read_text().splitlines():
+            row = json.loads(line)
+            if row["arm"].startswith("optimized"):
+                fit_ablation.setdefault(row["strategy"], []).append(row)
     return dict(
+        before_fit={name: summary(rows) for name, rows in fit_ablation.items()},
         base="03d35b1",
         evidence_fix="15f8699",
         historical=historical,
         lab_host_gemma=read("gemma.json")["summary"]["lab_host"],
+        coding_checks={r["case_id"]: r["checks"] for r in read("gemma.json")["trials"]},
         gpu_device_samples=dict(
             interval_s=1,
             samples=len(gpu),
@@ -104,6 +112,9 @@ def report(root):
         progressive=read("finalprog"),
         scale=read("scale"),
         scale_events=read("events"),
+        scale_events_large_cache=read("watch"),
+        compact_graph=read("graph"),
+        gemma_tools=read("tools"),
     )
 
 

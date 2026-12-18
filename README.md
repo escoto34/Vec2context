@@ -85,3 +85,9 @@ La prueba E5 requiere VEC_E5_DIR. La de clientes requiere ambos ejecutables. Las
 ### Orquestación adaptativa (Lab)
 
 `VEC_ADAPTIVE_CONTEXT=auto` permite preservar una memoria completa cuando cabe, o recuperar selectivamente y ampliar fragmentos sin desplazar evidencias. Es una opción explícita que puede devolver notas de todo el ámbito. Consulta [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) antes de habilitarla.
+
+La [auditoría de generalización](AUDIT_GENERALIZATION.md) compara la nueva
+ruta opcional del host con Core, Selective, Adaptive e historial completo.
+En [integración del host](ADAPTIVE_CONTEXT.md#host-success-routing) se
+explica cómo activar `success_options`, respetar las abstenciones y fijar
+el formato. Para producción se conserva Core como recomendación.

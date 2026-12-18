@@ -1,0 +1,205 @@
+# Generalización y control de regresiones
+
+**Decisión de despliegue.** Conservar Core para uso ordinario. El ajuste de
+presupuesto y el aislamiento son correcciones de integridad. La recuperación
+progresiva, el formato por familia, la expansión a dos saltos, los selectores
+aprendidos y la caché grande continúan en Lab. La calidad de las respuestas
+sigue siendo el criterio principal. [Mediciones estructuradas](benchmarks/audit-generalization.json).
+
+## Procedencia y comparabilidad
+
+Se partió de `main` en `03d35b1` tras actualizar las referencias. La rama
+incluye `15f8699` como antecesor. Su recorrido iterativo por posiciones conserva
+filas distintas incluso cuando comparten ID o forman ciclos. También restaura
+datos agregados históricos. Graphify en modo AST local identificó 503 nodos
+y 1.215 aristas en el paquete inicial. Esto orientó la revisión de rutas de
+recuperación, presupuesto y hooks. El análisis no cubre semánticamente cada
+línea de todo el repositorio.
+
+| Modelo | 0.3, historial / Core sobre 10 | Adaptive, n | Nativo | Auto | Progresivo |
+|---|---:|---:|---:|---:|---:|
+| Gemma 4 E4B Q4_K_M | 7 / 5 | 40 | 23 | 29 | 28 TOON |
+| Qwen2.5 Supercoder 3B Q5_K_M | 5 / 2 | 50 | 11 | 13 | 21 declarativo |
+| MiniCPM5 2B Q4_K_M | 4 / 2 | 50 | 13 | 9 | 26 declarativo |
+
+El [piloto 0.3](AUDIT_PRODUCTION.md) limitó las generaciones a 192 tokens.
+[Adaptive](AUDIT_ADAPTIVE.md) permitió 512. Recalculamos la suma de los
+regímenes del [JSON histórico](benchmarks/audit-adaptive.json), incluido el
+ahorro de entrada de Qwen de 72.336 a 9.380 tokens (87,0 %). Los recuentos
+de los selectores suman 160 + 300 + 300 = 760. El repositorio aporta agregados,
+sin registros individuales suficientes para reconstruir las particiones,
+verificar el emparejamiento o entrenar LinUCB de nuevo. No se usaron esos
+totales como ejemplos individuales. Los errores HTTP de MiniCPM impiden
+interpretar sus tokens como coste de 50 respuestas completas.
+
+## Réplica de programación dirigida
+
+Se repitió únicamente `lab_host` de Gemma en `small_front`. Ollama local,
+ventana 4096, salida 512, temperatura cero, semilla 2026, sin razonamiento
+explícito, orden original, JSON y evaluador oculto Bubblewrap. Se conservaron
+las diez funciones sintéticas y sus pruebas.
+
+| Métrica | Adaptive histórico | Revisión |
+|---|---:|---:|
+| Dos reglas visibles | 4/10 | 10/10 |
+| Recall de reglas | 0,70 | 1,00 |
+| Funciones correctas | 2/10 | 6/10 |
+| Grupos correctos | 12/30 | 19/30 |
+| Entrada / salida | 3.168 / 1.834 | 3.600 / 1.624 |
+| Total / resuelta | 2.501 | 870,7 |
+| p50 / p95 / p99 en segundos | 23,30 / 79,39 / 79,39 | 35,63 / 52,50 / 52,50 |
+
+Reprodujimos 4/10 antes del cambio sin inferencia. El enriquecimiento opcional
+consumía bytes necesarios para `review` y `validation`. Ahora se reserva la
+revisión primero y se avisa si falta la fuente. Se conservan los enlaces
+`via` y `hop`. El máximo observado fue 200 unidades estimadas. Gemma acertó
+autenticación y retención. Falló en lotes, publicación, caché y pruebas pese
+a tener ambas reglas. Hubo cero truncamientos y cero errores de sintaxis.
+El intervalo Wilson descriptivo del 95 % para 6/10 es 31–83 %. La mediana
+de tiempo empeoró y aumentó la entrada. Hubo carga simultánea, incluida E5.
+El máximo de la GPU fue 2.854 MiB y la energía estimada del dispositivo
+fue 1,77 Wh en 378 muestras de aproximadamente un segundo. Incluye otras
+aplicaciones. El contador energético de CPU denegó acceso sin privilegios.
+
+El filtro de herramientas de `adaptive_eval` sobre el catálogo compacto ofrece
+dos funciones, `context_retrieve` y `memory_get`. Corrige la descripción
+histórica de cuatro. En dos consultas sobre el puerto de despliegue, la
+pregunta abierta produjo cero solicitudes y la instrucción explícita produjo
+una de recuperación. El adaptador recibió la solicitud estructurada sin
+ejecutarla. La entrega previa de evidencia y la instrucción de devolver solo
+código son explicaciones posibles de los ceros históricos. Falta aislarlas
+factorialmente. [Protocolo oficial de Ollama](https://docs.ollama.com/capabilities/tool-calling).
+
+## Transferencia fuera del laboratorio de programación
+
+Se fijaron las heurísticas con los resultados históricos. El nuevo piloto
+usó dos preguntas sobre constantes reales de `preventive.py` y `budget.py`
+y una pregunta sobre un TTL de frontend ausente, con distractores repetidos.
+Cada combinación recibió dos semillas (37 y 83), temperatura 0,2, ventana
+4096, 24 tokens de salida y orden aleatorio reproducible. Se puntuó por
+igualdad exacta tras quitar espacios exteriores. Las respuestas esperadas
+quedaron fuera del prompt. Es una prueba controlada de recuperación y cálculo.
+Los historiales completos conservan repeticiones y la bóveda deduplica.
+La asignación de 1.800 bytes es simulada. En este primer piloto el selector
+usó su valor predeterminado de 512 para el riesgo de truncamiento. La prueba
+de transferencia posterior comunicó los 24 reales.
+
+| Modelo | Aciertos por brazo sobre 6 | Entrada nativo / Core / Selective / Auto / Progressive / nueva |
+|---|---:|---|
+| Gemma | 6 | 1.100 / 1.520 / 1.544 / 1.148 / 1.514 / 942 |
+| Qwen | 2 | 982 / 1.500 / 1.530 / 1.024 / 1.488 / 838 |
+| MiniCPM | 2 | 1.028 / 1.456 / 1.480 / 1.070 / 1.438 / 890 |
+
+Las seis configuraciones empataron en cada modelo. Qwen y MiniCPM acertaron
+solo las dos abstenciones. Hubo diez truncamientos entre 108 respuestas.
+Las repeticiones de una pregunta están correlacionadas. Los intervalos de
+Wilson del JSON describen proporciones y los percentiles altos con pocas
+muestras corresponden al máximo. No sustentan afirmaciones de superioridad.
+
+Una cuarta pregunta extrajo la asignación de `room` de `orchestrator.py`
+y la constante `HEADROOM` de `budget.py`. El historial excede la asignación
+del host, aunque cabe en la ventana del modelo. Se añadió una ablación con
+JSON forzado. En la primera ejecución los 12 casos del selector perdían
+toda la selección al añadir los metadatos finales a una respuesta de 1.790
+bytes. Ahora se descartan únicamente hojas sin prioridad, manteniendo raíces
+fijadas, enlaces necesarios y L0. Repetimos esas 12 llamadas sin cambiar el
+enunciado ni el evaluador. Las 12 devolvieron selección progresiva. La
+inspección de la representación mostró ambos fragmentos. Ningún brazo
+acertó el resultado exacto de 200 en las 42 pruebas finales. Se registraron
+dos truncamientos. Este caso pasó a ser de diagnóstico al motivar una
+corrección y requiere otro conjunto independiente para evaluar eficacia.
+No demuestra una mejora generativa de la ruta nueva. El JSON conserva la
+primera medición en `before_fit` y la matriz corregida en `two_files`.
+
+## Recuperación, coste e integridad
+
+| Conjunto | Recall | Precisión | MRR | nDCG | Abstención |
+|---|---:|---:|---:|---:|---:|
+| 29 consultas hash, modo F | 0,917 | 0,092 | 0,917 | 0,917 | 0,80 |
+| LongMemEval E5, modo F | 0,987 | 0,228 | 1,000 | 0,962 | sin negativos |
+
+Se reutilizaron los archivos locales E5 y el subconjunto oracle. Son las
+primeras 25 preguntas con 59 sesiones agrupadas. No mide respuestas ni el
+corpus completo. En 100 tareas de `progressive_eval` Core y Lab recuperaron
+ambas reglas en 87 casos. Progresivo alcanzó 88, con recall 0,94, precisión
+0,855 frente a 0,87 en Core y abstención 8/10 frente a 7/10. Todos conservaron
+20/20 reglas L0. La precisión de Lab bajó desde el 0,89 histórico a 0,87.
+Se revisaron referencias obsoletas, ciclos, IDs repetidos, cambios de versión,
+errores de transporte y manejo de ventanas vacías, parciales y saturadas.
+Una evidencia en disputa requiere revisión. La lectura histórica ya no
+repone su cuerpo automáticamente.
+
+En la fusión progresiva se sustituyó la serialización de cada prefijo por
+el recuento UTF-8 de cada fila más dos bytes por los delimitadores de lista.
+En 10 series alternadas de 200 llamadas con resúmenes de 120 caracteres
+acentuados y presupuesto 4096, la mediana por llamada para 2, 4 y 25 filas
+pasó de 21,5 / 52,3 / 894,9 a 18,6 / 33,6 / 177,3 µs. Las primeras mediciones
+sin alternar fueron variables para las listas pequeñas. La reutilización de
+la primera consulta evita repetirla cuando el selector pasa a progresivo.
+El resultado vive solo durante esa selección.
+
+Con 5.000 notas y 40 búsquedas, p50/p95/p99 en ms fueron 126,9/147,3/172,3
+por defecto, 253,8/326,7/340,9 con eventos sin caché suficiente y
+23,5/29,0/33,4 con eventos y caché grande. Solo la última mantuvo vigilancia
+activa. Pico de RAM de ese proceso 82.188 KiB, almacenamiento 25.189.956 bytes.
+Los tiempos se tomaron bajo carga variable. EXPLAIN mostró búsqueda por
+índice del manifiesto y recorrido con ordenamiento temporal para la distancia
+exacta. No se cambió ese motor. Se conserva reconciliación desde Markdown.
+
+## Decisiones basadas en las fuentes
+
+- [Adaptive-RAG](https://arxiv.org/abs/2403.14403) motiva distinguir la
+  complejidad y la suficiencia antes de ampliar la recuperación. La regla
+  local aprovecha la primera lectura. Se evita un clasificador generativo.
+- [LongLLMLingua](https://arxiv.org/abs/2310.06839) y
+  [Lost in the Middle](https://arxiv.org/abs/2307.03172) motivan medir
+  posición y compresión. Se conservan procedencia y advertencias durante
+  el ajuste. El nuevo piloto no justifica imponer un formato universal.
+- [RRF](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion)
+  combina listas por rango. La regresión estaba después de la búsqueda.
+  Se mantiene la clasificación híbrida actual.
+- [LinUCB](https://arxiv.org/abs/1003.0146) permite explorar con incertidumbre.
+  Se aceptan características serializadas y se excluyen estrategias ajenas
+  del recuento de entrenamiento. La escasez de observaciones mantiene
+  activas las reglas. Falta validación prospectiva con recompensas reales.
+- [LongMemEval](https://arxiv.org/abs/2410.10813),
+  [Mem0](https://arxiv.org/abs/2504.19413) y
+  [Letta](https://docs.letta.com/v1-sdk/concepts/stateful-agents) señalan
+  la importancia de actualizar recuerdos y separar estado activo y duradero.
+  Se mantiene la escritura explícita y la revisión local. Se descartaron la
+  reinyección automática de disputas, el cambio global de proyecto durante
+  un hook y la repetición ilimitada de lecturas. No se eliminaron motores Lab.
+
+## Reproducción y límites
+
+En Linux con Ollama, los tres modelos ya instalados, Bubblewrap, NVIDIA y
+copias locales de E5 y oracle, ejecutar desde la raíz en un entorno sin
+otras opciones VEC. El script genera un directorio privado para cada réplica.
+
+```bash
+uv sync --locked --extra dense --extra events
+VEC_E5_DIR=/ruta/e5 bash scripts/generalization.sh /ruta/oracle.json
+```
+
+Se ejecutaron los componentes del script por separado. Una réplica sobre la
+revisión final no produce la incidencia anterior a `61f81ad`. El control
+previo se obtiene ejecutando `python -m benchmarks.generalization --multi`
+en `687987f` y guardando el resultado como `before_fit`. No se incluyen
+respuestas, transcripciones, pesos, configuraciones privadas ni código generado.
+
+Validación local con Ruff, 313 pruebas correctas y 13 omitidas en dense,
+34 correctas en el conjunto con eventos, wheel limpio Python 3.12, CLI y
+MCP STDIO en tres perfiles. Claude conectó el servidor y Codex descubrió
+22 herramientas y pasó cuatro controles sintéticos. Hubo una advertencia
+WebSocket de Codex y una carrera de limpieza al clonar plugins. Tras limitar
+Git a archivos locales en ese chequeo desechable terminó correctamente.
+Antigravity se probó con eventos sintéticos y conversaciones concurrentes.
+[CI obligatorio](https://github.com/escoto34/Vec2context/actions/runs/50225423456)
+y [ANN y oracle](https://github.com/escoto34/Vec2context/actions/runs/50225423433)
+pasaron en `687987f`. E5 se ejecutó localmente para evitar descargar pesos.
+
+Pendientes para promoción a Core son proyectos externos multiarchivo con
+cambios prolongados de requisitos, conversaciones reales entre temas, más
+familias y tamaños de modelo, validación fuera de muestra tras el ajuste y
+medición aislada de energía y latencia. El piloto de código evalúa funciones
+individuales. No demuestra equivalencia general entre modelos de distinto tamaño.

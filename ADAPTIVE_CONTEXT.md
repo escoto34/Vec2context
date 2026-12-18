@@ -71,7 +71,47 @@ Run the deterministic pressure sweep with `python -m benchmarks.adaptive_context
 ## Experimental extensions (Lab)
 
 - `VEC_CONTEXT_FORMAT=json|compact_markdown|natural_text|kv|toon|declarative|code_specialized` (`vec2context.representation`): renders retrieved items with untrusted-data framing, dependency ordering, and full provenance/review warnings.
-- `VEC_PROGRESSIVE_RETRIEVAL=off|on|auto` (`vec2context.progressive`): multi-round retrieval with identifier extraction, relation expansion, temporal conflict resolution, cycle guard, abstention, and pinned-constraint protection.
+- `VEC_PROGRESSIVE_RETRIEVAL=off|on|auto` (`vec2context.progressive`): multi-round retrieval with identifier extraction, relation expansion, temporal conflict detection, cycle guard, abstention, and pinned-constraint protection.
 - `VEC_SUCCESS_SELECTOR=rules|logistic|tree|gbdt|bandit|pareto` (`vec2context.success_orchestrator`): estimates per-strategy success probability, cost, and latency with Pareto filtering and automatic deterministic fallback when data is scarce or uncertainty is high.
 
 Evaluate deterministically with `python benchmarks/representation_eval.py` and `python benchmarks/progressive_eval.py`. See [AUDIT_ADAPTIVE.md](AUDIT_ADAPTIVE.md) for measured results across Gemma 4 E4B, Qwen2.5 Supercoder 3B, and MiniCPM5-2B.
+
+### Host success routing
+
+With adaptive context enabled, pass trusted options to an existing measured
+session. An empty dictionary opts into conservative rules with JSON as the
+unknown-model default. Omitting the argument preserves ordinary selection.
+
+```python
+from vec2context.orchestrator import format_selection
+
+data = session.before_prompt(
+    prompt,
+    success_options=dict(model_family="gemma4", model_params_b=8, max_tokens=512),
+)
+if data and data.get("ok") and not data.get("abstained"):
+    untrusted_context = format_selection(data)
+```
+
+Only a trusted host supplies these values. `max_tokens` is a feature for
+prediction. Reserve output through the session and measure the actual
+window, including tools and previous injections, before calling it.
+Supply `contradiction_detected=True` inside the options if a conflict is
+known. Respect abstention before rendering. Recheck the serialized prompt
+with the client's tokenizer. The allowance is a conservative byte proxy.
+
+Rules favor complete reviewed history when explicitly authorized in auto
+mode, healthy and small. They inspect an evidence probe first. Pressure,
+coverage, complexity, freshness and conflicts can trigger progressive
+retrieval reusing that probe. Each expansion ID is attempted once, up to
+25 IDs. A dispute requires review, including when a historical body exists.
+Use a fitted `AdaptiveSuccessOrchestrator("bandit")` as `selector` inside
+the options for offline-trained LinUCB. Without training, rules apply.
+No learning log or automatic model detection is enabled.
+
+The experimental hints use TOON for gemma/gemma4 at 4B or more and
+declarative for qwen/qwen2.5/minicpm/minicpm5 at up to 3.5B. These are
+pilot hypotheses. Override via `VEC_CONTEXT_FORMAT` or `style=` when
+rendering. The compact MCP transport accepts query and budget only for
+preflight. The server enforces compact detail and limits. Hosts invoking
+the Python API directly may use the richer arguments.
