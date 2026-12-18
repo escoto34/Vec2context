@@ -86,49 +86,42 @@ def order_items(items: list[dict], order: str = "dependency") -> list[dict]:
     if len(items) < 2 or order == "rank":
         return list(items)
 
-    by_id = {row["id"]: row for row in items if isinstance(row.get("id"), str)}
-    children = defaultdict(list)
-    for row in items:
-        via = row.get("via")
-        if isinstance(via, str) and via in by_id and via != row.get("id"):
-            children[via].append(row)
-
+    id_to_idx = {row["id"]: i for i, row in enumerate(items) if isinstance(row.get("id"), str)}
     if order == "dependency":
-        # Priority: L0 first, then non-via roots in rank order, emitting linked
-        # children immediately after their parent so dependencies stay adjacent.
-        roots = [
-            row
-            for row in items
-            if not (isinstance(row.get("via"), str) and row["via"] in by_id)
-        ]
-        roots.sort(key=lambda r: (r.get("level") != 0,))
-        emitted: set[str] = set()
+        # IDs identify links, but each input position is a distinct piece of evidence.
+        children = defaultdict(list)
+        roots = []
+        for i, row in enumerate(items):
+            via = row.get("via")
+            if isinstance(via, str) and via in id_to_idx and via != row.get("id"):
+                children[id_to_idx[via]].append(i)
+            else:
+                roots.append(i)
+        roots.sort(key=lambda i: items[i].get("level") != 0)
+        emitted: set[int] = set()
         ordered: list[dict] = []
-
-        def emit(node: dict) -> None:
-            nid = node.get("id")
-            if isinstance(nid, str):
-                if nid in emitted:
-                    return
-                emitted.add(nid)
-            ordered.append(node)
-            # Emit explicit 'via' children first, then any present relation targets.
-            for child in children.get(nid, ()):
-                emit(child)
-            for rel in node.get("relations") or ():
-                if isinstance(rel, str) and rel in by_id and rel not in emitted:
-                    emit(by_id[rel])
-
-        for root in roots:
-            emit(root)
-        for row in items:
-            if row.get("id") not in emitted:
-                emit(row)
+        # Visit roots first, then any disconnected cycles. Avoid recursion on long chains.
+        for start in [*roots, *range(len(items))]:
+            if start in emitted:
+                continue
+            stack = [start]
+            while stack:
+                i = stack.pop()
+                if i in emitted:
+                    continue
+                emitted.add(i)
+                row = items[i]
+                ordered.append(row)
+                links = [
+                    id_to_idx[rel] for rel in row.get("relations") or ()
+                    if isinstance(rel, str) and rel in id_to_idx
+                ]
+                stack.extend(reversed(links))
+                stack.extend(reversed(children.get(i, ())))
         return ordered
 
-    # 'grouped': cluster by connected component (via/relations) or title domain prefix.
+    # Group connected components by links or title domain prefix.
     parent = {i: i for i in range(len(items))}
-    id_to_idx = {row["id"]: i for i, row in enumerate(items) if isinstance(row.get("id"), str)}
 
     def find(i: int) -> int:
         while parent[i] != i:

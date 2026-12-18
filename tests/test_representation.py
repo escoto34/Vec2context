@@ -78,3 +78,15 @@ def test_summary_vs_full_mode_and_env_validation(monkeypatch):
     monkeypatch.setenv("VEC_CONTEXT_FORMAT", "invalid_fmt")
     with pytest.raises(ValueError):
         format_mode()
+
+
+def test_dependency_preserves_each_position_with_missing_and_shared_ids():
+    anonymous = {"content": "anonymous"}
+    rows = [anonymous, {"id": "x", "version": 1}, {"id": "x", "version": 2}, anonymous]
+    assert order_items(rows) == rows
+
+
+def test_dependency_handles_deep_chain_with_cycle():
+    rows = [{"id": str(i), "via": str(i - 1)} for i in range(1500)]
+    rows[0]["via"] = rows[-1]["id"]
+    assert order_items(rows) == rows
