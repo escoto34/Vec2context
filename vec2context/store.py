@@ -12,6 +12,7 @@ import time
 import unicodedata
 from collections.abc import MutableMapping
 from contextlib import contextmanager, closing
+from contextvars import ContextVar
 from dataclasses import dataclass
 from threading import Lock
 from pathlib import Path
@@ -227,9 +228,16 @@ def _publish_snapshot(root, notes):
         _snapshot = (root, notes)
 
 
+_hook_scope = ContextVar("vec_hook_scope", default=None)
+
+
+def project_scope():
+    return _hook_scope.get() or os.getenv("VEC_PROJECT") or str(Path.cwd().resolve())
+
+
 class Vault:
     def __init__(self):
-        self.project = os.getenv("VEC_PROJECT") or str(Path.cwd().resolve())
+        self.project = project_scope()
         self.user = str(os.getuid())
         self.root = Path(
             os.getenv("VEC_HOME") or "~/.local/share/vec2context"

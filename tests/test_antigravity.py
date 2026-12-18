@@ -131,3 +131,29 @@ def test_antigravity_example_configs_and_plugin_schema():
     assert len(ToolSurface("compact").tools) == 5
     assert len(ToolSurface("standard").tools) == 12
     assert len(ToolSurface("advanced").tools) == 22
+
+
+def test_isolation_concurrent_and_missing_id(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from vec2context.store import project_scope
+
+    monkeypatch.setenv("VEC_PROJECT", str(tmp_path))
+    monkeypatch.setenv("VEC_SUBAGENT_ISOLATE", "1")
+    barrier = Barrier(2)
+
+    def operate(*args, **kwargs):
+        barrier.wait(timeout=5)
+        observed = project_scope()
+        barrier.wait(timeout=5)
+        return {"ok": False, "items": [], "message": observed}
+
+    monkeypatch.setattr(hooks, "_operate", operate)
+    payload = dict(hookEventName="PreInvocation", lastUserInput="[checkpoint] A synthetic note.")
+    for invalid in (None, "local", "../x"):
+        assert hooks.antigravity(dict(payload, conversationId=invalid)) == {}
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(hooks.antigravity, [dict(payload, conversationId=i) for i in "ab"]))
+    for i, result in zip("ab", results):
+        assert f"{tmp_path}#subagent:{i}" in str(result)
+    assert project_scope() == str(tmp_path)

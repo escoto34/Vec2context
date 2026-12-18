@@ -121,3 +121,10 @@ Para comprobar manualmente eventos sintéticos de Antigravity por STDIO:
 printf '{"hookEventName":"SessionStart","cwd":"%s","conversationId":"demo-1"}' "$VEC_PROJECT" \
   | VEC_PROJECT="$VEC_PROJECT" .venv/bin/vec2context-hook antigravity
 ```
+
+Con `VEC_SUBAGENT_ISOLATE=1` los hooks requieren un `VEC_PROJECT` explícito
+y un `conversationId` válido de 1 a 64 caracteres alfanuméricos ASCII,
+guiones o guiones bajos. Se reserva `local`. Si falta cualquiera de estos
+datos se omite el evento completo para evitar acceder al proyecto principal.
+El ámbito se restaura al terminar cada invocación, incluso en hilos paralelos.
+El proceso MCP separado necesita su propia configuración de ámbito.

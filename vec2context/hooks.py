@@ -204,38 +204,32 @@ def antigravity(payload):
     session = conversation if isinstance(conversation, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", conversation) else "local"
 
     base_project = os.getenv("VEC_PROJECT")
-    isolated_project = None
-    if os.getenv("VEC_SUBAGENT_ISOLATE") == "1" and base_project and session != "local":
-        isolated_project = f"{base_project}#subagent:{session}"
+    from .store import _hook_scope
 
-    old_project = os.environ.get("VEC_PROJECT")
+    token = None
+    if os.getenv("VEC_SUBAGENT_ISOLATE") == "1":
+        if not base_project or session == "local":
+            return {}
+        token = _hook_scope.set(f"{base_project}#subagent:{session}")
     try:
-        if isolated_project:
-            os.environ["VEC_PROJECT"] = isolated_project
         if event == "SessionStart":
             result = _operate("context_retrieve", query="", budget=budget)
             return _antigravity_handles(result["items"] if result["ok"] else [])
         if event == "PreInvocation":
             prompt = payload.get("lastUserInput", "")
             inv_num = payload.get("invocationNum", 1)
+            if type(inv_num) is not int or not 0 <= inv_num <= 1:
+                return {}
             if not isinstance(prompt, str) or not prompt:
                 return {}
             if prompt.startswith("[checkpoint] "):
                 from .policy_config import read_only
 
                 if read_only():
-                    return (
-                        {"injectSteps": [{"systemMessage": {"systemMessage": "Vec2context: read-only mode; checkpoint not saved."}}]}
-                        if inv_num <= 1
-                        else {}
-                    )
+                    return {"injectSteps": [{"systemMessage": {"systemMessage": "Vec2context: read-only mode; checkpoint not saved."}}]}
                 content = prompt[13:].strip()
                 if not 12 <= len(content) <= 1000:
-                    return (
-                        {"injectSteps": [{"systemMessage": {"systemMessage": "Use 12–1000 characters for the checkpoint."}}]}
-                        if inv_num <= 1
-                        else {}
-                    )
+                    return {"injectSteps": [{"systemMessage": {"systemMessage": "Use 12–1000 characters for the checkpoint."}}]}
                 operation = hashlib.sha256(
                     json.dumps(["ag-hook-checkpoint-v1", session, content], ensure_ascii=False).encode()
                 ).hexdigest()[:32]
@@ -248,13 +242,7 @@ def antigravity(payload):
                     source="PreInvocation",
                     evidence=["Explicit user checkpoint"],
                 )
-                return (
-                    {"injectSteps": [{"systemMessage": {"systemMessage": "Vec2context • " + result["message"]}}]}
-                    if inv_num <= 1
-                    else {}
-                )
-            if inv_num > 1:
-                return {}
+                return {"injectSteps": [{"systemMessage": {"systemMessage": "Vec2context • " + result["message"]}}]}
             if prompt.startswith("[recall] "):
                 query = prompt[9:].strip()[:400]
                 result = _operate("context_retrieve", query=query, budget=budget)
@@ -287,11 +275,8 @@ def antigravity(payload):
             return {}
         return {}
     finally:
-        if isolated_project:
-            if old_project is None:
-                os.environ.pop("VEC_PROJECT", None)
-            else:
-                os.environ["VEC_PROJECT"] = old_project
+        if token is not None:
+            _hook_scope.reset(token)
 
 
 def _scope_ok(payload):

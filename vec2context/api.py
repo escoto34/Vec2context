@@ -18,6 +18,7 @@ from .store import (
     Revision,
     Record,
     Vault,
+    project_scope,
     dump,
     stamp,
     digest,
@@ -889,7 +890,7 @@ _budget_manager = BudgetManager()
 
 
 def _scope_key():
-    return (os.getuid(), os.getenv("VEC_PROJECT") or str(Path.cwd().resolve()),
+    return (os.getuid(), project_scope(),
             str(Path(os.getenv("VEC_HOME") or "~/.local/share/vec2context").expanduser().resolve()),
             os.getenv("VEC_TELEMETRY_FILE"), os.getenv("VEC_TELEMETRY_SESSION"))
 
