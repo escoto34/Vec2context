@@ -133,11 +133,50 @@ def _is_critical_or_pinned(row: dict, prompt_terms: set[str], ident_terms: set[s
     return bool((row_terms & ident_terms) or len(row_terms & prompt_terms) >= 1)
 
 
+def _lab_switch(name):
+    value = os.getenv(name, "off")
+    if value not in {"on", "off"}:
+        raise ValueError(f"{name} must be on or off")
+    return value == "on"
+
+
+def _coverage_order(rows, focus, protected, budget):
+    """Reorder new peers only under pressure. Never split a linked path."""
+    if (not focus or len(rows) < 3 or any(r.get("via") or r.get("relations") for r in rows)
+            or tokens(dump(rows)) <= budget):
+        return rows
+    fixed = [r for r in rows if r["id"] in protected or r.get("level") == 0]
+    pending = [r for r in rows if r["id"] not in protected and r.get("level") != 0]
+    # Preserve the leading search hit on the first probe.
+    if pending and not protected:
+        fixed.append(pending.pop(0))
+    missing = set(focus)
+    remaining = 3 * budget
+    for row in fixed:
+        missing.difference_update(terms(_item_text(row)))
+        remaining -= len(dump(row).encode()) + 2
+    sizes = {r["id"]: len(dump(r).encode()) + 2 for r in pending}
+    hits = {r["id"]: missing.intersection(terms(_item_text(r))) for r in pending}
+    while missing and remaining > 0 and len(pending) > 1:
+        candidates = [r for r in pending if sizes[r["id"]] <= remaining]
+        if not candidates:
+            break
+        best = max(candidates, key=lambda r: len(hits[r["id"]] & missing) / sizes[r["id"]])
+        if not hits[best["id"]] & missing:
+            break
+        fixed.append(best)
+        pending.remove(best)
+        missing -= hits[best["id"]]
+        remaining -= sizes[best["id"]]
+    return fixed + pending
+
+
 def _merge_preserving_pinned(
     existing: list[dict],
     incoming: list[dict],
     pinned_ids: set[str],
     budget: int,
+    focus=None,
 ) -> list[dict]:
     """Merge new candidates while NEVER evicting an already-pinned critical constraint."""
     by_id: dict[str, dict] = {}
@@ -173,7 +212,10 @@ def _merge_preserving_pinned(
     # Place pinned critical constraints first so budget trimming cannot drop them.
     pinned_keys = sorted((k for k in order if k in pinned_ids), key=lambda k: by_id[k].get("level") != 0)
     other_keys = [k for k in order if k not in pinned_ids]
-    prioritized = [by_id[k] for k in pinned_keys + other_keys]
+    prioritized = [by_id[k] for k in pinned_keys]
+    if focus:
+        prioritized = _coverage_order(prioritized, focus, {r["id"] for r in existing}, budget)
+    prioritized.extend(by_id[k] for k in other_keys)
 
     accepted: list[dict] = []
     # dump(list) adds brackets and ", " separators. For a nonempty list
@@ -206,6 +248,8 @@ def progressive_retrieve(
     max_rounds: int = 3,
     min_items: int = 2,
     initial_result: dict | None = None,
+    coverage: bool | None = None,
+    marginal_stop: bool | None = None,
 ) -> tuple[dict, RetrievalTrace]:
     """Execute bounded multi-round retrieval with pinned constraint protection."""
     trace = RetrievalTrace()
@@ -285,11 +329,16 @@ def progressive_retrieve(
 
     # Round 1: Initial retrieval.
     initial_q = base_query.strip() if base_query else ""
+    if coverage is None:
+        coverage = _lab_switch("VEC_PROGRESSIVE_COVERAGE")
+    if marginal_stop is None:
+        marginal_stop = _lab_switch("VEC_PROGRESSIVE_MARGINAL_STOP")
+    focus = (set(terms(initial_q)) | ident_terms) if coverage and initial_q else None
     initial_items = run_search(initial_q, budget, limit)
     for row in initial_items:
         if row.get("id") and _is_critical_or_pinned(row, prompt_terms, ident_terms):
             pinned_ids.add(row["id"])
-    items = _merge_preserving_pinned([], initial_items, pinned_ids, cap_budget)
+    items = _merge_preserving_pinned([], initial_items, pinned_ids, cap_budget, focus)
 
     if stopped := search_stop(initial_items, items):
         return stopped
@@ -350,6 +399,11 @@ def progressive_retrieve(
             or "few_items" in gaps
             or "missing_boundary_facet" in gaps
         ):
+            # Expansion may already have filled the original gaps. Never stop
+            # merely because a single row contains every query term.
+            if marginal_stop and progressed and not assess_sufficiency(prompt, items, min_items=min_items):
+                trace.stop_reason = "marginal_stop"
+                break
             extra_tokens = []
             if identifiers:
                 extra_tokens.extend(_identifier_terms(identifiers))
@@ -366,7 +420,7 @@ def progressive_retrieve(
                 for row in more:
                     if row.get("id") and _is_critical_or_pinned(row, prompt_terms, ident_terms):
                         pinned_ids.add(row["id"])
-                items = _merge_preserving_pinned(items, more, pinned_ids, cap_budget)
+                items = _merge_preserving_pinned(items, more, pinned_ids, cap_budget, focus)
                 if {r.get("id") for r in items} != before_ids or sum(1 for r in items if "content" in r) > before_bodies:
                     progressed = True
 
