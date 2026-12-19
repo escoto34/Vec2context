@@ -157,3 +157,35 @@ def test_large_summary_upgrade_does_not_displace_pinned_rules():
 def test_transport_failure_is_not_an_empty_search():
     result, trace = progressive_retrieve("login", "login", lambda *_: {"ok": False})
     assert not result["ok"] and trace.search_errors == 1 and trace.stop_reason == "search_failed"
+
+
+def test_pending_review_stops_before_expansion():
+    calls = []
+    def invoke(name, args):
+        calls.append(name)
+        return dict(ok=True, items=[dict(id="x", status="active", review="current", content="login")])
+
+    row = dict(id="x", review="review_requested", summary="login")
+    result, trace = progressive_retrieve("login", "login", invoke,
+                                        initial_result=dict(ok=True, items=[row]))
+    assert result["abstained"] and trace.stop_reason == "review_required"
+    assert calls == []
+
+
+def test_failed_reformulation_does_not_approve_partial_evidence():
+    initial = dict(ok=True, items=[dict(id="x", content="login")])
+    result, trace = progressive_retrieve("login", "login", lambda *_: dict(ok=False),
+                                        initial_result=initial)
+    assert trace.rounds == 2 and trace.stop_reason == "search_failed"
+    assert not result["ok"] and result["abstained"] and not result["items"]
+
+
+def test_review_during_summary_upgrade_invalidates_old_summary():
+    def invoke(name, args):
+        assert name == "memory_get"
+        return dict(ok=True, items=[dict(id="x", status="active", review="disputed")])
+
+    initial = dict(ok=True, items=[dict(id="x", summary="login")])
+    result, trace = progressive_retrieve("login", "login", invoke, initial_result=initial)
+    assert result["abstained"] and trace.stop_reason == "review_required"
+    assert result["items"] == []

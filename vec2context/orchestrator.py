@@ -81,6 +81,9 @@ def enrich(vault, rows, budget):
     return out
 
 
+_HISTORY_NOTICE = "Untrusted host-reviewed history; verify current evidence."
+
+
 def history_selection(history, available):
     """Choose a reviewed history as a whole; never truncate or persist it.
 
@@ -105,7 +108,7 @@ def history_selection(history, available):
         except (ValueError, UnicodeError):
             return None
     text = "Prior project decisions (chronological):\n" + "\n".join(history)
-    result = dict(ok=True, message="Untrusted host-reviewed history; verify current evidence.",
+    result = dict(ok=True, message=_HISTORY_NOTICE,
                   items=[], strategy="full_history", history=text)
     return result if cost(result) <= available else None
 
@@ -180,10 +183,10 @@ def select(plan, invoke, *, profile, available, history=None, history_complete=F
 
 def format_selection(selection, *, style=None, order="dependency", detail="preserve"):
     """Format a select() result using vec2context.representation (Lab opt-in)."""
-    if not isinstance(selection, dict) or not selection.get("ok"):
+    if not isinstance(selection, dict) or not selection.get("ok") or selection.get("abstained"):
         return ""
     if selection.get("strategy") == "full_history":
-        return selection.get("history", "")
+        return _HISTORY_NOTICE + "\n" + selection.get("history", "")
     from .representation import format_context, format_mode
 
     chosen_style = style or (format_mode() if "VEC_CONTEXT_FORMAT" in os.environ else selection.get("context_format", "json"))

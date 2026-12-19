@@ -115,3 +115,19 @@ pilot hypotheses. Override via `VEC_CONTEXT_FORMAT` or `style=` when
 rendering. The compact MCP transport accepts query and budget only for
 preflight. The server enforces compact detail and limits. Hosts invoking
 the Python API directly may use the richer arguments.
+
+### Entrega de contexto al modelo
+
+Con recuperación preventiva habilitada, `ContextSession.before_prompt` adapta
+la consulta al perfil compacto incluso con `VEC_ADAPTIVE_CONTEXT=off`.
+El cliente debe usar el mismo perfil que el servidor.
+
+En Lab, usa `format_selection` para preparar el texto del canal de datos.
+Devuelve una cadena vacía ante error o abstención. El resultado estructurado
+puede conservar registros para revisión humana. Si el host usa su propio
+formateador, debe comprobar `ok` y `abstained` antes de enviar cualquier
+registro. El historial completo también es información sin autoridad.
+
+Una revisión pendiente durante la búsqueda progresiva detiene la expansión.
+Si falla la consulta reformulada, la traza indica `search_failed` y se descarta
+el resultado parcial. Esto puede reducir la cobertura ante fallos intermitentes.

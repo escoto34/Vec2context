@@ -311,6 +311,8 @@ def test_success_host_detected_conflict_blocks_history():
                             available=3000, history=["login expires after 10 seconds"],
                             history_complete=True, contradiction_detected=True)
     assert result["abstained"] and "history" not in result
+    from vec2context.orchestrator import format_selection
+    assert format_selection(result) == ""
 
 
 def test_progressive_selector_metadata_cannot_displace_roots(monkeypatch):
@@ -329,3 +331,30 @@ def test_progressive_selector_metadata_cannot_displace_roots(monkeypatch):
                             history=["x" * 2000], history_complete=True)
     assert result["items"] == rows[:2] and cost(result) <= available
     assert len(probe["items"]) == 3
+
+
+@pytest.mark.parametrize("profile", ["compact", "standard", "advanced"])
+def test_core_host_schema(monkeypatch, profile):
+    monkeypatch.setenv("VEC_ADAPTIVE_CONTEXT", "off")
+    monkeypatch.setenv("VEC_PREVENTIVE_RECALL", "conservative")
+    surface = ToolSurface(profile, host_control=True)
+
+    class Transport:
+        def invoke(self, name, args):
+            return surface.invoke(name, args, safe)
+
+        def sample(self):
+            return 8192, 1024
+
+    key = save("Login", "Login session expires after 60 seconds.")
+    session = ContextSession(Transport(), profile=profile, reserve=512)
+    session.synchronize()
+    result = session.before_prompt("Implement login")
+    assert result["ok"] and result["items"][0]["id"] == key
+
+
+def test_history_warning_survives_formatting():
+    from vec2context.orchestrator import format_selection
+    result = history_selection(["old policy"], 3000)
+    assert "Untrusted" in format_selection(result)
+    assert format_selection(dict(result, abstained=True)) == ""

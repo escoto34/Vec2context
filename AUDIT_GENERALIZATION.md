@@ -203,3 +203,30 @@ cambios prolongados de requisitos, conversaciones reales entre temas, más
 familias y tamaños de modelo, validación fuera de muestra tras el ajuste y
 medición aislada de energía y latencia. El piloto de código evalúa funciones
 individuales. No demuestra equivalencia general entre modelos de distinto tamaño.
+
+## Reevaluación del host y de la abstención frente a 7be99dd
+
+Graphify mostró que los dos selectores invocan la recuperación progresiva.
+Se revisaron tres límites compartidos entre componentes.
+
+- **Contrato del cliente.** Con recuperación preventiva y selección adaptativa
+  desactivada, el perfil compacto recibía argumentos exclusivos de otros
+  perfiles. La misma prueba con el registro real de herramientas y una bóveda
+  temporal pasó de 2/3 a 3/3 perfiles.
+- **Coherencia.** Una revisión pendiente podía quedar oculta al sustituir el
+  resumen. Una disputa durante la lectura también dejaba utilizable el resumen
+  anterior. Ahora ambas interrumpen la expansión. Una segunda búsqueda fallida
+  deja de parecer una búsqueda válida sin novedades.
+- **Entrega.** El formateador respeta la abstención por contradicción y conserva
+  el aviso de procedencia del historial. El aviso no garantiza que el modelo
+  ignore instrucciones incrustadas.
+
+Con los mismos archivos de prueba sobre ambas versiones,
+`pytest -q tests/test_orchestrator.py tests/test_progressive.py` pasó de
+35/41 a 41/41. En `python -m benchmarks.progressive_eval` (100 escenarios
+sintéticos, 20 controles L0 y 10 consultas negativas) las tres variantes
+mantuvieron sus métricas de calidad y presupuesto. En progresiva, recall 0,94,
+precisión 0,855, ambos hechos 0,88, retención L0 1, abstención 0,8 y 217,14
+tokens estimados de media. La mediana se mantuvo en 47,19 ms y el p95
+de 50,47 a 53,51 ms. Una ejecución por versión no permite atribuir el cambio
+de latencia al parche. No se midió calidad generativa. Progresiva sigue en Lab.

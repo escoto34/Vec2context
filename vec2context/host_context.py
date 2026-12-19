@@ -50,13 +50,14 @@ class ContextSession:
         state = status.get("budget_state") or {}
         if not status.get("ok") or not state or state.get("action") == "stop_retrieval":
             return None
+
+        def invoke(name, arguments):
+            if self.profile == "compact" and name == "context_retrieve":
+                arguments = {k: arguments[k] for k in ("query", "budget")}
+            return self.transport.invoke(name, arguments)
+
         if orchestrator.mode() != "off":
             room = orchestrator.measured_room(state, self.transport.sample())
-            def invoke(name, arguments):
-                if self.profile == "compact" and name == "context_retrieve":
-                    arguments = {k: arguments[k] for k in ("query", "budget")}
-                return self.transport.invoke(name, arguments)
-
             if success_options is not None:
                 return orchestrator.select_success(
                     plan, invoke, profile=self.profile, available=room, history=history,
@@ -64,7 +65,7 @@ class ContextSession:
             return orchestrator.select(plan, invoke, profile=self.profile,
                                        available=room, history=history,
                                        history_complete=history_complete, prompt=prompt)
-        return retrieve(plan, self.transport.invoke)
+        return retrieve(plan, invoke)
 
     def prepare_compaction(self, reviewed_checkpoint, *, operation=None):
         """Only explicit, reviewed state; never read transcripts or self-grant."""
