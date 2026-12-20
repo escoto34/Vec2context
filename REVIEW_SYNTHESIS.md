@@ -7,11 +7,13 @@ Base común `362fb98`. Se agruparon 102 entradas de seis informes por su decisi�
 Los grupos G y J tienen una [ablación de cuatro variantes](AUDIT_COVERAGE.md).
 La parada léxica queda descartada para el host. D incluye ya la corrección del
 árbol descrita abajo. Sigue pendiente validar en repositorios independientes.
-La [segunda ronda](AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229e99) aborda la entrega de reglas, la confirmación de restauración y el bloqueo de telemetría de A, B y C. H incluye [pruebas de interrupción del diario](AUDIT_GENERALIZATION.md#recuperación-de-lotes-frente-a-f6e40b8). Quedan pendientes la revisión de anclas de evidencia y la vigencia de las afirmaciones. F tiene [mediciones de escritura y apertura](AUDIT_USAGE.md) y una opción experimental para contadores. El [manifiesto incremental](AUDIT_MANIFEST.md) está en Lab. La [reevaluación final](LAB_RECHECK.md) sigue pendiente hasta completar las propuestas restantes. E requiere calibración por cliente, I un diagnóstico local y K
+La [segunda ronda](AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229e99) aborda la entrega de reglas, la confirmación de restauración y el bloqueo de telemetría de A, B y C. H incluye [pruebas de interrupción del diario](AUDIT_GENERALIZATION.md#recuperación-de-lotes-frente-a-f6e40b8). Quedan pendientes la revisión de anclas de evidencia y la vigencia de las afirmaciones. F tiene [mediciones de escritura y apertura](AUDIT_USAGE.md) y una opción experimental para contadores. El [manifiesto incremental](AUDIT_MANIFEST.md) está en Lab. La [reevaluación final](LAB_RECHECK.md) sigue pendiente hasta completar las propuestas restantes. E requiere calibración por cliente y K
 pruebas temporales. L sigue aplazado. La inclusión en el inventario no significa
 que se haya implementado cada propuesta.
 
 K cuenta con una [prueba de vigencia de habilidades](AUDIT_GENERALIZATION.md#respaldo-de-habilidades). Quedan abiertas la dependencia semántica y la evaluación con proyectos independientes.
+
+I ya tiene [diagnóstico local](README.md#diagnóstico-local-lab) con pruebas de privacidad y configuración incompleta. Incluye la medición del catálogo solicitada en E. Siguen pendientes la calibración por cliente y la consolidación de las opciones dispersas.
 
 ## Orden de trabajo y condiciones de aceptación
 

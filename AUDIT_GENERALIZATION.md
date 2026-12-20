@@ -316,3 +316,23 @@ Dos textos diferentes pueden derivarse del mismo error. La huella tampoco
 demuestra que el procedimiento sea correcto. La revisión deja intactos el
 historial y las copias de SKILL.md ya publicadas, que requieren revisión local.
 El criterio sigue en Lab hasta evaluar también los falsos rechazos.
+
+## Diagnóstico local y catálogo MCP
+
+El punto de partida `d07d62a` requería inspeccionar las opciones por separado.
+Se añadió `vec2context doctor` como prototipo local del grupo I. En un entorno
+limpio con el wheel base y las opciones predeterminadas, ejecutar
+`VEC_MCP_PROFILE=compact vec2context doctor` y repetir para cada perfil.
+
+| Perfil | Herramientas | Bytes del catálogo JSON UTF-8 |
+|---|---:|---:|
+| compact | 5 | 6108 |
+| standard | 12 | 54000 |
+| advanced | 22 | 96052 |
+
+Se midió la serialización local de `ToolSurface.catalog()` con `budget.encoded`.
+Los clientes pueden transformar los esquemas. La medición no permite inferir
+tokens facturados. Al indicar un directorio E5 ausente en la instalación base,
+el diagnóstico identificó las dependencias opcionales y ambos archivos faltantes.
+Las nueve pruebas en `tests/test_doctor.py` incluyen muestras sintéticas con
+0, 4000 y 8192 tokens ocupados de 8192 y verifican que la bóveda sigue ausente.

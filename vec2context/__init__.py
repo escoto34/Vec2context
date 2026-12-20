@@ -61,7 +61,7 @@ async def serve():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("tool", choices=["serve", *TOOLS])
+    parser.add_argument("tool", choices=["serve", "doctor", *TOOLS])
     parser.add_argument(
         "json", nargs="?", default="{}", help="JSON object or - for stdin"
     )
@@ -71,7 +71,27 @@ def main():
         action="store_true",
         help="Authorize one matching MCP call for 120 seconds",
     )
+    if sys.argv[1:2] == ["doctor"] and sys.argv[2:] not in ([], ["-"], ["-h"], ["--help"]):
+        parser.error("doctor accepts only optional - for a prompt on stdin")
     a = parser.parse_args()
+    if a.tool == "doctor":
+        from .doctor import diagnose
+
+        if a.confirm or a.grant or a.json not in ("{}", "-"):
+            parser.error("doctor accepts only optional - for a prompt on stdin")
+        prompt = None
+        if a.json == "-":
+            try:
+                prompt = sys.stdin.buffer.read(16385).decode("utf8")
+            except UnicodeDecodeError:
+                parser.error("Expected UTF-8")
+            if len(prompt) > 4096:
+                parser.error("Prompt exceeds 4096 characters")
+        report = diagnose(prompt)
+        print(json.dumps(report))
+        if not report["ok"]:
+            sys.exit(1)
+        return
     if a.tool == "serve":
         import asyncio
 

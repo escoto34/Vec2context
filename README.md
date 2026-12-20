@@ -76,6 +76,29 @@ El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resue
 
 Con `VEC_EVIDENCE_POLICY=strict`, cada experiencia de una habilidad requiere un ancla local vigente. Se exigen al menos dos etiquetas de origen distintas y dos archivos con contenido diferente. Si falla el respaldo después de publicar, `memory_get` bloquea el procedimiento y la recuperación revisada indica `support_changed`. Revisa por separado los archivos ya publicados. [Pruebas y límites](AUDIT_GENERALIZATION.md#respaldo-de-habilidades).
 
+### Diagnóstico local (Lab)
+
+Ejecuta `vec2context doctor` con el mismo entorno del servidor. Para simular
+la decisión preventiva con un ejemplo sin guardar consultas, usa
+
+```bash
+printf '%s' 'continua' | VEC_CONTEXT_POLICY=core vec2context doctor -
+```
+
+El diagnóstico lee hasta 4096 caracteres UTF-8 por entrada estándar. Devuelve
+JSON y termina con código 1 si detecta problemas de configuración o telemetría.
+El campo `preventive` distingue recuperación apagada (`disabled`), falta de
+ejemplo (`not_requested`), abstención del planificador (`no_plan`), presupuesto
+agotado (`budget_blocked`), comprobación fallida (`preflight_failed`) y los
+planes `task` o `resume`. Un plan puede existir aunque `sample_action` sea
+`unknown` por falta de medición. La simulación parte de una muestra aislada
+y desconoce el consumo posterior y las reservas manuales del proceso MCP.
+
+El comando es exclusivo de la CLI. No abre la bóveda, busca recuerdos ni
+carga modelos. Para E5 comprueba presencia de módulos y archivos legibles.
+La comprobación no garantiza que el modelo pueda ejecutarse. El tamaño del
+catálogo se expresa en bytes JSON y depende del perfil y los permisos.
+
 ### Confirmación
 
 Para L0, reemplazos, fusiones, borrado, copias, restauración y publicación, revisa el JSON y ejecuta la CLI con `--confirm`. Para autorizar en cambio una llamada MCP concreta usa `--grant` con los mismos argumentos. Autoriza una sola ejecución en 120 segundos, mientras coincidan contenido y versiones. Sólo hay una autorización pendiente por ámbito. Ejemplo con `vec2context memory_export --confirm`. Los agentes no deben autorizarse a sí mismos.
