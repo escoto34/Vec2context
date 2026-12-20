@@ -40,3 +40,12 @@ all readers before use and retain a pre-upgrade backup for downgrade.
 - **Typed configuration registry (`vec2context/settings.py`):** integrated with `vec2context doctor` without exposing private paths.
 
 See [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md), [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md) and [CORE_PROMOTION.md](CORE_PROMOTION.md).
+
+### Review follow-up
+
+Use `VEC_CODE_TERMS=1` to test identifier expansion in Lab. Python hosts can
+set `success_options=dict(context_format="toon")` explicitly. The default is
+JSON regardless of model family. Keep empty `<id>.deleted` files when syncing
+vaults. They suppress stale copies and checkpoint retries. An authorized
+backup restore can clear matching markers. These markers are local and are
+not exported with the JSON snapshot. Upgrade all readers before sharing.

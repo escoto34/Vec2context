@@ -4,6 +4,8 @@ Base común `362fb98`. Se agruparon 102 entradas de seis informes por su decisi�
 
 ## Estado de las rondas de evaluación
 
+La [ronda posterior a la matriz](AUDIT_REVIEW_FOLLOWUP.md) compara identificadores, formato explícito del host, validación de regresiones, pruebas de parsers y borrado recuperable. El [inventario](REVIEW_IMPLEMENTATION_MATRIX.md) mantiene abiertas las dependencias de datos externos.
+
 Los grupos G y J tienen una [ablación de cuatro variantes](AUDIT_COVERAGE.md).
 La parada léxica queda descartada para el host. D incluye ya la corrección del
 árbol descrita abajo. Sigue pendiente validar en repositorios independientes.

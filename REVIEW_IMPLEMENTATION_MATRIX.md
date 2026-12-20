@@ -15,10 +15,10 @@ Estados utilizados:
 
 | Estado | Cantidad |
 |---|---:|
-| Implementada | 21 |
-| Parcialmente implementada | 19 |
-| Experimental en Lab | 28 |
-| Duplicada / cubierta | 18 |
+| Implementada | 29 |
+| Parcialmente implementada | 15 |
+| Experimental en Lab | 21 |
+| Duplicada / cubierta | 21 |
 | Aplazada | 10 |
 | Descartada | 1 |
 | Bloqueada externamente | 5 |
@@ -34,8 +34,8 @@ Estados utilizados:
 | 4 | deepseek | CTX-001 | E | Bloqueada externamente | 93 inferencias Ollama en `benchmarks/audit-token-calibration.json`; falta tokenizador/telemetría real de clientes; `bc2f69b` |
 | 5 | deepseek | CTX-002 | A | Implementada | `api.py` (L0 completo sin corte 240), `representation.py`; `96bd558` |
 | 6 | deepseek | RET-001 | G | Experimental en Lab | `progressive.py`, `AUDIT_COVERAGE.md`; `dd83dc3`, `0229e99` |
-| 7 | deepseek | RET-002 | G | Parcialmente implementada | `retrieval.py`, `VEC_WINDOW_POLICY=code`; pendiente AST/LSP externo |
-| 8 | deepseek | MEM-001 | H | Parcialmente implementada | `journal.py`, `api.py` (`memory_delete` + retirada de skills); `4e235f3`, `fe3be94` |
+| 7 | deepseek | RET-002 | G | Parcialmente implementada | Ventanas de código y VEC_CODE_TERMS en Lab. AST/LSP pendiente. |
+| 8 | deepseek | MEM-001 | H | Implementada | Marcas locales por ID y borrado recuperable. tests/test_tombstones.py y tests/test_journal.py. |
 | 9 | deepseek | SEC-001 | H | Implementada | `journal.py` replay validado y sin ejecución arbitraria; 23/23 posiciones; `4e235f3`, `f867c72` |
 | 10 | deepseek | ORCH-001 | D | Parcialmente implementada | `success_orchestrator.py` (corrección de `_build_tree`); `c53eee4`; consolidación final en `AUDIT_LAB_FINAL.md` |
 | 11 | deepseek | UX-001 | I | Implementada | `doctor.py`, `settings.py`, `vec2context doctor`; `087afaa` |
@@ -44,11 +44,11 @@ Estados utilizados:
 | 14 | deepseek | EXP-001 | K | Experimental en Lab | `valid_from`/`valid_until` en `store.py`, `conflicts.py`, `scope.py`; `fe3be94`, `c8d4e78` |
 | 15 | deepseek | EXP-002 | G | Aplazada | Compilador determinista completo pendiente de aislar factores G |
 | 16 | deepseek | ARCH-002 | D | Duplicada / cubierta | Cubierta por `deepseek ORCH-001` y `muse ORCH-001` |
-| 17 | gemini | CTX-001 | A | Parcialmente implementada | `representation.py` conserva texto; enrutamiento por familia sigue solo en `orchestrator.select_success` (Lab) |
+| 17 | gemini | CTX-001 | A | Implementada | select_success acepta context_format sin inferirlo por familia. tests/test_orchestrator.py. |
 | 18 | gemini | PERF-001 | F | Duplicada / cubierta | Cubierta por `deepseek PERF-001` (`VEC_TRACK_USAGE=sidecar`) |
 | 19 | gemini | RET-001 | A | Implementada | `api.py:625` conserva `d.content` completo en L0; `tests/test_orchestrator.py`; `96bd558` |
 | 20 | gemini | PERF-002 | A | Implementada | Escape TOON y contabilidad incremental UTF-8 en `progressive.py` y `representation.py`; `AUDIT_GENERALIZATION.md` |
-| 21 | gemini | PERF-003 | D | Parcialmente implementada | `_build_tree` corregido (`c53eee4`); `sum` bajó de 4045→5 llamadas; persistencia real pendiente |
+| 21 | gemini | PERF-003 | D | Parcialmente implementada | Árbol corregido en c53eee4. Se retiró el exportador sin consumidores. Persistencia aplazada. |
 | 22 | gemini | RET-002 | G | Experimental en Lab | `progressive.py`, `evidence_policy.py` |
 | 23 | gemini | EVAL-001 | J | Parcialmente implementada | Benchmarks JSON estructurados; faltan trazas sanitizadas multiarchivo externas |
 | 24 | gemini | ARCH-001 | I | Implementada | `vec2context/settings.py` (registro tipado dinámico de 27 variables `VEC_*` integrado en `doctor.py`); `tests/test_settings.py` |
@@ -70,9 +70,9 @@ Estados utilizados:
 | 40 | hy4 | ARCH-001 | B | Parcialmente implementada | `orchestrator.py` + `host_context.py` + `preventive.py` |
 | 41 | hy4 | ARCH-002 | B | Implementada | Núcleo puro (`scope.py`, `consolidation.py`, `settings.py`, `doctor.py`) + adaptadores CLI/MCP delgados |
 | 42 | hy4 | RET-001 | G | Experimental en Lab | `AUDIT_COVERAGE.md`; `dd83dc3` |
-| 43 | hy4 | RET-002 | G | Parcialmente implementada | `retrieval.py` + `VEC_WINDOW_POLICY=markdown\|code` |
+| 43 | hy4 | RET-002 | G | Parcialmente implementada | Ventanas y segmentación opcional de identificadores. Falta validación con repositorios independientes. |
 | 44 | hy4 | RET-003 | L | Aplazada | Reranking local adicional sin cuello demostrado |
-| 45 | hy4 | RET-004 | G | Parcialmente implementada | Tokenización de identificadores en `retrieval.py` |
+| 45 | hy4 | RET-004 | G | Experimental en Lab | VEC_CODE_TERMS=1 y benchmarks/code_identifiers.py. Aumenta el coste medio en F. |
 | 46 | hy4 | MEM-001 | K | Implementada | `vec2context/scope.py`, `store.py`, `conflicts.py`, `api.py`; `tests/test_scope_exceptions.py` |
 | 47 | hy4 | MEM-002 | K | Implementada | `vec2context/consolidation.py` + `vec2context review-queue`; `tests/test_consolidation.py` |
 | 48 | hy4 | MEM-003 | K | Implementada | Clasificación `is_failure_memory` y separación en `consolidation.py`; `tests/test_consolidation.py` |
@@ -80,18 +80,18 @@ Estados utilizados:
 | 50 | hy4 | EVAL-002 | J | Bloqueada externamente | Requiere repositorios y sesiones reales multi-sesión |
 | 51 | hy4 | UX-001 | I | Duplicada / cubierta | Cubierta por `deepseek UX-001` y `mimo UX-001` (`doctor.py`) |
 | 52 | mimo | ARCH-001 | B | Implementada | `priority_complete` en `compaction.py`, `api.py`, `profiles.py`; `96bd558` |
-| 53 | mimo | ARCH-002 | D | Experimental en Lab | `success_orchestrator.py` (sin persistencia global por proyecto/modelo) |
+| 53 | mimo | ARCH-002 | D | Implementada | Retirado save_model_state. El entrenamiento sigue en memoria, sin persistencia compartida. |
 | 54 | mimo | ARCH-003 | C | Parcialmente implementada | `TimeoutError("Memoria ocupada")` en `store.py`; lectores paralelos `LOCK_SH` aplazados |
 | 55 | mimo | ARCH-004 | F | Duplicada / cubierta | Cubierta por `deepseek PERF-002` (`VEC_INDEX_MANIFEST=1`) |
 | 56 | mimo | PERF-001 | D | Implementada | Suma de cuadrados precalculada por nodo en `success_orchestrator.py`; `c53eee4` |
-| 57 | mimo | PERF-002 | J | Parcialmente implementada | `benchmarks/lab_recheck.py` ejecutable; falta umbral automático en CI |
+| 57 | mimo | PERF-002 | J | Implementada | benchmarks/gate.py en validation.yml sobre hash y recuperación progresiva. |
 | 58 | mimo | RET-001 | E | Experimental en Lab | `count_history` opcional en `orchestrator.py` y `host_context.py`; `bc2f69b` |
 | 59 | mimo | RET-002 | J | Parcialmente implementada | `benchmarks/generalization_report.py` (Wilson/percentiles); faltan particiones externas |
 | 60 | mimo | CTX-001 | B | Parcialmente implementada | `budget_state` en `context_budget_status`/`sync` y `doctor.py` |
 | 61 | mimo | CTX-002 | C | Bloqueada externamente | Requiere validación end-to-end interactiva de compactación en clientes reales |
 | 62 | mimo | EVAL-001 | J | Parcialmente implementada | `benchmarks/coverage_eval.py`, `benchmarks/adaptive_eval.py` |
-| 63 | mimo | EVAL-002 | J | Parcialmente implementada | Criterios en `LAB_RECHECK.md` y `CORE_PROMOTION.md` |
-| 64 | mimo | SEC-001 | H | Parcialmente implementada | 23 posiciones de fallo en `benchmarks/journal.py` (`f867c72`); falta fuzzing continuo |
+| 63 | mimo | EVAL-002 | J | Parcialmente implementada | Umbrales de regresión en CI. La promoción sigue requiriendo datos independientes. |
+| 64 | mimo | SEC-001 | H | Implementada | tests/test_fuzz_parsers.py con semillas fijas y mutaciones del diario, además de benchmarks/journal.py. |
 | 65 | mimo | UX-001 | I | Implementada | `vec2context doctor` (`doctor.py`); `087afaa` |
 | 66 | mimo | SIM-001 | L | Aplazada | Poda diferida hasta finalizar `LAB_RECHECK.md` (regla de `AGENTS.md`) |
 | 67 | mimo | MEM-001 | K | Implementada | `build_review_queue` en `consolidation.py` + `vec2context review-queue` |
@@ -105,7 +105,7 @@ Estados utilizados:
 | 75 | muse | RET-001 | G | Experimental en Lab | `AUDIT_COVERAGE.md` |
 | 76 | muse | CTX-001 | G | Experimental en Lab | `preventive.py` + `doctor.py` |
 | 77 | muse | SEC-001 | H | Implementada | L0 preservado + procedencia + anti-autoverificación en `consolidation.py` y `evidence_policy.py` |
-| 78 | muse | REP-001 | A | Parcialmente implementada | `representation.py` soporta JSON/TOON/declarativo; sonda por host pendiente |
+| 78 | muse | REP-001 | A | Parcialmente implementada | El host puede elegir context_format. Calibración por sonda pendiente. |
 | 79 | muse | MEM-001 | K | Duplicada / cubierta | Cubierta por `gemini MEM-001` (`valid_from`, `valid_until`, `superseded`) |
 | 80 | muse | RET-003 | G | Duplicada / cubierta | Cubierta por `hy4 RET-004` y `gemini EXP-002` |
 | 81 | muse | UX-001 | I | Duplicada / cubierta | Cubierta por `mimo UX-001` (`doctor.py`) |

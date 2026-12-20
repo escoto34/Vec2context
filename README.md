@@ -160,3 +160,10 @@ el formato. Para producción se conserva Core como recomendación.
 - **Registro tipado `VEC_*` (`vec2context/settings.py`):** integrado con `vec2context doctor` para validar opciones sin abrir la bóveda ni exponer rutas privadas.
 
 [Matriz de 102 propuestas](REVIEW_IMPLEMENTATION_MATRIX.md) · [Auditoría final de Lab](AUDIT_LAB_FINAL.md) · [Decisiones Core vs Lab](CORE_PROMOTION.md)
+
+### Identificadores, formatos y borrados
+
+- En Lab, `VEC_CODE_TERMS=1` indexa las partes de nombres como `HTTPServerConfig` conservando el nombre completo. La opción afecta al índice de texto y al vector hash. Al alternarla, el siguiente acceso con índice recalcula los datos derivados. No modifica las notas ni el detector de duplicados.
+- En el host Python, usa `success_options=dict(context_format="toon")` para indicar el formato. La familia del modelo ya no lo determina. Sin configuración se utiliza JSON.
+- Un borrado confirmado deja un archivo vacío `<id>.deleted` en el ámbito privado. Conserva esas marcas al sincronizar para impedir que una copia antigua vuelva a aparecer. Los checkpoints eliminados requieren otra operación. La importación autorizada en una bóveda vacía puede restaurar notas borradas y avisa cuántas recuperó. Las marcas locales no viajan en el JSON exportado. Actualiza todos los lectores antes de compartir la bóveda.
+- Ejecuta `.venv/bin/python -m benchmarks.gate` para comprobar los umbrales de calidad y coste con datos sintéticos locales. [Comparación de las cinco propuestas](AUDIT_REVIEW_FOLLOWUP.md).
