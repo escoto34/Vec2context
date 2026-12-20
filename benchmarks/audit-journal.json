@@ -1,0 +1,46 @@
+{
+  "base": "f6e40b8",
+  "scope": "Synthetic eight-record batch, two reopenings per recovered case. Zero-based write positions.",
+  "baseline": {
+    "records": 8,
+    "results": {
+      "before": {
+        "cases": 8,
+        "failed_positions": []
+      },
+      "after": {
+        "cases": 8,
+        "failed_positions": []
+      },
+      "external": {
+        "cases": 7,
+        "failed_positions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    }
+  },
+  "revised": {
+    "records": 8,
+    "results": {
+      "before": {
+        "cases": 8,
+        "failed_positions": []
+      },
+      "after": {
+        "cases": 8,
+        "failed_positions": []
+      },
+      "external": {
+        "cases": 7,
+        "failed_positions": []
+      }
+    }
+  }
+}

@@ -258,3 +258,31 @@ restaurar automáticamente. Ver [recuperación](COMPACTION_RECOVERY.md) y
 - HNSW compartido y reconstruido mantuvieron recall@10 de 1 en ocho consultas
   sobre 1000 vectores sintéticos. CatBoost 1.2.8 se usó en un entorno aislado.
   Esta ronda no mide calidad generativa ni clientes externos en vivo.
+
+## Recuperación de lotes frente a f6e40b8
+
+Se ejecutó el mismo `benchmarks/journal.py` en ambas versiones sobre bóvedas
+sintéticas privadas. Se interrumpió un lote de ocho notas en cada posición.
+Para evaluar cambios externos se creó un borrador en el destino siguiente
+después de guardar cada una de las primeras siete notas. El evaluador exige
+preservar el borrador, mantener el diario pendiente y completar dos aperturas
+coherentes tras apartar el borrador en una copia de revisión.
+
+| Escenario | Base | Revisión |
+|---|---:|---:|
+| Error antes de escribir | 8/8 | 8/8 |
+| Error después de escribir | 8/8 | 8/8 |
+| Borrador externo durante la aplicación | 0/7 | 7/7 |
+
+[Resultados por posición](benchmarks/audit-journal.json). Ejecutar
+`.venv/bin/python -m benchmarks.journal` y `.venv/bin/pytest -q tests/test_journal.py`.
+Las pruebas incluyen además terminación abrupta de procesos, repetición de
+publicaciones, retirada interrumpida, sustitución del diario, registros
+duplicados y cambios externos con y sin caché de notas. Se conserva el
+formato v1. Un diario pendiente se valida antes de aplicar las filas y se
+comprueba cada destino nuevamente durante la aplicación.
+
+Las comprobaciones añaden lecturas de archivos. No se cuantificó su coste
+en importaciones masivas. El ensayo no simula un apagón físico ni garantiza
+exclusión frente a escritores que ignoren el bloqueo. Consultar
+[recuperación operativa](PRODUCTION.md#recovery-in-03).

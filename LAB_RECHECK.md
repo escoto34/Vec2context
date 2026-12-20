@@ -10,6 +10,7 @@ El piloto de almacenamiento sirve para validar el método y debe repetirse enton
 
 | Componentes | Debilidad a volver a medir | Interacción y controles |
 |---|---|---|
+| Diario de recuperación | Cambios externos durante recuperación y publicación | Repetir las 23 posiciones de fallo de `benchmarks.journal` junto con las pruebas de salida abrupta, contadores, manifiesto, eventos e índice reconstruido. |
 | Contadores auxiliares | Apertura con muchos archivos y coste de escritura | Markdown y seguimiento apagado frente a auxiliares, sin eventos y con ellos, con manifiesto y sin él. Repetir con historiales largos y bóvedas frías. |
 | Manifiesto, caché de registros y caché grande | RAM, tamaño de SQLite, escrituras de metadatos y arranque | Alternar caché y eventos. Forzar pérdida de eventos, edición conservando mtime, borrado, reemplazo y reconstrucción. Medir también por encima de los límites de caché. |
 | Duplicados, búsqueda temática, MMR, intención y expansión | Pérdida de excepciones y contaminación temática | Comparar búsqueda base, cada filtro y combinaciones con vigencia y verificación. Incluir cambios de tema y contradicciones. |

@@ -63,6 +63,20 @@ scope, unexpected file or external edit blocks replay. Preserve the **entire**
 directory, including hidden files, and compare the affected files to a reviewed
 offline backup in an isolated location before repair. Never delete a pending
 journal to force a restart. Do not downgrade while a journal is pending.
+Replay checks destinations during validation and again when applying each
+record. A conflicting edit leaves the committed journal pending. If some
+records were already written, they remain in place. Preserve the conflicting
+draft separately and compare against a trusted backup. Only resume after
+the affected target matches its expected previous or final state, which can
+include absence for a new or withdrawn file. Reopen under the same scope
+and check IDs, versions and any published skill. Do not retry the original
+request just because the first client reported an error.
+
+The scope lock covers cooperating clients. Stop external editors and sync
+agents during recovery. There is still a race between a final check and a
+rename or unlink by a process that ignores the lock. A journal checksum
+detects corruption and does not authenticate its author. Treat private vault
+access as trusted. Never load an untrusted journal into a live vault.
 Direct filesystem readers can see intermediate states. Sidecar evidence,
 single-use grants and the audit log are outside the batch transaction.
 A crash can leave missing audit entries or unreferenced private temporary files.

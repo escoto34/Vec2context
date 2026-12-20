@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
-    "storage": ("manifest", "usage", "record_cache"),
+    "storage": ("journal", "manifest", "usage", "record_cache"),
     "retrieval": ("run", "policy_lab", "policy_transfer", "progressive_eval", "coverage_eval"),
     "context": ("adaptive_context", "context_budget", "telemetry", "model_profiles", "representation_eval"),
     "ann": ("advanced", "compaction"),
