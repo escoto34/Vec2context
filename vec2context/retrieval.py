@@ -53,12 +53,29 @@ we what when where which why with y you hola hello gracias thanks""".split()
 )
 
 
+_CAMEL_SPLIT = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+
 def terms(text: str) -> list[str]:
     text = unicodedata.normalize("NFKD", text.casefold())
     words = re.findall(
         r"[^\W_]+", "".join(c for c in text if not unicodedata.combining(c))
     )
     return [word for word in words if word not in _STOP]
+
+
+def _identifier_parts(text):
+    # Retain the original compact spelling and normalize added words exactly as prose.
+    for raw in re.findall(r"[^\W_]+", text):
+        if _CAMEL_SPLIT.search(raw):
+            yield from terms(_CAMEL_SPLIT.sub(" ", raw))
+
+
+def search_terms(text):
+    words = terms(text)
+    if os.getenv("VEC_CODE_TERMS") == "1":
+        words.extend(_identifier_parts(text))
+    return words
 
 
 def _normalized_match_start(body, words):
@@ -103,7 +120,7 @@ def _hash_embedding(text: str) -> bytes:
     # Count half-unit weights before hashing; common trigrams are hashed once.
     # A one-character programming language (e.g. R or C) is a valid word.
     weights = Counter()
-    for word in set(terms(text)):
+    for word in set(search_terms(text)):
         weights[word] += 4
         weights.update(word[i : i + 3] for i in range(len(word) - 2))
     for feature, weight in weights.items():
@@ -307,6 +324,9 @@ class Index:
                 "e5-v3-"
                 + hashlib.sha256(str((self.directory, stamp, policy)).encode()).hexdigest()
             )
+        self.code_terms = os.getenv("VEC_CODE_TERMS") == "1"
+        if self.code_terms:
+            self.fingerprint += "-code-v1"
         db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(
             title, keywords, content, tokenize='unicode61 remove_diacritics 2')""")
         if (
@@ -362,8 +382,12 @@ class Index:
                 rowid = old[0]
             else:
                 self.delete(key)
+                indexed = parts
+                if self.code_terms:
+                    extra = " ".join(dict.fromkeys(_identifier_parts(text)))
+                    indexed = (parts[0], (parts[1] + " " + extra).strip(), parts[2])
                 rowid = self.db.execute(
-                    "INSERT INTO passages VALUES(?,?,?)", parts
+                    "INSERT INTO passages VALUES(?,?,?)", indexed
                 ).lastrowid
                 pending[key] = (doc["level"], text)
             self.db.execute(
@@ -399,7 +423,7 @@ class Index:
     def search(
         self, query: str, budget=800, limit=10, mode="F", level=None, *, allowed=None
     ) -> list[dict]:
-        words = list(dict.fromkeys(terms(query)))[:32]
+        words = list(dict.fromkeys(search_terms(query)))[:32]
         if not words or budget <= 0 or limit <= 0:
             return []
         if allowed is not None:

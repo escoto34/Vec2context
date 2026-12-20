@@ -30,6 +30,7 @@ REGISTRY: tuple[SettingSpec, ...] = (
     SettingSpec("VEC_DUPLICATE_INDEX", "1", "storage", ("0", "1"), "Exact candidate pruning index for duplicate checks"),
     SettingSpec("VEC_VECTOR_BACKEND", "exact", "retrieval", ("exact", "hnsw", "hnsw-int8"), "Vector similarity backend"),
     SettingSpec("VEC_E5_DIR", "", "retrieval", description="Local E5 ONNX model directory"),
+    SettingSpec("VEC_CODE_TERMS", "0", "retrieval", ("0", "1"), "Expand camelCase identifiers in search"),
     SettingSpec("VEC_WINDOW_POLICY", "fixed", "retrieval", ("fixed", "markdown", "code"), "Chunking policy for dense indexing"),
     SettingSpec("VEC_TOPIC_ROUTING", "off", "retrieval", ("off", "auto", "topic"), "Optional topic-routed retrieval"),
     SettingSpec("VEC_RELATION_DEPTH", "0", "retrieval", ("0", "1", "2", "3"), "Explicit graph expansion depth"),

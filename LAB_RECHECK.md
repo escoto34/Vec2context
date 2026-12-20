@@ -9,6 +9,7 @@ El piloto de almacenamiento sirve para validar el método y debe repetirse enton
 
 | Componentes | Debilidad a volver a medir | Interacción y controles |
 |---|---|---|
+| Identificadores de código | Mayor coste de tokens y coincidencias por fragmentos genéricos | Comparar VEC_CODE_TERMS=0 y 1 con benchmarks/code_identifiers.py, run.py y progressive_eval.py. Repetir con E5, MMR, filtros y repositorios independientes antes de promover. |
 | Evidencia de habilidades L4 | Dos archivos diferentes pueden repetir una afirmación y dos verificaciones independientes pueden compartir archivo | Repetir con off, warn y strict, contadores auxiliares, contradicciones, selectores y cambios tras publicar. Medir falsos rechazos y coste de releer fuentes. |
 | Conteo local del historial | Plantilla incorrecta, coste del tokenizador y sobreestimación de identificadores | Repetir el piloto con tokenizadores del cliente antes de insertar y contadores posteriores, comparando bytes, sonda y ajuste. Cruzar con reservas, compactación y cambios de modelo. Rechazar cualquier desbordamiento. |
 | Vigencia de L0–L3 | Cambios del reloj y coste de muchas notas con fechas | Repetir límites, respaldo, conflictos, perfiles y recuperación con y sin eventos y manifiesto. Cruzar con HNSW, caché grande, reglas por ámbito y revisión de habilidades. Medir aperturas sin cambios y caducidad simultánea masiva. |
