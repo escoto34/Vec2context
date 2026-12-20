@@ -11,6 +11,8 @@ La [segunda ronda](AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229
 pruebas temporales. L sigue aplazado. La inclusión en el inventario no significa
 que se haya implementado cada propuesta.
 
+K cuenta con una [prueba de vigencia de habilidades](AUDIT_GENERALIZATION.md#respaldo-de-habilidades). Quedan abiertas la dependencia semántica y la evaluación con proyectos independientes.
+
 ## Orden de trabajo y condiciones de aceptación
 
 | Grupo | Decisión | Prueba que decide |

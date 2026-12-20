@@ -342,3 +342,78 @@ def test_duplicate_anchor_is_unavailable(scope):
         manifest.write_text('{"x": {}, "x": {}}')
         manifest.chmod(0o600)
         assert Review(v, [v.docs[key]]).state(v.docs[key]) == "policy_unavailable"
+
+
+def skill_support(root, count=2):
+    ids = []
+    for i in range(count):
+        name = f"check{i}.txt"
+        text = f"Inspect replica number {i} before migration."
+        (root / name).write_text(text)
+        ids.append(save(title=f"Replica {i}", content=text, source=name, level=2, tags=["migration"]))
+    return dict(name="inspect-replicas", description="Check all replicas before migration",
+                procedure="Review replication lag before proceeding.", ids=ids)
+
+
+@pytest.mark.parametrize("case", ["unbound", "shared", "copy", "selectors", "expired"])
+def test_strict_skill_support(scope, monkeypatch, case):
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    draft = skill_support(scope)
+    first, second = draft["ids"]
+    with Vault().open(index=False) as v:
+        if case == "selectors":
+            (scope / "data.json").write_text('{"a":1,"b":2}')
+            for key, field, value in [(first, "a", 1), (second, "b", 2)]:
+                bind(v, key, "data.json", selector="/" + field, expected=value)
+        else:
+            bind(v, first, "check0.txt")
+            if case == "copy":
+                (scope / "check1.txt").write_bytes((scope / "check0.txt").read_bytes())
+            if case != "unbound":
+                bind(v, second, "check0.txt" if case == "shared" else "check1.txt",
+                     **({"now": 1} if case == "expired" else {}))
+    assert not call("skill_discover", {})["items"]
+    assert not safe("skill_generate", draft)["ok"]
+
+
+def test_strict_skill_rechecks_every_dependency(scope, monkeypatch):
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    draft = skill_support(scope, 3)
+    with Vault().open(index=False) as v:
+        for i, key in enumerate(draft["ids"]):
+            bind(v, key, f"check{i}.txt")
+    ref = dict(id=call("skill_generate", draft)["items"][0]["id"])
+    assert call("skill_validate", ref)["ok"]
+    (scope / "check2.txt").unlink()
+    assert len(call("skill_discover", {})["items"][0]["relations"]) == 2
+    assert not safe("skill_validate", ref)["ok"]
+    assert not safe("skill_approve", ref, True)["ok"]
+
+
+def test_strict_skill_after_publication(scope, monkeypatch):
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    draft = skill_support(scope)
+    with Vault().open(index=False) as v:
+        for i, key in enumerate(draft["ids"]):
+            bind(v, key, f"check{i}.txt")
+    ref = dict(id=call("skill_generate", draft)["items"][0]["id"])
+    assert call("skill_approve", ref, True)["ok"]
+    assert call("memory_get", ref)["ok"]
+    (scope / "check0.txt").write_text("Retired")
+    assert review(ref["id"]) == "support_changed"
+    assert not call("memory_get", ref)["ok"]
+    assert call("memory_evidence", ref)["ok"]
+
+
+def test_strict_skill_keeps_less_used_source(scope, monkeypatch):
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    draft = skill_support(scope, 9)
+    with Vault().open(index=False) as v:
+        for key in draft["ids"][:-1]:
+            bind(v, key, "check0.txt")
+        bind(v, draft["ids"][-1], "check8.txt")
+    for key in draft["ids"][:-1]:
+        assert call("memory_get", dict(id=key))["ok"]
+    ids = call("skill_discover", {})["items"][0]["relations"]
+    assert len(ids) == 8 and draft["ids"][-1] in ids
+    assert call("skill_generate", dict(draft, ids=ids))["ok"]

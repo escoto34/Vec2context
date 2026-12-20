@@ -233,22 +233,6 @@ def same(a, b):
     return _DuplicateMatcher(a).matches(b, normalized(b.title))
 
 
-def groups(v):
-    buckets = defaultdict(list)
-    for d in v._records():
-        if (
-            d.level in (2, 3)
-            and d.validation == "verified"
-            and d.status == "active"
-            and d.confidence >= 0.7
-        ):
-            for tag in set(d.tags):
-                buckets[tag].append(d)
-    return {
-        k: group for k, group in buckets.items() if len({x.source for x in group}) >= 2
-    }
-
-
 def revision(d, fields):
     previous = Revision(**d.model_dump(include=set(Revision.model_fields)))
     new = Record.model_validate(
@@ -299,11 +283,7 @@ def check_skill(v, d):
         or len(d.title) > 63
     ):
         raise ValueError("Skill inválida")
-    if not any(
-        set(d.relations) <= {x.id for x in group}
-        and len({x.source for x in group if x.id in d.relations}) >= 2
-        for group in groups(v).values()
-    ):
+    if not evidence_policy.skill_groups(v, set(d.relations)):
         raise ValueError("Se necesitan dos fuentes verificadas con etiqueta común")
     if re.search(
         r"(?i)(sudo\b|chmod|permissions?|permisos|AGENTS.md|CLAUDE.md|\.codex|\.claude|<|>|\x60\x60\x60)",
@@ -776,9 +756,9 @@ def execute(v, t, a, confirmed):
             [
                 dict(
                     title=k,
-                    relations=[d.id for d in sorted(g, key=lambda x: -x.uses)[:8]],
+                    relations=[d.id for d in g[:8]],
                 )
-                for k, g in groups(v).items()
+                for k, g in evidence_policy.skill_groups(v).items()
             ],
         )
     if t == "skill_list":

@@ -286,3 +286,33 @@ Las comprobaciones añaden lecturas de archivos. No se cuantificó su coste
 en importaciones masivas. El ensayo no simula un apagón físico ni garantiza
 exclusión frente a escritores que ignoren el bloqueo. Consultar
 [recuperación operativa](PRODUCTION.md#recovery-in-03).
+
+## Respaldo de habilidades
+
+En `f867c72` bastaban dos etiquetas de origen distintas para aceptar experiencias
+verificadas del mismo tema. Con `VEC_EVIDENCE_POLICY=strict` se revisa cada
+dependencia al descubrir, generar, validar, aprobar y volver a consultar el
+procedimiento mediante las rutas con revisión. La comprobación exige anclas
+vigentes, dos orígenes declarados y dos huellas diferentes del archivo completo.
+Un selector conserva su semántica de vigencia por valor. Varias claves del
+mismo archivo cuentan como un solo documento. La selección reserva diversidad
+antes de recortar a ocho resultados por uso. Las políticas off y warn conservan
+el criterio anterior.
+
+Para reproducir, ejecutar `.venv/bin/pytest -q tests/test_context_policy.py -k skill`
+en ambas versiones con el mismo archivo de pruebas y un entorno desechable.
+Pasaron 0/8 casos en la base y 8/8 tras el cambio. Cubren ancla ausente, archivo
+compartido, copia idéntica, selectores, caducidad, borrado de una tercera fuente,
+edición tras publicar y una fuente poco consultada entre nueve experiencias.
+La suite local completa registró 381 aprobadas y 14 omitidas.
+
+Control con `benchmarks/run.py`, backend hash, 24 documentos y 29 consultas.
+Las seis variantes conservaron calidad y tokens. En una ejecución por versión,
+p95 en ms pasó de 0,148 a 0,101 (A), 0,341 a 0,295 (B), 0,543 a 0,493 (C),
+0,521 a 0,624 (D), 1,071 a 0,594 (E) y 0,613 a 0,884 (F). Este control
+no mide el coste de revisar habilidades ni permite atribuir cambios de velocidad.
+
+Dos textos diferentes pueden derivarse del mismo error. La huella tampoco
+demuestra que el procedimiento sea correcto. La revisión deja intactos el
+historial y las copias de SKILL.md ya publicadas, que requieren revisión local.
+El criterio sigue en Lab hasta evaluar también los falsos rechazos.

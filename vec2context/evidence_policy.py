@@ -29,7 +29,7 @@ _NAME = "evidence-policy.json"
 _ID = re.compile(r"[0-9a-f]{32}")
 _HASH = re.compile(r"[0-9a-f]{64}")
 _BLOCK = {".git", ".ssh", ".gnupg", ".aws", ".claude", ".codex", "node_modules", ".venv"}
-_STALE = {"value_changed", "source_changed", "source_missing", "source_unavailable", "record_changed", "expired", "disputed", "inactive", "policy_unavailable"}
+_STALE = {"support_changed", "value_changed", "source_changed", "source_missing", "source_unavailable", "record_changed", "expired", "disputed", "inactive", "policy_unavailable"}
 
 
 def should_block(state):
@@ -275,10 +275,16 @@ class Review:
         self.vault = vault
         self.now = int(time.time()) if now is None else now
         self.source_checks = {}
+        self.digests = {}
         self.source_data = {}
         self.cached_bytes = 0
         self.entries = None
         self.root = None
+        candidates = list(candidates)
+        self.strict = mode() == "strict"
+        if self.strict:
+            refs = {key for d in candidates if d.level == 4 for key in d.relations}
+            candidates.extend(vault._read(key) for key in refs if key in vault.docs)
         self.disputed = _disputed(vault._records(), candidates)
         try:
             self.entries = _load(vault)
@@ -294,6 +300,9 @@ class Review:
             return "disputed"
         if self.entries is None:
             return "policy_unavailable"
+        if note.level == 4 and self.strict:
+            if not skill_groups(self.vault, set(note.relations), review=self):
+                return "support_changed"
         anchor = self.entries.get(note.id)
         if anchor is None:
             if note.conflicts:
@@ -315,7 +324,9 @@ class Review:
                     if self.cached_bytes + len(raw) <= 4 * _MAX_FILE:
                         self.source_data[path] = raw
                         self.cached_bytes += len(raw)
-                self.source_checks[cache_key] = (hashlib.sha256(raw).hexdigest() if selector is None
+                if path not in self.digests or path not in self.source_data:
+                    self.digests[path] = hashlib.sha256(raw).hexdigest()
+                self.source_checks[cache_key] = (self.digests[path] if selector is None
                                                  else _selected_hash(raw, selector, anchor["format"]))
             except FileNotFoundError:
                 self.source_checks[cache_key] = "source_missing"
@@ -331,6 +342,45 @@ class Review:
         if note.conflicts:
             return "review_requested"
         return "value_matches" if selector is not None else "source_matches"
+
+
+def skill_groups(vault, ids=None, *, review=None):
+    """Discover by tag or revalidate the entire requested set of dependencies."""
+    notes = vault._records() if ids is None else (vault._read(k) for k in ids if k in vault.docs)
+    buckets = {}
+    for note in notes:
+        if (note.level in (2, 3) and note.validation == "verified"
+                and note.status == "active" and note.confidence >= 0.7):
+            for tag in set(note.tags):
+                buckets.setdefault(tag, []).append(note)
+    groups = {tag: group for tag, group in buckets.items()
+              if len({d.source for d in group}) >= 2
+              and (ids is None or len(group) == len(ids))}
+    if not groups or mode() != "strict":
+        return {tag: sorted(group, key=lambda d: -d.uses) for tag, group in groups.items()}
+
+    candidates = {d.id: d for group in groups.values() for d in group}
+    review = review or Review(vault, candidates.values())
+    valid = {d.id for d in candidates.values()
+             if review.state(d) in {"source_matches", "value_matches"}}
+    if ids is not None and valid != ids:
+        return {}
+    result = {}
+    for tag, group in groups.items():
+        ranked = sorted((d for d in group if d.id in valid), key=lambda d: -d.uses)
+        # Reserve diversity before the eight-item discovery limit.
+        labels, hashes = set(), set()
+        selected, rest = [], []
+        for d in ranked:
+            digest = review.digests[review.entries[d.id]["path"]]
+            novel = ((len(labels) < 2 and d.source not in labels)
+                     or (len(hashes) < 2 and digest not in hashes))
+            (selected if novel else rest).append(d)
+            labels.add(d.source)
+            hashes.add(digest)
+        if len(labels) >= 2 and len(hashes) >= 2:
+            result[tag] = selected + rest if len(ranked) > 8 else ranked
+    return result
 
 
 def review_rows(vault, rows, budget, policy):

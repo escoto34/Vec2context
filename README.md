@@ -74,6 +74,8 @@ El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resue
 | skill_generate | name, description, procedure e ids de experiencias verificadas. El agente generaliza y el servidor compone el borrador. Repetir nombre con autorización crea otra versión. |
 | skill_validate, skill_approve | id y version opcional. Revisa el texto y prueba el comportamiento antes de publicar o revertir. La publicación escribe published/nombre/SKILL.md en privado. |
 
+Con `VEC_EVIDENCE_POLICY=strict`, cada experiencia de una habilidad requiere un ancla local vigente. Se exigen al menos dos etiquetas de origen distintas y dos archivos con contenido diferente. Si falla el respaldo después de publicar, `memory_get` bloquea el procedimiento y la recuperación revisada indica `support_changed`. Revisa por separado los archivos ya publicados. [Pruebas y límites](AUDIT_GENERALIZATION.md#respaldo-de-habilidades).
+
 ### Confirmación
 
 Para L0, reemplazos, fusiones, borrado, copias, restauración y publicación, revisa el JSON y ejecuta la CLI con `--confirm`. Para autorizar en cambio una llamada MCP concreta usa `--grant` con los mismos argumentos. Autoriza una sola ejecución en 120 segundos, mientras coincidan contenido y versiones. Sólo hay una autorización pendiente por ámbito. Ejemplo con `vec2context memory_export --confirm`. Los agentes no deben autorizarse a sí mismos.
