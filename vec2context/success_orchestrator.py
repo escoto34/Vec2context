@@ -277,18 +277,21 @@ def _build_tree(
     best_feat = None
     best_thr = 0.0
     best_split = None
-    parent_var = sum(v * v for v in vals) - (total_sum * total_sum) / n
+    total_sq = sum(v * v for v in vals)
+    parent_var = total_sq - (total_sum * total_sum) / n
 
     d = len(xs[0])
     for f in range(d):
         ordered = sorted(indices, key=lambda idx: xs[idx][f])
         left_sum = 0.0
         left_sq = 0.0
-        for pos in range(min_leaf - 1, n - min_leaf):
+        for pos in range(n - min_leaf):
             idx = ordered[pos]
             v = ys[idx]
             left_sum += v
             left_sq += v * v
+            if pos + 1 < min_leaf:
+                continue
             nxt = ordered[pos + 1]
             if xs[idx][f] == xs[nxt][f]:
                 continue
@@ -296,21 +299,22 @@ def _build_tree(
             rc = n - lc
             right_sum = total_sum - left_sum
             left_err = left_sq - (left_sum * left_sum) / lc
-            right_err = (sum(y * y for y in vals) - left_sq) - (right_sum * right_sum) / rc
+            right_err = (total_sq - left_sq) - (right_sum * right_sum) / rc
             gain = parent_var - (left_err + right_err)
             if gain > best_gain + 1e-9:
                 best_gain = gain
                 best_feat = f
                 best_thr = 0.5 * (xs[idx][f] + xs[nxt][f])
-                best_split = (ordered[:lc], ordered[lc:])
+                best_split = (ordered, lc)
 
     if best_feat is None or best_split is None:
         return _TreeNode(value=avg, count=n)
+    ordered, cut = best_split
     return _TreeNode(
         feature=best_feat,
         threshold=best_thr,
-        left=_build_tree(xs, ys, best_split[0], depth=depth + 1, max_depth=max_depth, min_leaf=min_leaf, prior=prior),
-        right=_build_tree(xs, ys, best_split[1], depth=depth + 1, max_depth=max_depth, min_leaf=min_leaf, prior=prior),
+        left=_build_tree(xs, ys, ordered[:cut], depth=depth + 1, max_depth=max_depth, min_leaf=min_leaf, prior=prior),
+        right=_build_tree(xs, ys, ordered[cut:], depth=depth + 1, max_depth=max_depth, min_leaf=min_leaf, prior=prior),
         value=avg,
         count=n,
     )
