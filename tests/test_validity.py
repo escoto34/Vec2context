@@ -156,3 +156,12 @@ def test_expired_secondary_cannot_be_merged(clock):
     clock[0] = START
     assert not safe("memory_consolidate", args)["ok"]
     assert call("memory_get", dict(id=other))["items"][0]["version"] == 1
+
+
+def test_expiry_wave_crosses_and_rebuilds():
+    pytest.importorskip("inotify_simple")
+    from benchmarks.expiry_wave import run
+
+    report = run(10)
+    assert len(report["arms"]) == 5
+    assert report["arms"][-1]["watch"]

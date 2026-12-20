@@ -136,12 +136,16 @@ def test_backend_fingerprint_change(vault, monkeypatch, persistent):
     assert all(current[k] != previous[k] for k in previous)
 
 
-def test_scope_and_cache_bound(vault, monkeypatch):
-    monkeypatch.setattr(store, "_CACHE_MAX_NOTES", 1)
+@pytest.mark.parametrize("large", [False, True])
+def test_scope_and_cache_bound(vault, monkeypatch, large):
+    monkeypatch.setenv("VEC_FS_EVENTS", "1")
+    monkeypatch.setenv("VEC_LARGE_CACHE", str(int(large)))
+    prefix = "_LARGE_CACHE" if large else "_CACHE"
+    monkeypatch.setattr(store, prefix + "_MAX_NOTES", 1)
     with Vault().open() as v:
         assert len(v.docs) == 3
     assert len(store._snapshot[1]) == 1
-    monkeypatch.setattr(store, "_CACHE_MAX_BYTES", 1)
+    monkeypatch.setattr(store, prefix + "_MAX_BYTES", 1)
     with Vault().open() as v:
         assert len(v.docs) == 3
     assert not store._snapshot[1]
