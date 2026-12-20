@@ -169,3 +169,22 @@ se representa como una cadena JSON en una sola línea. TOON usa `\u007c`
 dentro de esa cadena para distinguir una barra vertical del separador de
 columnas. El host debe medir el texto final, incluido el escape, antes de
 insertarlo. Un resumen recibido de un servidor antiguo puede estar incompleto.
+
+### Contador local de historial (Lab)
+
+En la ruta estándar de `VEC_ADAPTIVE_CONTEXT=auto`, el host puede pasar
+`count_history=contador_local` a `ContextSession.before_prompt` junto con
+`history_complete=True`. El contador recibe el texto íntegro de
+`format_selection`, incluido el aviso. Debe devolver el incremento de tokens
+como entero positivo usando el modelo, plantilla, mensajes y delimitadores
+reales del cliente. Usa únicamente una función local de confianza. Si el host
+serializa otra representación o carece del tokenizador correcto, omite el
+argumento para conservar el presupuesto por bytes.
+
+Se conservan 128 tokens adicionales de margen. Un error del contador, valor
+inválido o falta de espacio descarta el historial completo y permite la ruta
+selectiva habitual. El host debe incluir todo lo insertado en la próxima
+medición. El modo estricto sigue excluyendo historiales sin verificar.
+El selector experimental con `success_options` conserva su cálculo por bytes.
+Esta opción no está expuesta por MCP ni ejecuta inferencias por sí misma.
+[Evaluación y límites](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial).

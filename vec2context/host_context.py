@@ -33,7 +33,7 @@ class ContextSession:
         return self.bridge.synchronize()
 
     def before_prompt(self, prompt, *, history=None, history_complete=False,
-                      success_options=None):
+                      success_options=None, count_history=None):
         """Opt-in preflight; returns untrusted tool data, not system instructions.
 
         For adaptive mode the sample must include the upcoming prompt, tool
@@ -41,6 +41,8 @@ class ContextSession:
         by the host, and not already in that sample. Set history_complete only
         when the supplied history also covers critical project rules. The
         next host measurement must account for anything actually injected.
+        count_history is a trusted local counter for the standard auto path
+        only. The experimental success selector retains byte accounting.
         Hooks in separate processes still return advisory handles only.
         """
         plan = configured_plan(prompt, self.profile)
@@ -64,7 +66,8 @@ class ContextSession:
                     history_complete=history_complete, prompt=prompt, **success_options)
             return orchestrator.select(plan, invoke, profile=self.profile,
                                        available=room, history=history,
-                                       history_complete=history_complete, prompt=prompt)
+                                       history_complete=history_complete, prompt=prompt,
+                                       count_history=count_history)
         return retrieve(plan, invoke)
 
     def prepare_compaction(self, reviewed_checkpoint, *, operation=None):

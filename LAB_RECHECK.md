@@ -11,6 +11,7 @@ El piloto de almacenamiento sirve para validar el método y debe repetirse enton
 | Componentes | Debilidad a volver a medir | Interacción y controles |
 |---|---|---|
 | Evidencia de habilidades L4 | Dos archivos diferentes pueden repetir una afirmación y dos verificaciones independientes pueden compartir archivo | Repetir con off, warn y strict, contadores auxiliares, contradicciones, selectores y cambios tras publicar. Medir falsos rechazos y coste de releer fuentes. |
+| Conteo local del historial | Plantilla incorrecta, coste del tokenizador y sobreestimación de identificadores | Repetir el piloto con tokenizadores del cliente antes de insertar y contadores posteriores, comparando bytes, sonda y ajuste. Cruzar con reservas, compactación y cambios de modelo. Rechazar cualquier desbordamiento. |
 | Diagnóstico local | Un proceso separado desconoce el gasto acumulado del servidor | Comparar el plan y la acción de la muestra con el host en los tres perfiles, con reservas manuales, compactación, telemetría vencida y cambios de permisos. Comprobar privacidad y tamaño del catálogo. |
 | Diario de recuperación | Cambios externos durante recuperación y publicación | Repetir las 23 posiciones de fallo de `benchmarks.journal` junto con las pruebas de salida abrupta, contadores, manifiesto, eventos e índice reconstruido. |
 | Contadores auxiliares | Apertura con muchos archivos y coste de escritura | Markdown y seguimiento apagado frente a auxiliares, sin eventos y con ellos, con manifiesto y sin él. Repetir con historiales largos y bóvedas frías. |

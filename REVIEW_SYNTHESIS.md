@@ -15,6 +15,8 @@ K cuenta con una [prueba de vigencia de habilidades](AUDIT_GENERALIZATION.md#res
 
 I ya tiene [diagnóstico local](README.md#diagnóstico-local-lab) con pruebas de privacidad y configuración incompleta. Incluye la medición del catálogo solicitada en E. Siguen pendientes la calibración por cliente y la consolidación de las opciones dispersas.
 
+E incluye [93 mediciones locales y reproducción de conteos de historial](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial). Queda validar el conteo previo con las plantillas y telemetría de clientes reales.
+
 ## Orden de trabajo y condiciones de aceptación
 
 | Grupo | Decisión | Prueba que decide |

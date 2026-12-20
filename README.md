@@ -76,6 +76,8 @@ El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resue
 
 Con `VEC_EVIDENCE_POLICY=strict`, cada experiencia de una habilidad requiere un ancla local vigente. Se exigen al menos dos etiquetas de origen distintas y dos archivos con contenido diferente. Si falla el respaldo después de publicar, `memory_get` bloquea el procedimiento y la recuperación revisada indica `support_changed`. Revisa por separado los archivos ya publicados. [Pruebas y límites](AUDIT_GENERALIZATION.md#respaldo-de-habilidades).
 
+El host Python puede activar el [conteo local del historial](ADAPTIVE_CONTEXT.md#contador-local-de-historial-lab) en Lab si dispone del tokenizador y la plantilla exactos del cliente.
+
 ### Diagnóstico local (Lab)
 
 Ejecuta `vec2context doctor` con el mismo entorno del servidor. Para simular

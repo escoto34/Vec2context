@@ -1,0 +1,970 @@
+{
+  "ollama": "0.40.21",
+  "capacity": 4096,
+  "seed": 2026,
+  "results": [
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "rows": [
+        {
+          "split": "baseline",
+          "kind": "probe",
+          "repeats": 1,
+          "bytes": 1,
+          "estimate": 1,
+          "actual": 14
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 31
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 67
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 43
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 103
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 2,
+          "bytes": 91,
+          "estimate": 31,
+          "actual": 35
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 6,
+          "bytes": 275,
+          "estimate": 92,
+          "actual": 79
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 2,
+          "bytes": 97,
+          "estimate": 33,
+          "actual": 44
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 6,
+          "bytes": 293,
+          "estimate": 98,
+          "actual": 108
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 2,
+          "bytes": 83,
+          "estimate": 28,
+          "actual": 41
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 6,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 97
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 2,
+          "bytes": 67,
+          "estimate": 23,
+          "actual": 56
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 6,
+          "bytes": 203,
+          "estimate": 68,
+          "actual": 144
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 1,
+          "bytes": 66,
+          "estimate": 22,
+          "actual": 24
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 4,
+          "bytes": 267,
+          "estimate": 89,
+          "actual": 57
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 1,
+          "bytes": 64,
+          "estimate": 22,
+          "actual": 28
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 4,
+          "bytes": 259,
+          "estimate": 87,
+          "actual": 73
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 1,
+          "bytes": 57,
+          "estimate": 19,
+          "actual": 24
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 4,
+          "bytes": 231,
+          "estimate": 77,
+          "actual": 57
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 1,
+          "bytes": 62,
+          "estimate": 21,
+          "actual": 29
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 4,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 77
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 1,
+          "bytes": 54,
+          "estimate": 18,
+          "actual": 31
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 4,
+          "bytes": 219,
+          "estimate": 73,
+          "actual": 85
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 1,
+          "bytes": 31,
+          "estimate": 11,
+          "actual": 35
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 4,
+          "bytes": 127,
+          "estimate": 43,
+          "actual": 104
+        }
+      ],
+      "summary": {
+        "n": 12,
+        "probe_tokens": 14,
+        "rate": 0.6403940886699507,
+        "text_only": {
+          "under": 8,
+          "max_shortfall": 61,
+          "mae": 17,
+          "total_error": -58
+        },
+        "with_probe": {
+          "under": 2,
+          "max_shortfall": 47,
+          "mae": 18.67,
+          "total_error": 110
+        },
+        "fitted": {
+          "under": 2,
+          "max_shortfall": 8,
+          "mae": 53.92,
+          "total_error": 629
+        },
+        "byte_bound_candidate": {
+          "under": 0,
+          "max_shortfall": 0,
+          "mae": 102.67,
+          "total_error": 1232
+        }
+      },
+      "local_id": "e680c6c9f903",
+      "history": [
+        {
+          "kind": "en",
+          "available": 384,
+          "actual": 141,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "en",
+          "available": 512,
+          "actual": 141,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 384,
+          "actual": 181,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 512,
+          "actual": 181,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 384,
+          "actual": 141,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 512,
+          "actual": 141,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 384,
+          "actual": 191,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 512,
+          "actual": 191,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 384,
+          "actual": 211,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 512,
+          "actual": 211,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "ids",
+          "available": 384,
+          "actual": 260,
+          "base": false,
+          "counted": false
+        },
+        {
+          "kind": "ids",
+          "available": 512,
+          "actual": 260,
+          "base": false,
+          "counted": true
+        }
+      ]
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "rows": [
+        {
+          "split": "baseline",
+          "kind": "probe",
+          "repeats": 1,
+          "bytes": 1,
+          "estimate": 1,
+          "actual": 9
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 26
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 62
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 32
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 80
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 2,
+          "bytes": 91,
+          "estimate": 31,
+          "actual": 30
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 6,
+          "bytes": 275,
+          "estimate": 92,
+          "actual": 74
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 2,
+          "bytes": 97,
+          "estimate": 33,
+          "actual": 39
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 6,
+          "bytes": 293,
+          "estimate": 98,
+          "actual": 103
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 2,
+          "bytes": 83,
+          "estimate": 28,
+          "actual": 40
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 6,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 104
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 2,
+          "bytes": 67,
+          "estimate": 23,
+          "actual": 71
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 6,
+          "bytes": 203,
+          "estimate": 68,
+          "actual": 199
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 1,
+          "bytes": 66,
+          "estimate": 22,
+          "actual": 19
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 4,
+          "bytes": 267,
+          "estimate": 89,
+          "actual": 52
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 1,
+          "bytes": 64,
+          "estimate": 22,
+          "actual": 23
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 4,
+          "bytes": 259,
+          "estimate": 87,
+          "actual": 68
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 1,
+          "bytes": 57,
+          "estimate": 19,
+          "actual": 19
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 4,
+          "bytes": 231,
+          "estimate": 77,
+          "actual": 52
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 1,
+          "bytes": 62,
+          "estimate": 21,
+          "actual": 24
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 4,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 72
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 1,
+          "bytes": 54,
+          "estimate": 18,
+          "actual": 27
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 4,
+          "bytes": 219,
+          "estimate": 73,
+          "actual": 84
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 1,
+          "bytes": 31,
+          "estimate": 11,
+          "actual": 38
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 4,
+          "bytes": 127,
+          "estimate": 43,
+          "actual": 131
+        }
+      ],
+      "summary": {
+        "n": 12,
+        "probe_tokens": 9,
+        "rate": 0.9359605911330049,
+        "text_only": {
+          "under": 6,
+          "max_shortfall": 88,
+          "mae": 19.58,
+          "total_error": -43
+        },
+        "with_probe": {
+          "under": 3,
+          "max_shortfall": 79,
+          "mae": 21.92,
+          "total_error": 65
+        },
+        "fitted": {
+          "under": 1,
+          "max_shortfall": 3,
+          "mae": 90.83,
+          "total_error": 1084
+        },
+        "byte_bound_candidate": {
+          "under": 0,
+          "max_shortfall": 0,
+          "mae": 98.92,
+          "total_error": 1187
+        }
+      },
+      "local_id": "84ac3379bb6b",
+      "history": [
+        {
+          "kind": "en",
+          "available": 384,
+          "actual": 135,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "en",
+          "available": 512,
+          "actual": 135,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 384,
+          "actual": 175,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 512,
+          "actual": 175,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 384,
+          "actual": 135,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 512,
+          "actual": 135,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 384,
+          "actual": 185,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 512,
+          "actual": 185,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 384,
+          "actual": 215,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 512,
+          "actual": 215,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "ids",
+          "available": 384,
+          "actual": 334,
+          "base": false,
+          "counted": false
+        },
+        {
+          "kind": "ids",
+          "available": 512,
+          "actual": 334,
+          "base": false,
+          "counted": true
+        }
+      ]
+    },
+    {
+      "model": "gemma4:e4b",
+      "rows": [
+        {
+          "split": "baseline",
+          "kind": "probe",
+          "repeats": 1,
+          "bytes": 1,
+          "estimate": 1,
+          "actual": 10
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 28
+        },
+        {
+          "split": "fit",
+          "kind": "en",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 68
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 2,
+          "bytes": 107,
+          "estimate": 36,
+          "actual": 32
+        },
+        {
+          "split": "fit",
+          "kind": "es",
+          "repeats": 6,
+          "bytes": 323,
+          "estimate": 108,
+          "actual": 80
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 2,
+          "bytes": 91,
+          "estimate": 31,
+          "actual": 30
+        },
+        {
+          "split": "fit",
+          "kind": "zh",
+          "repeats": 6,
+          "bytes": 275,
+          "estimate": 92,
+          "actual": 74
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 2,
+          "bytes": 97,
+          "estimate": 33,
+          "actual": 44
+        },
+        {
+          "split": "fit",
+          "kind": "python",
+          "repeats": 6,
+          "bytes": 293,
+          "estimate": 98,
+          "actual": 116
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 2,
+          "bytes": 83,
+          "estimate": 28,
+          "actual": 42
+        },
+        {
+          "split": "fit",
+          "kind": "json",
+          "repeats": 6,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 110
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 2,
+          "bytes": 67,
+          "estimate": 23,
+          "actual": 72
+        },
+        {
+          "split": "fit",
+          "kind": "ids",
+          "repeats": 6,
+          "bytes": 203,
+          "estimate": 68,
+          "actual": 200
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 1,
+          "bytes": 66,
+          "estimate": 22,
+          "actual": 20
+        },
+        {
+          "split": "test",
+          "kind": "en",
+          "repeats": 4,
+          "bytes": 267,
+          "estimate": 89,
+          "actual": 56
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 1,
+          "bytes": 64,
+          "estimate": 22,
+          "actual": 18
+        },
+        {
+          "split": "test",
+          "kind": "es",
+          "repeats": 4,
+          "bytes": 259,
+          "estimate": 87,
+          "actual": 48
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 1,
+          "bytes": 57,
+          "estimate": 19,
+          "actual": 20
+        },
+        {
+          "split": "test",
+          "kind": "zh",
+          "repeats": 4,
+          "bytes": 231,
+          "estimate": 77,
+          "actual": 56
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 1,
+          "bytes": 62,
+          "estimate": 21,
+          "actual": 29
+        },
+        {
+          "split": "test",
+          "kind": "python",
+          "repeats": 4,
+          "bytes": 251,
+          "estimate": 84,
+          "actual": 92
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 1,
+          "bytes": 54,
+          "estimate": 18,
+          "actual": 28
+        },
+        {
+          "split": "test",
+          "kind": "json",
+          "repeats": 4,
+          "bytes": 219,
+          "estimate": 73,
+          "actual": 88
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 1,
+          "bytes": 31,
+          "estimate": 11,
+          "actual": 39
+        },
+        {
+          "split": "test",
+          "kind": "ids",
+          "repeats": 4,
+          "bytes": 127,
+          "estimate": 43,
+          "actual": 132
+        }
+      ],
+      "summary": {
+        "n": 12,
+        "probe_tokens": 10,
+        "rate": 0.9359605911330049,
+        "text_only": {
+          "under": 7,
+          "max_shortfall": 89,
+          "mae": 21.5,
+          "total_error": -60
+        },
+        "with_probe": {
+          "under": 3,
+          "max_shortfall": 79,
+          "mae": 22,
+          "total_error": 60
+        },
+        "fitted": {
+          "under": 1,
+          "max_shortfall": 3,
+          "mae": 90.42,
+          "total_error": 1079
+        },
+        "byte_bound_candidate": {
+          "under": 0,
+          "max_shortfall": 0,
+          "mae": 98.5,
+          "total_error": 1182
+        }
+      },
+      "local_id": "c6eb396dbd59",
+      "history": [
+        {
+          "kind": "en",
+          "available": 384,
+          "actual": 148,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "en",
+          "available": 512,
+          "actual": 148,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 384,
+          "actual": 128,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "es",
+          "available": 512,
+          "actual": 128,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 384,
+          "actual": 148,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "zh",
+          "available": 512,
+          "actual": 148,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 384,
+          "actual": 238,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "python",
+          "available": 512,
+          "actual": 238,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 384,
+          "actual": 228,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "json",
+          "available": 512,
+          "actual": 228,
+          "base": false,
+          "counted": true
+        },
+        {
+          "kind": "ids",
+          "available": 384,
+          "actual": 338,
+          "base": false,
+          "counted": false
+        },
+        {
+          "kind": "ids",
+          "available": 512,
+          "actual": 338,
+          "base": false,
+          "counted": true
+        }
+      ]
+    }
+  ]
+}

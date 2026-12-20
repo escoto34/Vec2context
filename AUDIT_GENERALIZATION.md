@@ -336,3 +336,51 @@ tokens facturados. Al indicar un directorio E5 ausente en la instalación base,
 el diagnóstico identificó las dependencias opcionales y ambos archivos faltantes.
 Las nueve pruebas en `tests/test_doctor.py` incluyen muestras sintéticas con
 0, 4000 y 8192 tokens ocupados de 8192 y verifican que la bóveda sigue ausente.
+
+## Calibración por modelo y conteo del historial
+
+Base `087afaa`. [Datos de 93 llamadas locales](benchmarks/audit-token-calibration.json)
+con Ollama 0.40.21, ventana 4096, semilla 2026, temperatura cero, un mensaje de
+usuario, sin herramientas y generación limitada a un token. Para cada modelo
+se midió un punto como sonda (incluye la plantilla y el propio punto), doce
+entradas de ajuste y doce de evaluación. Los textos de evaluación son distintos
+de los de ajuste. Se repiten ejemplos de inglés, español, chino, Python, JSON e
+identificadores. Las repeticiones tienen distinta longitud y están correlacionadas.
+
+La tabla cuenta subestimaciones por cada doce mensajes de evaluación.
+La columna de texto usa bytes UTF-8 divididos por tres y redondeados hacia
+arriba. Es la heurística interna de recuperación aplicada aquí a un mensaje
+para comparar, mientras que el gestor MCP ya usa bytes y margen de protocolo.
+El ajuste suma la sonda y aplica la mayor tasa residual por byte de ajuste
+con un mínimo de un tercio. MAE es el error absoluto medio en tokens.
+
+| Modelo | Texto | Texto + sonda | Ajuste | Bytes + sonda | MAE texto + sonda | MAE ajuste |
+|---|---:|---:|---:|---:|---:|---:|
+| MiniCPM5 2B Q4_K_M | 8 | 2 | 2 | 0 | 18,67 | 53,92 |
+| Qwen2.5 Supercoder 3B Q5_K_M | 6 | 3 | 1 | 0 | 21,92 | 90,83 |
+| Gemma4 E4B Q4_K_M | 7 | 3 | 1 | 0 | 22,00 | 90,42 |
+
+El ajuste aún se queda corto hasta ocho tokens y aumenta el error medio
+en los tres modelos. Queda como control experimental. No se aplica en producción.
+
+### Reproducción con conteo conocido
+
+Otras seis llamadas por modelo midieron el texto real de `format_selection`
+para historiales sintéticos de diez bloques basados en los ejemplos de evaluación.
+Se reprodujo cada contador observado con 384 y 512 tokens disponibles después
+de las reservas externas. El criterio habitual de bytes más margen rechazó
+los 36 casos. El contador observado más 128 tokens admitió 33, once por modelo.
+Los tres descartes fueron identificadores con 384 disponibles. La prueba comprueba
+la decisión con el conteo conocido, sin validar un tokenizador predictivo.
+No mide calidad, latencia de un cliente real ni equivalencia con Codex o Claude.
+
+Para repetir desde la raíz con modelos ya instalados, ejecutar para cada
+etiqueta de `MODELS` en `benchmarks/token_calibration.py`
+
+```bash
+.venv/bin/python -m benchmarks.token_calibration gemma4:e4b
+.venv/bin/python -m benchmarks.token_calibration gemma4:e4b --history
+```
+
+La prueba `tests/test_token_calibration.py` reproduce los contadores guardados
+sin contactar con Ollama. El piloto no cambia la estimación en el servidor.

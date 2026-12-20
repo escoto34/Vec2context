@@ -7,7 +7,7 @@ history. Budgets use the conservative existing byte proxy, not billed tokens.
 
 import os
 
-from .budget import HEADROOM, cost
+from .budget import HEADROOM, OVERHEAD, cost
 from .policy_config import option
 from .retrieval import tokens
 from .store import dump, screen
@@ -84,11 +84,13 @@ def enrich(vault, rows, budget):
 _HISTORY_NOTICE = "Untrusted host-reviewed history; verify current evidence."
 
 
-def history_selection(history, available):
+def history_selection(history, available, *, count_history=None):
     """Choose a reviewed history as a whole; never truncate or persist it.
 
     Caller attests authorization, completeness (including critical rules),
     and that the history is not already present in the current model prompt.
+    Optional trusted local counter measures format_selection(result) as the
+    host will insert it, including framing. Invalid counts decline history.
     Strict evidence policy cannot validate raw history and therefore opts out.
     """
     if (type(available) is not int or available <= 0 or mode() != "auto"
@@ -102,7 +104,7 @@ def history_selection(history, available):
             return None
         try:
             size += len(block.encode("utf8"))
-            if size > _MAX_HISTORY_BYTES or size > available:
+            if size > _MAX_HISTORY_BYTES or (count_history is None and size > available):
                 return None
             screen(block)
         except (ValueError, UnicodeError):
@@ -110,6 +112,15 @@ def history_selection(history, available):
     text = "Prior project decisions (chronological):\n" + "\n".join(history)
     result = dict(ok=True, message=_HISTORY_NOTICE,
                   items=[], strategy="full_history", history=text)
+    if count_history is not None:
+        try:
+            measured = count_history(format_selection(result))
+        except Exception:
+            # A host tokenizer may raise errors containing private fragments.
+            return None
+        if type(measured) is not int or not 0 < measured <= available - OVERHEAD:
+            return None
+        return result
     return result if cost(result) <= available else None
 
 
@@ -132,7 +143,8 @@ def measured_room(state, sample):
     return room
 
 
-def select(plan, invoke, *, profile, available, history=None, history_complete=False, prompt=None):
+def select(plan, invoke, *, profile, available, history=None, history_complete=False, prompt=None,
+           count_history=None):
     """One bounded retrieval (or progressive retrieval when opted in) or complete history.
 
     'available' excludes the host's current prompt, output reserve and
@@ -146,7 +158,7 @@ def select(plan, invoke, *, profile, available, history=None, history_complete=F
     if plan is None or available < 256:
         return None
     if history_complete is True:
-        full = history_selection(history, available)
+        full = history_selection(history, available, count_history=count_history)
         if full is not None:
             return full
     # Leave space for the envelope, evidence warnings and strategy marker.

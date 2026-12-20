@@ -358,3 +358,47 @@ def test_history_warning_survives_formatting():
     result = history_selection(["old policy"], 3000)
     assert "Untrusted" in format_selection(result)
     assert format_selection(dict(result, abstained=True)) == ""
+
+
+@pytest.mark.parametrize("value", [None, True, 0, -1, 1.5, "1", 257])
+def test_host_history_invalid_or_over_budget(value):
+    assert history_selection(["reviewed"], 384, count_history=lambda _: value) is None
+
+
+def test_measured_history_guards(monkeypatch):
+    from vec2context.orchestrator import format_selection
+
+    history = ["Review migration readiness."] * 20
+    seen = []
+
+    def count(text):
+        seen.append(text)
+        return 256
+
+    assert history_selection(history, 384) is None
+    result = history_selection(history, 384, count_history=count)
+    assert seen == [format_selection(result)]
+    assert seen[0].endswith("\n".join(history))
+    assert history_selection(history, 383, count_history=count) is None
+    assert history_selection(history, 384, count_history=lambda _: 1 / 0) is None
+    assert history_selection(["password=unreviewedsecret"], 384, count_history=count) is None
+    assert history_selection(["x" * 262145], 384, count_history=count) is None
+    monkeypatch.setenv("VEC_EVIDENCE_POLICY", "strict")
+    assert history_selection(history, 384, count_history=count) is None
+    assert len(seen) == 2
+
+
+def test_context_session_counted_history():
+    class Transport:
+        def invoke(self, name, args):
+            assert name == "context_budget_status"
+            return dict(ok=True, budget_state=dict(capacity=4096, reserve=1024,
+                                                   remaining=768, action="normal"))
+
+        def sample(self):
+            return 4096, 2304
+
+    session = ContextSession(Transport(), profile="compact")
+    result = session.before_prompt("Implement login", history=["Review session rules."] * 24,
+                                   history_complete=True, count_history=lambda text: 220)
+    assert result["strategy"] == "full_history"
