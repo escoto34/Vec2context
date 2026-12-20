@@ -86,6 +86,8 @@ La prueba E5 requiere VEC_E5_DIR. La de clientes requiere ambos ejecutables. Las
 
 `VEC_ADAPTIVE_CONTEXT=auto` permite preservar una memoria completa cuando cabe, o recuperar selectivamente y ampliar fragmentos sin desplazar evidencias. Es una opción explícita que puede devolver notas de todo el ámbito. Consulta [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) antes de habilitarla.
 
+[Evaluación de cobertura y parada en Lab](AUDIT_COVERAGE.md) con 100 tareas de recuperación y un piloto local con Gemma, Qwen y MiniCPM. Ambos controles son opcionales.
+
 La [auditoría de generalización](AUDIT_GENERALIZATION.md) compara la nueva
 ruta opcional del host con Core, Selective, Adaptive e historial completo.
 En [integración del host](ADAPTIVE_CONTEXT.md#host-success-routing) se

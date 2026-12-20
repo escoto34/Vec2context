@@ -1,0 +1,1785 @@
+{
+  "base": "362fb98",
+  "scope": "Synthetic paired retrieval and local arithmetic replay. Milliseconds exclude generation.",
+  "ranking": {
+    "before": {
+      "docs": 24,
+      "queries": 29,
+      "backend": "hash",
+      "index_ms": 35.33923900067748,
+      "index_bytes": 139264,
+      "A": {
+        "recall": 0.4166666666666667,
+        "precision": 0.04166666666666667,
+        "mrr": 0.12204034391534391,
+        "ndcg": 0.18931497242034773,
+        "tokens": 1580,
+        "abstain": 0,
+        "extract": 0.041666666666666664,
+        "p50_ms": 0.06974999996600673,
+        "p95_ms": 0.10682699939934537,
+        "savings": 0.0
+      },
+      "B": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.16032300027291058,
+        "p95_ms": 0.33140300001832657,
+        "savings": 0.9258402444347447
+      },
+      "C": {
+        "recall": 0.8333333333333334,
+        "precision": 0.08333333333333334,
+        "mrr": 0.8125,
+        "ndcg": 0.8179554063988107,
+        "tokens": 59.58620689655172,
+        "abstain": 1,
+        "extract": 0.7916666666666666,
+        "p50_ms": 0.24893999943742529,
+        "p95_ms": 0.2991250003105961,
+        "savings": 0.9622872108249673
+      },
+      "D": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.343206000252394,
+        "p95_ms": 0.41976600005000364,
+        "savings": 0.9258402444347447
+      },
+      "E": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.378714000362379,
+        "p95_ms": 0.5034830001022783,
+        "savings": 0.9258402444347447
+      },
+      "F": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 70.89655172413794,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.36251999972591875,
+        "p95_ms": 0.42070200015587034,
+        "savings": 0.9551287647315583
+      },
+      "peak_MiB": 49.43359375
+    },
+    "after": {
+      "docs": 24,
+      "queries": 29,
+      "backend": "hash",
+      "index_ms": 43.46467799950915,
+      "index_bytes": 139264,
+      "A": {
+        "recall": 0.4166666666666667,
+        "precision": 0.04166666666666667,
+        "mrr": 0.12204034391534391,
+        "ndcg": 0.18931497242034773,
+        "tokens": 1580,
+        "abstain": 0,
+        "extract": 0.041666666666666664,
+        "p50_ms": 0.061267999626579694,
+        "p95_ms": 0.0930500000322354,
+        "savings": 0.0
+      },
+      "B": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.13932300043961732,
+        "p95_ms": 0.25168699994537747,
+        "savings": 0.9258402444347447
+      },
+      "C": {
+        "recall": 0.8333333333333334,
+        "precision": 0.08333333333333334,
+        "mrr": 0.8125,
+        "ndcg": 0.8179554063988107,
+        "tokens": 59.58620689655172,
+        "abstain": 1,
+        "extract": 0.7916666666666666,
+        "p50_ms": 0.23655799941479927,
+        "p95_ms": 0.3364450003573438,
+        "savings": 0.9622872108249673
+      },
+      "D": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.338030999955663,
+        "p95_ms": 0.42395599939482054,
+        "savings": 0.9258402444347447
+      },
+      "E": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 117.17241379310344,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.3714060003403574,
+        "p95_ms": 0.47778199950698763,
+        "savings": 0.9258402444347447
+      },
+      "F": {
+        "recall": 0.9166666666666666,
+        "precision": 0.09166666666666667,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "tokens": 70.89655172413794,
+        "abstain": 0.8,
+        "extract": 0.9166666666666666,
+        "p50_ms": 0.35373100035940297,
+        "p95_ms": 0.42870099969150033,
+        "savings": 0.9551287647315583
+      },
+      "peak_MiB": 49.27734375
+    }
+  },
+  "progressive": {
+    "before": {
+      "scope": "100 coding_lab fixtures + 20 L0 checks + 10 negative queries",
+      "arms": {
+        "core_single": {
+          "cases": 100,
+          "recall": 0.93,
+          "both_facts": 0.87,
+          "precision": 0.87,
+          "l0_retention": 1,
+          "abstention_rate": 0.7,
+          "mean_rounds": 1,
+          "mean_tokens": 211.12,
+          "p50_ms": 46.941609,
+          "p95_ms": 51.278085
+        },
+        "lab_single": {
+          "cases": 100,
+          "recall": 0.93,
+          "both_facts": 0.87,
+          "precision": 0.87,
+          "l0_retention": 1,
+          "abstention_rate": 0.7,
+          "mean_rounds": 1,
+          "mean_tokens": 222.45,
+          "p50_ms": 46.931231499999996,
+          "p95_ms": 53.087813
+        },
+        "progressive": {
+          "cases": 100,
+          "recall": 0.94,
+          "both_facts": 0.88,
+          "precision": 0.855,
+          "l0_retention": 1,
+          "abstention_rate": 0.8,
+          "mean_rounds": 1.15,
+          "mean_tokens": 217.14,
+          "p50_ms": 47.448618499999995,
+          "p95_ms": 53.312822
+        }
+      }
+    },
+    "after": {
+      "scope": "100 coding_lab fixtures + 20 L0 checks + 10 negative queries",
+      "arms": {
+        "core_single": {
+          "cases": 100,
+          "recall": 0.93,
+          "both_facts": 0.87,
+          "precision": 0.87,
+          "l0_retention": 1,
+          "abstention_rate": 0.7,
+          "mean_rounds": 1,
+          "mean_tokens": 211.12,
+          "p50_ms": 44.984572,
+          "p95_ms": 53.308993
+        },
+        "lab_single": {
+          "cases": 100,
+          "recall": 0.93,
+          "both_facts": 0.87,
+          "precision": 0.87,
+          "l0_retention": 1,
+          "abstention_rate": 0.7,
+          "mean_rounds": 1,
+          "mean_tokens": 222.45,
+          "p50_ms": 45.0398,
+          "p95_ms": 49.961377
+        },
+        "progressive": {
+          "cases": 100,
+          "recall": 0.94,
+          "both_facts": 0.88,
+          "precision": 0.855,
+          "l0_retention": 1,
+          "abstention_rate": 0.8,
+          "mean_rounds": 1.15,
+          "mean_tokens": 217.14,
+          "p50_ms": 45.304901,
+          "p95_ms": 52.230079
+        }
+      }
+    }
+  },
+  "paired": {
+    "model": null,
+    "lexical": false,
+    "replay": {
+      "standalone": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.109694,
+          "p95_ms": 0.414668,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.1077475,
+          "p95_ms": 0.130673,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.097873,
+          "p95_ms": 0.103962,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.102779,
+          "p95_ms": 0.115271,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        }
+      },
+      "split": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.161146,
+          "p95_ms": 0.180579,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.22203299999999998,
+          "p95_ms": 0.23691,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.16277750000000002,
+          "p95_ms": 0.176317,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.199539,
+          "p95_ms": 0.209609,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0
+        }
+      },
+      "exception": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.171711,
+          "p95_ms": 0.18929,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.214892,
+          "p95_ms": 0.230592,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.1707105,
+          "p95_ms": 0.179083,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.21419500000000002,
+          "p95_ms": 0.216765,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        }
+      },
+      "linked": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.1655945,
+          "p95_ms": 0.173546,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 3,
+          "tokens": 61,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.160321,
+          "p95_ms": 0.217038,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 3,
+          "tokens": 61,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.123053,
+          "p95_ms": 0.160553,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 2,
+          "tokens": 61,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.12843,
+          "p95_ms": 0.128555,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 2,
+          "tokens": 61,
+          "abstained": 0
+        }
+      }
+    },
+    "coding_lab": {
+      "baseline": {
+        "cases": 100,
+        "reasons": {
+          "sufficient": 90,
+          "no_new_evidence": 10
+        },
+        "p50_ms": 2.4073655,
+        "p95_ms": 49.477774,
+        "complete": 0.88,
+        "recall": 0.94,
+        "precision": 0.855,
+        "l0": 1,
+        "rounds": 1.15,
+        "calls": 1.15,
+        "tokens": 217.14,
+        "abstained": 0,
+        "negative_abstentions": 8,
+        "negative_cases": 10,
+        "gains": 0,
+        "losses": 0
+      },
+      "coverage": {
+        "cases": 100,
+        "reasons": {
+          "sufficient": 90,
+          "no_new_evidence": 10
+        },
+        "p50_ms": 2.2953095,
+        "p95_ms": 50.087029,
+        "complete": 0.88,
+        "recall": 0.94,
+        "precision": 0.855,
+        "l0": 1,
+        "rounds": 1.15,
+        "calls": 1.15,
+        "tokens": 217.14,
+        "abstained": 0,
+        "negative_abstentions": 8,
+        "negative_cases": 10,
+        "gains": 0,
+        "losses": 0
+      },
+      "stop": {
+        "cases": 100,
+        "reasons": {
+          "sufficient": 90,
+          "no_new_evidence": 10
+        },
+        "p50_ms": 2.548219,
+        "p95_ms": 48.574474,
+        "complete": 0.88,
+        "recall": 0.94,
+        "precision": 0.855,
+        "l0": 1,
+        "rounds": 1.15,
+        "calls": 1.15,
+        "tokens": 217.14,
+        "abstained": 0,
+        "negative_abstentions": 8,
+        "negative_cases": 10,
+        "gains": 0,
+        "losses": 0
+      },
+      "both": {
+        "cases": 100,
+        "reasons": {
+          "sufficient": 90,
+          "no_new_evidence": 10
+        },
+        "p50_ms": 2.2313725,
+        "p95_ms": 50.664227,
+        "complete": 0.88,
+        "recall": 0.94,
+        "precision": 0.855,
+        "l0": 1,
+        "rounds": 1.15,
+        "calls": 1.15,
+        "tokens": 217.14,
+        "abstained": 0,
+        "negative_abstentions": 8,
+        "negative_cases": 10,
+        "gains": 0,
+        "losses": 0
+      }
+    }
+  },
+  "rejected_lexical": {
+    "model": "gemma4:e4b",
+    "replay": {
+      "standalone": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.21469349999999998,
+          "p95_ms": 0.649133,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.16439900000000002,
+          "p95_ms": 0.245749,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.16338049999999998,
+          "p95_ms": 0.246699,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.1902725,
+          "p95_ms": 0.302229,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        }
+      },
+      "split": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.24297449999999998,
+          "p95_ms": 0.279367,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0,
+          "correct": 2,
+          "truncated": 0,
+          "input_tokens": 453,
+          "output_tokens": 11
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.28688199999999997,
+          "p95_ms": 0.383767,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 451,
+          "output_tokens": 12
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.2565695,
+          "p95_ms": 0.305696,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0,
+          "correct": 2,
+          "truncated": 0,
+          "input_tokens": 453,
+          "output_tokens": 11
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.3501365,
+          "p95_ms": 0.546358,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0,
+          "correct": 4,
+          "truncated": 0,
+          "input_tokens": 451,
+          "output_tokens": 12
+        }
+      },
+      "exception": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.2335045,
+          "p95_ms": 0.355405,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0,
+          "correct": 2,
+          "truncated": 0,
+          "input_tokens": 481,
+          "output_tokens": 12
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.2702875,
+          "p95_ms": 0.525257,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0,
+          "correct": 2,
+          "truncated": 0,
+          "input_tokens": 481,
+          "output_tokens": 12
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.20291199999999998,
+          "p95_ms": 0.238626,
+          "complete": 0,
+          "recall": 0.5,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 0,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "marginal_stop": 4
+          },
+          "p50_ms": 0.187891,
+          "p95_ms": 0.31186,
+          "complete": 0,
+          "recall": 0.5,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0,
+          "correct": 0,
+          "truncated": 0,
+          "input_tokens": 390,
+          "output_tokens": 12
+        }
+      }
+    }
+  },
+  "local": [
+    {
+      "model": "gemma4:e4b",
+      "lexical": false,
+      "replay": {
+        "standalone": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.182672,
+            "p95_ms": 0.407528,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 390,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.1773595,
+            "p95_ms": 0.201926,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 390,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.195424,
+            "p95_ms": 0.249584,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 390,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.172546,
+            "p95_ms": 0.185749,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 390,
+            "output_tokens": 12
+          }
+        },
+        "split": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.353089,
+            "p95_ms": 0.439249,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 453,
+            "output_tokens": 11
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.5160644999999999,
+            "p95_ms": 0.559055,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 451,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.23488350000000002,
+            "p95_ms": 0.305541,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 453,
+            "output_tokens": 11
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.3069505,
+            "p95_ms": 0.375295,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 451,
+            "output_tokens": 12
+          }
+        },
+        "exception": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.3095685,
+            "p95_ms": 0.437605,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 481,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.3006135,
+            "p95_ms": 0.397695,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 481,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.27695250000000005,
+            "p95_ms": 0.349882,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 481,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2740495,
+            "p95_ms": 0.355707,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 481,
+            "output_tokens": 12
+          }
+        },
+        "linked": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2294405,
+            "p95_ms": 0.42824,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 543,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.23665150000000001,
+            "p95_ms": 0.276352,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 543,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.1953115,
+            "p95_ms": 0.25983,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 543,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.1794425,
+            "p95_ms": 0.419346,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 4,
+            "truncated": 0,
+            "input_tokens": 543,
+            "output_tokens": 12
+          }
+        }
+      }
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "lexical": false,
+      "replay": {
+        "standalone": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.178229,
+            "p95_ms": 0.748283,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 387,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.176356,
+            "p95_ms": 0.188059,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 387,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.19362800000000002,
+            "p95_ms": 0.271942,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 387,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.22116199999999997,
+            "p95_ms": 0.302091,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 387,
+            "output_tokens": 12
+          }
+        },
+        "split": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.24681399999999998,
+            "p95_ms": 0.252075,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 455,
+            "output_tokens": 30
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.314475,
+            "p95_ms": 0.483664,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 453,
+            "output_tokens": 31
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.238792,
+            "p95_ms": 0.357846,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 455,
+            "output_tokens": 30
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.28813500000000003,
+            "p95_ms": 0.500681,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 453,
+            "output_tokens": 24
+          }
+        },
+        "exception": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.224649,
+            "p95_ms": 0.334023,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 483,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2588745,
+            "p95_ms": 0.272684,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 483,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2439405,
+            "p95_ms": 0.316334,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 483,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.28953249999999997,
+            "p95_ms": 0.315394,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 483,
+            "output_tokens": 12
+          }
+        },
+        "linked": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.23806,
+            "p95_ms": 0.341698,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 0,
+            "input_tokens": 545,
+            "output_tokens": 12
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.234999,
+            "p95_ms": 0.241233,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 0,
+            "input_tokens": 545,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.23138,
+            "p95_ms": 0.30591,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 0,
+            "input_tokens": 545,
+            "output_tokens": 12
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.1916925,
+            "p95_ms": 0.221109,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 0,
+            "input_tokens": 545,
+            "output_tokens": 12
+          }
+        }
+      }
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "lexical": false,
+      "replay": {
+        "standalone": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.264649,
+            "p95_ms": 0.456823,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 1,
+            "input_tokens": 423,
+            "output_tokens": 38
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.2108235,
+            "p95_ms": 0.319651,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 1,
+            "input_tokens": 423,
+            "output_tokens": 38
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.2627215,
+            "p95_ms": 0.94163,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 1,
+            "input_tokens": 423,
+            "output_tokens": 38
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "no_new_evidence": 4
+            },
+            "p50_ms": 0.2283745,
+            "p95_ms": 0.311892,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 27,
+            "abstained": 0,
+            "correct": 3,
+            "truncated": 1,
+            "input_tokens": 423,
+            "output_tokens": 38
+          }
+        },
+        "split": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.247431,
+            "p95_ms": 0.324104,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 489,
+            "output_tokens": 14
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2601115,
+            "p95_ms": 0.465831,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 489,
+            "output_tokens": 12
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2539445,
+            "p95_ms": 0.413035,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 41.25,
+            "abstained": 0,
+            "correct": 1,
+            "truncated": 0,
+            "input_tokens": 489,
+            "output_tokens": 14
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.3487285,
+            "p95_ms": 0.463127,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 40.25,
+            "abstained": 0,
+            "correct": 2,
+            "truncated": 0,
+            "input_tokens": 489,
+            "output_tokens": 12
+          }
+        },
+        "exception": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.225457,
+            "p95_ms": 0.237182,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 517,
+            "output_tokens": 16
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.3022015,
+            "p95_ms": 0.316072,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 517,
+            "output_tokens": 16
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.25703200000000004,
+            "p95_ms": 0.446007,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 517,
+            "output_tokens": 16
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2740805,
+            "p95_ms": 0.303149,
+            "complete": 0.5,
+            "recall": 0.75,
+            "precision": 0.75,
+            "rounds": 2,
+            "calls": 2,
+            "tokens": 54,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 517,
+            "output_tokens": 16
+          }
+        },
+        "linked": {
+          "baseline": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.270439,
+            "p95_ms": 0.367222,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 577,
+            "output_tokens": 16
+          },
+          "coverage": {
+            "cases": 4,
+            "reasons": {
+              "sufficient": 4
+            },
+            "p50_ms": 0.2202435,
+            "p95_ms": 0.2339,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 2,
+            "calls": 3,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 577,
+            "output_tokens": 16
+          },
+          "stop": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.289384,
+            "p95_ms": 0.307542,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 577,
+            "output_tokens": 14
+          },
+          "both": {
+            "cases": 4,
+            "reasons": {
+              "marginal_stop": 4
+            },
+            "p50_ms": 0.2354515,
+            "p95_ms": 0.340348,
+            "complete": 1,
+            "recall": 1.0,
+            "precision": 1.0,
+            "rounds": 1,
+            "calls": 2,
+            "tokens": 61,
+            "abstained": 0,
+            "correct": 0,
+            "truncated": 0,
+            "input_tokens": 577,
+            "output_tokens": 14
+          }
+        }
+      }
+    }
+  ]
+}

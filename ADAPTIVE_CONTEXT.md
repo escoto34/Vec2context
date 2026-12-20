@@ -131,3 +131,31 @@ registro. El historial completo también es información sin autoridad.
 Una revisión pendiente durante la búsqueda progresiva detiene la expansión.
 Si falla la consulta reformulada, la traza indica `search_failed` y se descarta
 el resultado parcial. Esto puede reducir la cobertura ante fallos intermitentes.
+
+### Cobertura y parada después de ampliar evidencia (Lab)
+
+Ambas opciones están desactivadas por defecto y solo se aplican si el host
+ejecuta recuperación progresiva. Para probarlas con el selector habitual,
+configura el proceso del host con las siguientes variables.
+
+```sh
+export VEC_ADAPTIVE_CONTEXT=selective
+export VEC_PROGRESSIVE_RETRIEVAL=on
+export VEC_PROGRESSIVE_COVERAGE=on
+export VEC_PROGRESSIVE_MARGINAL_STOP=on
+```
+
+- `VEC_PROGRESSIVE_COVERAGE` reordena candidatos prioritarios nuevos cuando
+  hay al menos tres y no caben juntos. Conserva primero L0, los resultados
+  prioritarios anteriores y el primer candidato del sondeo inicial. Prefiere
+  términos de consulta e identificadores aún no cubiertos por byte serializado.
+  Mantiene el orden original en empates y omite la heurística en rutas enlazadas.
+  No detecta excepciones semánticas ni certifica que estén todos los hechos.
+- `VEC_PROGRESSIVE_MARGINAL_STOP` repite el control de suficiencia si hubo
+  expansiones antes de reformular. Si ya no hay carencias, evita esa búsqueda
+  y registra `marginal_stop` en la traza. No calcula costes monetarios.
+
+Cambia cualquiera a `off` para revertirla por separado. En Python los argumentos
+booleanos `coverage` y `marginal_stop` de `progressive_retrieve` tienen precedencia
+sobre el entorno. No hay herramientas MCP nuevas ni llamadas a modelos en el
+código de recuperación. Consulta [la evaluación](AUDIT_COVERAGE.md).
