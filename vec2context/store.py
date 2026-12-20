@@ -18,7 +18,7 @@ from threading import Lock
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Annotated, Literal, TYPE_CHECKING
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, field_validator, model_validator
 
 if TYPE_CHECKING:
     from .dedup import Features
@@ -34,6 +34,28 @@ Level = Annotated[int, Field(ge=0, le=4)]
 Score = Annotated[float, Field(ge=0, le=1)]
 
 
+_VALIDITY_TIME = ContextVar("validity_time", default=None)
+
+
+def validity_clock():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def in_force(note):
+    if note.status != "active":
+        return False
+    if note.valid_from is None and note.valid_until is None:
+        return True
+    now = _VALIDITY_TIME.get() or validity_clock()
+    return ((note.valid_from is None or note.valid_from <= now)
+            and (note.valid_until is None or now < note.valid_until))
+
+
+def intersects(a, b):
+    return not ((a.valid_until and b.valid_from and a.valid_until <= b.valid_from)
+                or (b.valid_until and a.valid_from and b.valid_until <= a.valid_from))
+
+
 class Draft(Strict):
     title: Short
     content: str = Field(min_length=12, max_length=6000)
@@ -47,6 +69,30 @@ class Draft(Strict):
     importance: Score = 0.6
     validation: Literal["user", "verified", "inference", "hypothesis"] = "user"
     status: Literal["active", "obsolete", "superseded"] = "active"
+
+    # Omit absent bounds even in nested revisions to preserve legacy hashes and journals.
+    valid_from: str | None = Field(default=None, max_length=40, exclude_if=lambda v: v is None)
+    valid_until: str | None = Field(default=None, max_length=40, exclude_if=lambda v: v is None)
+
+    @field_validator("valid_from", "valid_until")
+    @classmethod
+    def utc_bound(cls, value):
+        if value is None:
+            return None
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])", value):
+            raise ValueError("Use ISO-8601 con segundos y zona horaria")
+        try:
+            return datetime.fromisoformat(value).astimezone(timezone.utc).isoformat()
+        except OverflowError as exc:
+            raise ValueError("Fecha fuera de rango UTC") from exc
+
+    @model_validator(mode="after")
+    def valid_interval(self):
+        if self.valid_from and self.valid_until and self.valid_from >= self.valid_until:
+            raise ValueError("Intervalo vacío o invertido")
+        if self.level == 4 and (self.valid_from or self.valid_until):
+            raise ValueError("Las habilidades publicadas no admiten intervalos")
+        return self
 
 
 class Revision(Draft):
@@ -198,6 +244,10 @@ class _Documents(MutableMapping):
 
 
 class _Snapshot(dict):
+    def __init__(self):
+        super().__init__()
+        self.timed = {}
+
     watch = None
     size = 0
     limits = None
@@ -423,6 +473,7 @@ class Vault:
             self._cache = _Snapshot()
             # Only the opt-in writer needs to retain signatures beyond the cache limit.
             self._uncached_signatures = {} if os.getenv("VEC_TRACK_USAGE") == "sidecar" else None
+            instant = _VALIDITY_TIME.set(validity_clock())
             try:
                 from .journal import recover
 
@@ -497,6 +548,9 @@ class Vault:
                     if (changes is not None and not rebuild and stamp is not None
                             and stamp == _index_stamp(path, self.index.fingerprint)):
                         keys = {name[:-3] for name in changes if name.endswith(".md")}
+                        # Time can cross either bound without a filesystem event.
+                        keys.update(key for key, visible in self._cache.timed.items()
+                                    if key not in keys and visible != in_force(self._read(key)))
                         if keys:
                             self.sync(keys, cached=True)
                     else:
@@ -512,6 +566,7 @@ class Vault:
                 if enabled:
                     _publish_snapshot(scope, self._cache)
             finally:
+                _VALIDITY_TIME.reset(instant)
                 self._source_hashes = None
                 self._cache = _Snapshot()
 
@@ -634,9 +689,13 @@ class Vault:
         fingerprint = self.index.fingerprint
         excluded = {"history", "uses", "accessed", "conflicts"}
         for key, d in docs:
+            visible = d is not None and in_force(d)
+            if d is not None and (d.valid_from or d.valid_until):
+                self._cache.timed[key] = visible
+            elif self._cache.timed:
+                self._cache.timed.pop(key, None)
             if (
-                d is None
-                or d.status != "active"
+                not visible
                 or d.confidence < 0.5
                 or d.validation == "hypothesis"
             ):

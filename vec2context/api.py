@@ -12,6 +12,8 @@ from pathlib import Path
 from pydantic import Field
 from .store import (
     Strict,
+    in_force,
+    intersects,
     Short,
     Id,
     Level,
@@ -116,6 +118,8 @@ class Item(Strict):
     source: str | None = None
     evidence: list[str] | None = None
     updated: str | None = None
+    valid_from: str | None = None
+    valid_until: str | None = None
     validation: str | None = None
     status: str | None = None
     relations: list[str] | None = None
@@ -158,10 +162,10 @@ TOOLS = {
     ),
     "memory_update": (
         Change,
-        "Replace complete fields using current version. Inactive notes require explicit status. Requires confirmation.",
+        "Replace complete fields using current version. Inactive notes require explicit status. Omitted validity bounds persist, null clears. Requires confirmation.",
     ),
     "memory_delete": (Key, "Erase one record and history. Requires confirmation."),
-    "memory_evidence": (EvidenceVersion, "Get evidence, version or recorded state at an ISO-8601 timestamp; default latest."),
+    "memory_evidence": (EvidenceVersion, "Get evidence and validity bounds by version or recorded time (at). Defaults to latest."),
     "memory_conflicts": (
         Strict,
         "List title collisions and incompatible policy values.",
@@ -317,7 +321,7 @@ def save_checkpoint(v, a):
 
 
 def resume_checkpoint(v, a, d):
-    if d.level != 1 or d.status != "active" or d.validation == "hypothesis" or d.confidence < 0.5:
+    if d.level != 1 or not in_force(d) or d.validation == "hypothesis" or d.confidence < 0.5:
         raise ValueError("Checkpoint no vigente")
     checkpoint = dict(**card(d), content=d.content, validation=d.validation, relations=d.relations)
     handle = dict(id=d.id, level=1, version=d.version, status=d.status)
@@ -327,7 +331,7 @@ def resume_checkpoint(v, a, d):
         return reply("Presupuesto insuficiente para el checkpoint", ok=False)
     # Reserve the exact checkpoint first, but return critical rules ahead of it.
     critical = sorted((note for note in v._records()
-                       if note.level == 0 and note.status == "active"
+                       if note.level == 0 and in_force(note)
                        and note.validation != "hypothesis" and note.confidence >= 0.5),
                       key=lambda note: (note.updated, note.id), reverse=True)
     rows = []
@@ -386,6 +390,20 @@ def read_page(d, a, review=None):
     return best
 
 
+def _past(note, revision):
+    fields = revision.model_dump()
+    fields.update(valid_from=revision.valid_from, valid_until=revision.valid_until)
+    return note.model_copy(update=fields)
+
+
+def _changes(change):
+    fields = change.model_dump(exclude={"id", "version"})
+    for name in ("valid_from", "valid_until"):
+        if name in change.model_fields_set:
+            fields[name] = getattr(change, name)
+    return fields
+
+
 def _historical_record(note, at):
     """Recorded state at a timezone-aware timestamp, not proof of actual truth."""
     def parse(value):
@@ -408,7 +426,7 @@ def _historical_record(note, at):
         raise ValueError("No hay revisión registrada para esa fecha")
     if selected is note:
         return note
-    return note.model_copy(update=selected.model_dump())
+    return _past(note, selected)
 
 
 def _backup_chunks(docs):
@@ -439,7 +457,7 @@ def execute(v, t, a, confirmed):
             r = next((x for x in d.history if x.version == a.version), None)
             if not r:
                 raise ValueError("Versión desconocida")
-            selected = d.model_copy(update=r.model_dump())
+            selected = _past(d, r)
         else:
             selected = d
     if t == "context_resume":
@@ -476,6 +494,8 @@ def execute(v, t, a, confirmed):
                 for old in docs if old.status == "active"
             )
         for old, old_title, policy in peers:
+            if not intersects(a, old):
+                continue
             previous = (policy if indexed else claim(old)) if (
                 incoming or old_title == matcher.title
             ) else None
@@ -516,7 +536,7 @@ def execute(v, t, a, confirmed):
         if d.version != a.version or 4 in (a.level, d.level):
             raise ValueError("Versión obsoleta o skill protegida")
         return reply(
-            "Actualizado", [card(revise(v, d, a.model_dump(exclude={"id", "version"})))]
+            "Actualizado", [card(revise(v, d, _changes(a)))]
         )
     if t == "memory_delete":
         require(confirmed)
@@ -542,6 +562,7 @@ def execute(v, t, a, confirmed):
                     source=selected.source,
                     evidence=selected.evidence,
                     updated=selected.updated,
+                    valid_from=selected.valid_from, valid_until=selected.valid_until,
                     validation=selected.validation,
                     relations=selected.relations,
                     content=selected.content,
@@ -549,7 +570,7 @@ def execute(v, t, a, confirmed):
             ],
         )
     if t == "memory_get":
-        if d.status != "active":
+        if not in_force(d):
             return reply("Memoria inactiva; consulte memory_evidence para el historial", ok=False)
         if a.version is not None and a.version != d.version:
             raise ValueError("Versión obsoleta; reinicie la lectura")
@@ -592,7 +613,7 @@ def execute(v, t, a, confirmed):
                 d
                 for d in docs
                 if (d.level == 0 or (not a.query and d.level == 1))
-                and d.status == "active"
+                and in_force(d)
                 and d.validation != "hypothesis"
                 and d.confidence >= 0.5
                 and a.level in (None, d.level)
@@ -686,11 +707,11 @@ def execute(v, t, a, confirmed):
                 or x.version != a.primary.version
                 or y.version != a.secondary_version
                 or 4 in (x.level, y.level, a.primary.level)
-                or x.status != "active" or y.status != "active"
-                or a.primary.status != "active"
+                or not in_force(x) or not in_force(y)
+                or not in_force(a.primary)
             ):
                 raise ValueError("IDs, versiones o estado incompatibles")
-            merged = a.primary.model_dump(exclude={"id", "version"})
+            merged = _changes(a.primary)
             merged["relations"] = list(dict.fromkeys([y.id, *merged["relations"]]))
             merged["evidence"] = list(
                 dict.fromkeys([*merged["evidence"], x.source, y.source])
@@ -712,13 +733,13 @@ def execute(v, t, a, confirmed):
         candidates = [
             dict(**card(x), count=x.conflicts)
             for x in docs
-            if x.conflicts and x.status == "active"
+            if x.conflicts and in_force(x)
         ]
         seen = {}
         policies = {}
         titles = defaultdict(dict)
         for x in docs:
-            if x.status != "active":
+            if not in_force(x):
                 continue
             policy = claim(x)
             peers = titles[normalized(x.title)]
@@ -874,6 +895,13 @@ def _call(tool, args, confirmed=False, grant=False):
                 # The reviewed backup bytes are part of an import authorization.
                 # A file replacement must not inherit an earlier grant.
                 binding = [tool, a.model_dump(), state]
+                change = a.primary if isinstance(a, Merge) else a
+                if isinstance(change, Change):
+                    # Bind explicit null separately from omitted (preserved) bounds.
+                    payload = binding[1]["primary"] if isinstance(a, Merge) else binding[1]
+                    for name in ("valid_from", "valid_until"):
+                        if name in change.model_fields_set:
+                            payload[name] = getattr(change, name)
                 if reactivating:
                     # Old grants normalized an omitted status to active.
                     binding.append("explicit-reactivation-v1")

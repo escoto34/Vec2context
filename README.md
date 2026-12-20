@@ -78,6 +78,28 @@ Con `VEC_EVIDENCE_POLICY=strict`, cada experiencia de una habilidad requiere un 
 
 El host Python puede activar el [conteo local del historial](ADAPTIVE_CONTEXT.md#contador-local-de-historial-lab) en Lab si dispone del tokenizador y la plantilla exactos del cliente.
 
+### Vigencia de memorias (Lab)
+
+En CLI y MCP estándar o avanzado puedes añadir `valid_from` y `valid_until`
+a una regla, checkpoint, hecho o episodio. Omitir ambos mantiene el comportamiento
+anterior. Por ejemplo, para una regla temporal de despliegue en una bóveda de prueba
+
+```bash
+vec2context memory_store '{"title":"Ventana de despliegue","content":"Verificar la réplica antes del despliegue.","source":"manual","evidence":["plan revisado"],"valid_from":"2030-01-01T00:00:00Z","valid_until":"2030-02-01T00:00:00Z"}'
+```
+
+El inicio se incluye y el final se excluye. Usa segundos y zona horaria explícita.
+Al editar o fusionar, omitir un límite lo conserva. Enviar `null` lo elimina.
+`memory_evidence` permite revisar fechas y versiones fuera de vigencia. El campo
+`at` selecciona la versión registrada en ese instante. La vigencia se evalúa
+con el reloj del host al abrir la bóveda. Una corrección del reloj puede cambiar
+qué notas aparecen. No uses fechas como control de acceso.
+
+Antes de guardar intervalos actualiza todos los clientes que abren la misma
+bóveda. Las versiones anteriores rechazan campos desconocidos. Para volver a
+una versión antigua conserva una copia previa, pues el historial también
+guarda las fechas. [Resultados y limitaciones](AUDIT_GENERALIZATION.md#intervalos-de-vigencia).
+
 ### Diagnóstico local (Lab)
 
 Ejecuta `vec2context doctor` con el mismo entorno del servidor. Para simular

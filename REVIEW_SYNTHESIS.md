@@ -17,7 +17,7 @@ I ya tiene [diagnóstico local](README.md#diagnóstico-local-lab) con pruebas de
 
 E incluye [93 mediciones locales y reproducción de conteos de historial](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial). Queda validar el conteo previo con las plantillas y telemetría de clientes reales.
 
-K incluye [consolidación temporal](AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Siguen abiertos los intervalos de validez de negocio independientes de la fecha de registro y las excepciones por ámbito.
+K incluye [consolidación temporal](AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Los [intervalos de vigencia](AUDIT_GENERALIZATION.md#intervalos-de-vigencia) están en Lab. Siguen abiertas las excepciones por ámbito y la consolidación semántica.
 
 ## Orden de trabajo y condiciones de aceptación
 

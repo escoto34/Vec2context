@@ -3,7 +3,7 @@
 from collections import deque
 
 from .retrieval import tokens
-from .store import dump
+from .store import in_force, dump
 
 
 def expand(docs, rows, *, depth, limit, budget, level=None):
@@ -47,5 +47,5 @@ def expand(docs, rows, *, depth, limit, budget, level=None):
 
 
 def _eligible(note, level):
-    return (note is not None and note.status == "active" and note.confidence >= 0.5
+    return (note is not None and in_force(note) and note.confidence >= 0.5
             and note.validation != "hypothesis" and level in (None, note.level))

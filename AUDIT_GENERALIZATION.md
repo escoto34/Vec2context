@@ -416,3 +416,41 @@ conflicto en `python -m benchmarks.journal`.
 
 El instante registrado describe una revisión local. Una regla puede entrar en
 vigor en otra fecha. Los intervalos de vigencia independientes siguen pendientes.
+
+## Intervalos de vigencia
+
+Base `fe3be94`. Las fechas opcionales de L0–L3 se guardan en Markdown y se
+normalizan a UTC. Las revisiones sin límites conservan su representación.
+Una operación usa un único instante tras tomar el bloqueo. Se excluyen del
+índice las notas futuras y vencidas al abrir la bóveda con índice. También se
+comprueba la vigencia en lecturas sin índice, reglas críticas, checkpoints,
+relaciones, conflictos, fusiones y selección de fuentes para habilidades.
+Dos reglas con intervalos contiguos pueden compartir título. Las habilidades
+publicadas fuera del servidor no se retiran automáticamente.
+
+Con el extra events y el mismo archivo de pruebas, pasaron 5/14 en la base
+(la base rechazaba todos los campos nuevos, incluidos los inválidos) y 14/14
+con el cambio. El conjunto ampliado con eventos y manifiesto pasó 77/77.
+Se usaron datos sintéticos, incluyendo retroceso de reloj, etiquetas horarias,
+actualización autorizada, exportación, restauración y reconstrucción.
+
+El primer prototipo consultó 3000 veces el manifiesto en 15 aperturas de 200
+notas temporales sin cambios. La mediana pasó de 1,97 a 0,56 ms al comprobar
+en RAM si cambió la vigencia. El control reproducible fuerza las consultas
+adicionales sobre el código actual. Midió 2,44 frente a 0,66 ms y 3000 frente
+a cero consultas individuales al manifiesto. Aún se comparan los intervalos
+de todas las notas temporales en cada apertura incremental. Faltan pruebas
+con caducidad simultánea y bóvedas grandes.
+
+```bash
+uv sync --locked --extra dense --extra events
+.venv/bin/python -m benchmarks.validity
+VEC_FS_EVENTS=1 VEC_INDEX_MANIFEST=1 .venv/bin/pytest -q tests/test_validity.py tests/test_events.py tests/test_record_cache.py tests/test_journal.py tests/test_usage.py
+```
+
+En `benchmarks/run.py` con hash, 24 documentos sin fechas y 29 consultas,
+las seis variantes conservaron métricas de calidad y tokens. En una corrida
+por versión, p95 en ms pasó de 0,149 a 0,111 (A), 0,295 a 0,350 (B), 0,588
+a 0,282 (C), 0,631 a 0,441 (D), 0,551 a 0,800 (E) y 0,490 a 0,543 (F).
+Las diferencias puntuales incluyen aumentos y descensos y no permiten atribuir
+un cambio de velocidad al tratamiento de fechas.

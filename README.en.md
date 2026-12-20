@@ -24,3 +24,11 @@ skill_discover groups verified tagged records. Use vec-distill to generalize two
 Stop older clients before upgrading from 0.1. Run memory_stats with the same project and model variables to migrate SQLite. E5 automatically reindexes long notes using overlapping windows, which may take minutes. Default vectors use signed lexical hashing. To enable multilingual CPU embeddings run ./scripts/install.sh dense and python benchmarks/fetch.py e5 ~/.cache/vec-e5 then set VEC_E5_DIR to the absolute model directory in every launcher. See [benchmarks](BENCHMARKS.md) for tradeoffs and measured limits. Index reconciliation and exact cosine search scale linearly. Run uv sync --locked --extra dense followed by .venv/bin/pytest and .venv/bin/ruff check . for development. The E5 test needs the model directory. Run scripts/uninstall.sh to remove an installer-created environment. It preserves user data and client settings.
 
 Adaptive context assembly is opt-in. See [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) for privacy, budgets, host integration and the experimental coding arm.
+
+### Optional validity intervals (Lab)
+
+For L0–L3 records, the CLI and standard or advanced MCP profiles accept
+`valid_from` (inclusive) and `valid_until` (exclusive) with seconds and an
+explicit UTC offset. Omitted bounds survive updates. Explicit null removes
+a bound. Historical review via `memory_evidence` remains available. Upgrade
+all readers before use and retain a pre-upgrade backup for downgrade.

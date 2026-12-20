@@ -10,7 +10,7 @@ import os
 from .budget import HEADROOM, OVERHEAD, cost
 from .policy_config import option
 from .retrieval import tokens
-from .store import dump, screen
+from .store import in_force, dump, screen
 
 _MAX_HISTORY = 256
 _MAX_HISTORY_BYTES = 256 * 1024
@@ -35,7 +35,7 @@ def full_scope(vault, query):
         return None
     notes = sorted(
         (d for d in vault._records()
-         if d.level < 4 and d.status == "active" and d.confidence >= 0.5
+         if d.level < 4 and in_force(d) and d.confidence >= 0.5
          and d.validation != "hypothesis" and query.level in (None, d.level)),
         key=lambda d: (d.level != 0, d.created, d.id),
     )
@@ -70,7 +70,7 @@ def enrich(vault, rows, budget):
         if "summary" not in row or "content" in row:
             continue
         note = vault._read(row["id"])
-        if note is None or note.status != "active":
+        if note is None or not in_force(note):
             continue
         candidate = dict(row, content=note.content, source=note.source,
                          validation=note.validation, version=note.version,

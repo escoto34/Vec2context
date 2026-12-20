@@ -18,7 +18,7 @@ import time
 import tomllib
 import sys
 
-from .store import Draft, Vault, atomic, dump, unique_object
+from .store import in_force, Draft, Vault, atomic, dump, unique_object
 from .conflicts import claim
 from .policy_config import option
 
@@ -220,7 +220,7 @@ def bind(vault, key, relative, *, ttl=7 * 86400, now=None, selector=None, format
     if not _ID.fullmatch(key) or type(ttl) is not int or not 1 <= ttl <= 365 * 86400:
         raise ValueError("Invalid ID or validity period")
     note = vault.docs.get(key)
-    if note is None or note.status != "active" or note.validation == "hypothesis":
+    if note is None or not in_force(note) or note.validation == "hypothesis":
         raise ValueError("Only an active reviewed record can be anchored")
     root = _root(vault)
     parts = _path_parts(relative)
@@ -262,7 +262,7 @@ def _disputed(notes, candidates):
     values = {scope: set() for scope in scopes}
     if scopes:
         for note in notes:
-            value = claim(note) if note.confidence >= 0.5 else None
+            value = claim(note) if note.confidence >= 0.5 and in_force(note) else None
             if value and value[0] in values:
                 values[value[0]].add(value[1])
     return {key for key, value in selected.items() if value and len(values[value[0]]) > 1}
@@ -294,7 +294,7 @@ class Review:
             self.entries = None
 
     def state(self, note):
-        if note.status != "active" or note.validation == "hypothesis":
+        if not in_force(note) or note.validation == "hypothesis":
             return "inactive"
         if note.id in self.disputed:
             return "disputed"
@@ -350,7 +350,7 @@ def skill_groups(vault, ids=None, *, review=None):
     buckets = {}
     for note in notes:
         if (note.level in (2, 3) and note.validation == "verified"
-                and note.status == "active" and note.confidence >= 0.7):
+                and in_force(note) and note.confidence >= 0.7):
             for tag in set(note.tags):
                 buckets.setdefault(tag, []).append(note)
     groups = {tag: group for tag, group in buckets.items()

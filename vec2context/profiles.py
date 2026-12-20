@@ -109,6 +109,9 @@ class ToolSurface:
             if self._full_output is None:
                 self._full_output = Result.model_json_schema()
             schema = deepcopy(self._full_output)
+            if name != "memory_evidence":
+                item = schema["$defs"]["Item"]["properties"]
+                del item["valid_from"], item["valid_until"]
             fields = schema["properties"]
             if name not in {"context_retrieve", "context_resume"}:
                 del fields["priority_complete"]
