@@ -111,7 +111,7 @@ class ToolSurface:
             schema = deepcopy(self._full_output)
             if name != "memory_evidence":
                 item = schema["$defs"]["Item"]["properties"]
-                del item["valid_from"], item["valid_until"]
+                del item["valid_from"], item["valid_until"], item["scope"]
             fields = schema["properties"]
             if name not in {"context_retrieve", "context_resume"}:
                 del fields["priority_complete"]

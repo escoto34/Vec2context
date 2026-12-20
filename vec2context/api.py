@@ -33,6 +33,7 @@ from .store import (
 )
 from .retrieval import tokens, terms, estimate
 from .conflicts import claim
+from .scope import effective_scope_str, scopes_conflict
 from .dedup import CandidateIndex, Features, normalized, prefix
 from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
 from . import telemetry, evidence_policy, orchestrator
@@ -120,6 +121,7 @@ class Item(Strict):
     updated: str | None = None
     valid_from: str | None = None
     valid_until: str | None = None
+    scope: str | None = None
     validation: str | None = None
     status: str | None = None
     relations: list[str] | None = None
@@ -162,7 +164,7 @@ TOOLS = {
     ),
     "memory_update": (
         Change,
-        "Replace complete fields using current version. Inactive notes require explicit status. Omitted validity bounds persist, null clears. Requires confirmation.",
+        "Replace complete fields using current version. Inactive notes require explicit status. Omitted validity bounds and scope persist, null clears. Requires confirmation.",
     ),
     "memory_delete": (Key, "Erase one record and history. Requires confirmation."),
     "memory_evidence": (EvidenceVersion, "Get evidence and validity bounds by version or recorded time (at). Defaults to latest."),
@@ -212,8 +214,23 @@ def environment(policy):
     return policy[0][2] if policy else ""
 
 
+def note_scope(note, policy):
+    if policy and policy[0][2]:
+        return policy[0][2]
+    return effective_scope_str(getattr(note, "scope", None))
+
+
 def overlap(left, right):
     return not left or not right or left == right
+
+
+def _title_conflict(left_note, left_policy, right_note, right_policy):
+    left_explicit = getattr(left_note, "scope", None) is not None
+    right_explicit = getattr(right_note, "scope", None) is not None
+    if left_explicit or right_explicit:
+        return scopes_conflict(note_scope(left_note, left_policy) or None,
+                               note_scope(right_note, right_policy) or None)
+    return overlap(environment(left_policy), environment(right_policy))
 
 
 class _DuplicateMatcher:
@@ -392,13 +409,14 @@ def read_page(d, a, review=None):
 
 def _past(note, revision):
     fields = revision.model_dump()
-    fields.update(valid_from=revision.valid_from, valid_until=revision.valid_until)
+    fields.update(valid_from=revision.valid_from, valid_until=revision.valid_until,
+                  scope=revision.scope)
     return note.model_copy(update=fields)
 
 
 def _changes(change):
     fields = change.model_dump(exclude={"id", "version"})
-    for name in ("valid_from", "valid_until"):
+    for name in ("valid_from", "valid_until", "scope"):
         if name in change.model_fields_set:
             fields[name] = getattr(change, name)
     return fields
@@ -509,7 +527,7 @@ def execute(v, t, a, confirmed):
                 return reply("Posible duplicado, revise evidencia", [card(old)], False)
             if mismatch or (
                 old_title == matcher.title
-                and overlap(environment(incoming), environment(previous))
+                and _title_conflict(a, incoming, old, previous)
             ):
                 v.audit("conflict", old.id)
                 v.save(old.model_copy(update={"conflicts": old.conflicts + 1}))
@@ -563,6 +581,7 @@ def execute(v, t, a, confirmed):
                     evidence=selected.evidence,
                     updated=selected.updated,
                     valid_from=selected.valid_from, valid_until=selected.valid_until,
+                    scope=selected.scope,
                     validation=selected.validation,
                     relations=selected.relations,
                     content=selected.content,
@@ -743,11 +762,13 @@ def execute(v, t, a, confirmed):
                 continue
             policy = claim(x)
             peers = titles[normalized(x.title)]
-            env = environment(policy)
+            env = note_scope(x, policy)
             peer = next(
-                (key for other, key in peers.items() if overlap(env, other)), None
+                (key for other, (other_note, other_policy) in peers.items()
+                 if _title_conflict(x, policy, other_note, other_policy)
+                 for key in (other_note.id,)), None
             )
-            peers[env] = x.id
+            peers[env] = (x, policy)
             if policy:
                 scope, value = policy
                 prior, other_id = policies.setdefault(scope, (value, x.id))
@@ -899,7 +920,7 @@ def _call(tool, args, confirmed=False, grant=False):
                 if isinstance(change, Change):
                     # Bind explicit null separately from omitted (preserved) bounds.
                     payload = binding[1]["primary"] if isinstance(a, Merge) else binding[1]
-                    for name in ("valid_from", "valid_until"):
+                    for name in ("valid_from", "valid_until", "scope"):
                         if name in change.model_fields_set:
                             payload[name] = getattr(change, name)
                 if reactivating:

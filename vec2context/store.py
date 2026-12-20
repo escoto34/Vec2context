@@ -73,6 +73,16 @@ class Draft(Strict):
     # Omit absent bounds even in nested revisions to preserve legacy hashes and journals.
     valid_from: str | None = Field(default=None, max_length=40, exclude_if=lambda v: v is None)
     valid_until: str | None = Field(default=None, max_length=40, exclude_if=lambda v: v is None)
+    scope: str | None = Field(default=None, max_length=120, exclude_if=lambda v: v is None)
+
+    @field_validator("scope")
+    @classmethod
+    def canonical_scope(cls, value):
+        if value is None:
+            return None
+        from .scope import normalize_scope
+
+        return normalize_scope(value)
 
     @field_validator("valid_from", "valid_until")
     @classmethod
@@ -92,6 +102,8 @@ class Draft(Strict):
             raise ValueError("Intervalo vacío o invertido")
         if self.level == 4 and (self.valid_from or self.valid_until):
             raise ValueError("Las habilidades publicadas no admiten intervalos")
+        if self.level == 4 and self.scope:
+            raise ValueError("Las habilidades publicadas no admiten ámbito semántico")
         return self
 
 

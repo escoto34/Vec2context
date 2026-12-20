@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from .scope import effective_scope_str, parse_scope
 from .store import Draft
 
 Scope = tuple[str, tuple[str, ...], str]
@@ -84,6 +85,10 @@ def claim(d: Draft) -> Claim | None:
     if len(environments) > 1:
         return None
     env = next(iter(environments), "")
+    parsed_scope = parse_scope(d.scope)
+    if "env" in parsed_scope and env and parsed_scope["env"] != env:
+        return None
+    scope_key = effective_scope_str(d.scope, env)
     ignore = _FILLER | _ENV | {attr, "enabled", "disabled"}
     if attr == "port":
         ignore.add("tcp")
@@ -118,4 +123,4 @@ def claim(d: Draft) -> Claim | None:
         subject.update(resources)
     if not subject and attr in {"port", "timeout"}:
         return None
-    return (attr, tuple(sorted(subject)), env), values.pop()
+    return (attr, tuple(sorted(subject)), scope_key), values.pop()
