@@ -44,6 +44,10 @@ haciendo una escritura atómica. Las aperturas pueden resultar más lentas si
 hay muchos contadores. Consulta las [mediciones y límites](AUDIT_USAGE.md)
 antes de activarlo. El modo predeterminado sigue siendo `1` (Markdown).
 
+Para aperturas sin caché, `VEC_INDEX_MANIFEST=1` (Lab) reutiliza huellas en
+SQLite y sigue validando Markdown. Consulta [costes e interacciones](AUDIT_MANIFEST.md)
+y el [protocolo de reevaluación final](LAB_RECHECK.md).
+
 ### Actualizar desde 0.1
 
 Detén los servidores anteriores y actualiza todos los clientes del ámbito. La primera apertura migra SQLite automáticamente. Para preparar una bóveda grande con E5 antes de iniciar clientes, ejecuta `vec2context memory_stats` con el mismo VEC_PROJECT y VEC_E5_DIR. El cálculo de fragmentos solapados puede tardar varios minutos. No se modifican los Markdown durante la migración.

@@ -1,0 +1,58 @@
+# Reevaluación final de Lab
+
+**Pendiente.** Ejecutar al terminar las propuestas restantes de
+[la revisión](REVIEW_SYNTHESIS.md), antes de decidir qué promover o retirar.
+Una función desactivada por defecto conserva su prueba y su hipótesis.
+Registrar aquí cada nueva opción, su debilidad y el cambio que podría corregirla.
+El piloto de almacenamiento sirve para validar el método y debe repetirse entonces.
+
+## Matriz que se debe repetir
+
+| Componentes | Debilidad a volver a medir | Interacción y controles |
+|---|---|---|
+| Contadores auxiliares | Apertura con muchos archivos y coste de escritura | Markdown y seguimiento apagado frente a auxiliares, sin eventos y con ellos, con manifiesto y sin él. Repetir con historiales largos y bóvedas frías. |
+| Manifiesto, caché de registros y caché grande | RAM, tamaño de SQLite, escrituras de metadatos y arranque | Alternar caché y eventos. Forzar pérdida de eventos, edición conservando mtime, borrado, reemplazo y reconstrucción. Medir también por encima de los límites de caché. |
+| Duplicados, búsqueda temática, MMR, intención y expansión | Pérdida de excepciones y contaminación temática | Comparar búsqueda base, cada filtro y combinaciones con vigencia y verificación. Incluir cambios de tema y contradicciones. |
+| Exacta, HNSW, cuantización, E5 y ventanas | Pérdida de recall, carga inicial y uso de RAM | Medir con índice frío y reutilizado, candidatos filtrados y copias reconstruidas. Separar costes de indexar y consultar. |
+| Cobertura, parada, progresiva y relaciones | Una excepción puede reutilizar los términos de la regla | Repetir las cuatro variantes, variar profundidad de 0 a 3 y probar las nuevas señales de vigencia. Conservar la parada léxica rechazada como control de laboratorio, fuera del host. |
+| Historial, selección adaptativa, formatos, perfiles y selectores | Generalización, truncamiento, sobreajuste y fallos de herramientas | Cruzar formatos con familias de modelos y presupuestos. Evaluar reglas, logística, árboles, GBDT, bandit y Pareto en proyectos reservados separados del ajuste. |
+| Telemetría, reservas dinámicas, compactación, aislamiento y hooks | Contabilidad, reintentos y recuperación de L0 | Ventanas vacías, parciales, saturadas y desbordadas, telemetría caducada y sesiones simultáneas. Repetir las pruebas de integración con clientes disponibles. |
+
+## Ejecución reproducible
+
+Preparar un entorno de evaluación con `uv sync --locked --extra dense --extra events`
+en Linux. El bloque ANN usa CatBoost 1.2.8, como el workflow opcional. Usar solo
+pesos locales verificados y modelos ya instalados. Ejecutar desde la raíz.
+
+```sh
+export VEC_HOME="$(mktemp -d)"
+.venv/bin/pytest -q
+.venv/bin/python -m benchmarks.lab_recheck > "$VEC_HOME/checks.json"
+```
+
+Se puede seleccionar una o varias familias con `--suite storage`, `--suite context`,
+`--suite retrieval` o `--suite ann`. Añadir `--e5 RUTA_LOCAL` para ventanas y repetir
+`--model ETIQUETA_LOCAL` para cada piloto Ollama. El programa separa las bóvedas y
+elimina las variables VEC heredadas. Registra por separado las pruebas medidas,
+pendientes, bloqueadas y fallidas. La falta de un requisito solicitado o un fallo
+devuelve un código de error después de ejecutar las demás pruebas.
+
+El programa agrupa bancos existentes. La matriz incluye además pruebas que deben
+ejecutarse por separado, especialmente sesiones largas, nuevas combinaciones y
+proyectos reservados. Un informe con resultados pendientes no cierra la fase.
+Revisar la lista de controles del código al finalizar para incluir opciones nuevas.
+
+## Cómo decidir
+
+1. Fijar el commit, versiones, equipo, presupuestos, semillas y evaluadores antes de medir.
+   Repetir el control original en el mismo equipo. No ajustar con las tareas reservadas.
+2. Comparar control, A, B y A+B. Para una métrica determinada, calcular la interacción
+   como `(A+B − B) − (A − control)`. Medir si A sigue aportando valor cuando B está activo.
+   Repetir la prueba quitando una función a la vez de la configuración completa.
+3. Reportar tareas correctas, excepciones perdidas, abstención, aislamiento,
+   tokens por éxito, latencia p50/p95/p99, RAM, almacenamiento y variación entre
+   proyectos. Distinguir inferencia real de recuperación y costes estimados.
+4. Exigir integridad y privacidad. Una pérdida de reglas críticas impide la promoción.
+   Si una función solo mejora en combinación, estudiar una activación conjunta
+   reversible. Si falta evidencia, mantenerla en Lab. Registrar la decisión por
+   componente y enlazar los datos del nuevo commit.
