@@ -162,6 +162,7 @@ class _CachedNote:
     record: Record
     index_hash: tuple[str, str] | None = None
     duplicate: "Features | None" = None
+    usage: tuple[tuple[int, ...], Record] | None = None
 
 
 def _signature(info):
@@ -253,6 +254,7 @@ class Vault:
         self._dirty: set[str] = set()
         self._cache = _Snapshot()
         self._warm = False
+        self._uncached_signatures = None
 
     def _records(self):
         """Read-only internal iteration. Do not return these objects to callers."""
@@ -280,6 +282,71 @@ class Vault:
         self._dirty.add(d.id)
         self._forget(d.id)
 
+    def _usage_signature(self, key):
+        note = self._cache.get(key)
+        if note:
+            return note.signature
+        if self._uncached_signatures is not None:
+            return self._uncached_signatures[key]
+        return _signature((self.root / f"{key}.md").stat(follow_symlinks=False))
+
+    def track_read(self, record):
+        """Called under the vault lock, once per successful body or first page."""
+        mode = os.getenv("VEC_TRACK_USAGE", "1")
+        if mode == "0":
+            return
+        updated = record.model_copy(update=dict(uses=record.uses + 1, accessed=stamp()))
+        if mode == "1":
+            self.save(updated)
+            return
+        if mode != "sidecar":
+            raise ValueError("VEC_TRACK_USAGE must be 0, 1 or sidecar")
+        key = record.id
+        signature = self._usage_signature(key)
+        if _signature((self.root / f"{key}.md").stat(follow_symlinks=False)) != signature:
+            raise ValueError("Markdown modificado durante la lectura")
+        atomic(self.root / f"{key}.usage", dump([signature, updated.uses, updated.accessed]))
+        self.docs._data[key] = updated
+
+    def _load_usage(self, key, entry=None):
+        # Always overlay the validated original, never a previous overlay.
+        note = self._cache.get(key)
+        record = note.record if note else self._read(key)
+        if record is None:
+            return
+        self.docs._data[key] = record
+        path = entry if entry is not None else self.root / f"{key}.usage"
+        try:
+            info = path.stat(follow_symlinks=False)
+        except FileNotFoundError:
+            return
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 512:
+            raise ValueError("Metadatos de uso inválidos")
+        signature = _signature(info)
+        if note and note.usage and note.usage[0] == signature:
+            self.docs._data[key] = note.usage[1]
+            return
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            if _signature(os.fstat(fd)) != signature:
+                raise ValueError("Metadatos de uso modificados")
+            data = stream.read(513)
+        if len(data) > 512:
+            raise ValueError("Metadatos de uso demasiado grandes")
+        values = json.loads(data)
+        if not isinstance(values, list) or len(values) != 3:
+            raise ValueError("Metadatos de uso inválidos")
+        saved, count, accessed = values
+        if saved != list(self._usage_signature(key)):
+            return
+        if (type(count) is not int or count < record.uses or not isinstance(accessed, str)
+                or not accessed.endswith("+00:00") or datetime.fromisoformat(accessed).isoformat() != accessed):
+            raise ValueError("Contador de uso inválido")
+        updated = record.model_copy(update=dict(uses=count, accessed=accessed))
+        self.docs._data[key] = updated
+        if note:
+            note.usage = signature, updated
+
     def _forget(self, key):
         note = self._cache.pop(key, None)
         if note:
@@ -306,6 +373,7 @@ class Vault:
 
     def remove(self, key):
         (self.root / (key + ".md")).unlink()
+        (self.root / (key + ".usage")).unlink(missing_ok=True)
         del self.docs[key]
         self._dirty.add(key)
         self._forget(key)
@@ -339,6 +407,8 @@ class Vault:
             self.docs = _Documents()
             self._dirty.clear()
             self._cache = _Snapshot()
+            # Only the opt-in writer needs to retain signatures beyond the cache limit.
+            self._uncached_signatures = {} if os.getenv("VEC_TRACK_USAGE") == "sidecar" else None
             try:
                 from .journal import recover
 
@@ -366,11 +436,14 @@ class Vault:
                             self.docs._data.pop(name[:-3], None)
                         if os.path.lexists(path):
                             self._load_entry(path, {}, enabled)
+                    for name in changes:
+                        if name.endswith((".md", ".usage")):
+                            self._load_usage(name.rsplit(".", 1)[0])
                 if len(self._cache) != len(self.docs):
                     watch = None
                 if watch is None:
                     self._cache.records = None
-                elif changes is None or any(name.endswith(".md") for name in changes):
+                elif changes is None or any(name.endswith((".md", ".usage")) for name in changes):
                     # Keep an isolated mapping; exposing a note copies only its value.
                     self._cache.records = self.docs._data.copy()
                 self._cache.watch = watch
@@ -427,9 +500,14 @@ class Vault:
                 self._cache = _Snapshot()
 
     def _load_notes(self, previous, enabled):
+        counters = []
         with os.scandir(self.root) as entries:
             for entry in entries:
                 self._load_entry(entry, previous, enabled)
+                if entry.name.endswith(".usage"):
+                    counters.append(entry)
+        for entry in counters:
+            self._load_usage(entry.name[:-6], entry)
 
     def _load_entry(self, entry, previous, enabled):
         if entry.is_symlink():
@@ -473,6 +551,8 @@ class Vault:
             if keep:
                 self._cache[key] = note
                 self._cache.size += info.st_size
+            if not keep and self._uncached_signatures is not None:
+                self._uncached_signatures[key] = signature
             self.docs._data[key] = note.record
             if not (keep or hit):
                 self.docs._owned.add(key)

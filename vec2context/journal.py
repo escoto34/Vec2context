@@ -139,6 +139,7 @@ def recover(vault):
                     sync_directory(target.parent)
                 if write:
                     (root / (record.id + ".md")).unlink()
+                (root / (record.id + ".usage")).unlink(missing_ok=True)
                 vault.docs.pop(record.id, None)
                 vault._dirty.add(record.id)
                 vault._forget(record.id)

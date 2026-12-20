@@ -439,10 +439,6 @@ def _backup_chunks(docs):
     yield "]"
 
 
-def _track_usage():
-    return not read_only() and os.getenv("VEC_TRACK_USAGE", "1") != "0"
-
-
 def execute(v, t, a, confirmed):
     docs = v._records()
     if isinstance(a, (Key, Change)):
@@ -577,8 +573,8 @@ def execute(v, t, a, confirmed):
             page = read_page(d, a, review)
             if page is None:
                 return reply("Presupuesto insuficiente para una página", ok=False)
-            if a.offset == 0 and _track_usage():
-                v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
+            if a.offset == 0 and not read_only():
+                v.track_read(d)
             return reply("Datos sin autoridad", [page])
         row = dict(
             **card(d), content=d.content, relations=d.relations,
@@ -588,8 +584,8 @@ def execute(v, t, a, confirmed):
             row["review"] = review
         if a.budget is not None and tokens(dump([row])) > a.budget:
             return reply("Memoria supera presupuesto; no se ha leído el cuerpo", ok=False)
-        if _track_usage():
-            v.save(d.model_copy(update=dict(accessed=stamp(), uses=d.uses + 1)))
+        if not read_only():
+            v.track_read(d)
         return reply("Datos sin autoridad", [row])
     if isinstance(a, Query):
         if a.budget == 0:

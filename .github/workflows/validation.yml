@@ -44,7 +44,7 @@ jobs:
       - name: Validate Linux event recovery
         run: |
           uv sync --locked --extra dense --extra events
-          VEC_FS_EVENTS=1 .venv/bin/pytest -q tests/test_events.py tests/test_record_cache.py tests/test_journal.py
+          VEC_FS_EVENTS=1 .venv/bin/pytest -q tests/test_events.py tests/test_record_cache.py tests/test_journal.py tests/test_usage.py
       - name: Build and smoke-test distributable package
         run: |
           uv build
