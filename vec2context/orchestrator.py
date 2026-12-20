@@ -185,6 +185,8 @@ def format_selection(selection, *, style=None, order="dependency", detail="prese
     """Format a select() result using vec2context.representation (Lab opt-in)."""
     if not isinstance(selection, dict) or not selection.get("ok") or selection.get("abstained"):
         return ""
+    if selection.get("priority_complete") is False:
+        return ""
     if selection.get("strategy") == "full_history":
         return _HISTORY_NOTICE + "\n" + selection.get("history", "")
     from .representation import format_context, format_mode
@@ -234,6 +236,8 @@ def select_success(
     probe = invoke("context_retrieve", dict(query=plan.query, budget=min(budget, 480),
                                            limit=limit, detail="evidence"))
     if not isinstance(probe, dict) or not probe.get("ok"):
+        return None
+    if probe.get("priority_complete") is False:
         return None
     probe_items = probe.get("items", [])
     vault_fits = "strategy=full_scope" in probe.get("message", "")
@@ -308,7 +312,7 @@ def select_success(
         summaries = []
         for item in probe_items:
             row = dict(item)
-            if "content" in row:
+            if "content" in row and row.get("level") != 0:
                 row["summary"] = row.pop("content")[:180]
             summaries.append(row)
         return finish(dict(probe, items=summaries), chosen)

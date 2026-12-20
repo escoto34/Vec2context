@@ -120,8 +120,10 @@ class ToolSurface:
             if "anyOf" in field:
                 field = next(part for part in field["anyOf"] if part.get("type") != "null")
             compact[key] = {k: v for k, v in field.items() if k not in {"title", "default"}}
+        extra = ({"priority_complete": {"type": "boolean"}}
+                 if name in {"context_retrieve", "context_resume"} else {})
         return {"type": "object", "required": ["ok", "message", "items"],
-                "properties": {"ok": {"type": "boolean"}, "message": {"type": "string"},
+                "properties": {**extra, "ok": {"type": "boolean"}, "message": {"type": "string"},
                                "items": {"type": "array", "items": {"type": "object", "properties": compact}}}}
 
     def catalog(self):

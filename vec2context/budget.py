@@ -184,7 +184,7 @@ class BudgetManager:
         used = cost(dict(result, items=[]))
         suffix = "; resultados repetidos u omitidos por presupuesto"
         extra = len(suffix.encode("utf-8"))
-        for row in rows:
+        for position, row in enumerate(rows):
             raw = encoded(row)
             key = hashlib.sha256(raw).digest() if dedup else None
             if (dedup and not repeat and row.get("level") != 0 and key in self.seen):
@@ -205,6 +205,9 @@ class BudgetManager:
             if "strategy=full_scope" in message:
                 message = message.replace("strategy=full_scope", "strategy=selective")
             result = dict(result, items=accepted, message=message)
+            if truncated and (tool == "context_resume" or (
+                    tool == "context_retrieve" and any(r.get("level") == 0 for r in rows[position:]))):
+                result["priority_complete"] = False
             if truncated and (not accepted and tool not in SEARCHES or tool == "context_resume"):
                 result["ok"] = False
         if cost(result) > ceiling:

@@ -313,3 +313,36 @@ def test_actual_vault_reuses_graph_and_switches_to_exact(monkeypatch):
     monkeypatch.setenv("VEC_VECTOR_BACKEND", "exact")
     assert call("memory_search", {"query": "marker100"})["ok"]
     assert ann._shared_graph is None
+
+
+def test_long_rule_is_whole_or_explicitly_incomplete():
+    from vec2context.orchestrator import format_selection
+    from vec2context.progressive import progressive_retrieve
+
+    body = "Deployment review required. " * 14 + "Exception: emergency rollback only."
+    rule = call("memory_store", dict(draft(body), title="Rollback", level=0), True)["items"][0]["id"]
+    whole = call("context_retrieve", dict(query="deployment", budget=800))
+    row = whole["items"][0]
+    assert row["id"] == rule and row.get("content", row.get("summary")) == body
+    partial = call("context_retrieve", dict(query="deployment", budget=120))
+    assert partial["priority_complete"] is False
+    assert "summary" not in partial["items"][0] and not format_selection(partial)
+    result, trace = progressive_retrieve("deployment", "deployment", lambda *_: pytest.fail(),
+                                         initial_result=partial)
+    assert result["abstained"] and trace.stop_reason == "priority_incomplete"
+
+
+def test_omitted_rule_blocks_resume_until_retry():
+    used = [190000]
+    bridge = BudgetClient(call, lambda: (200000, used[0]))
+    bridge.synchronize()
+    coordinator = CompactionCoordinator(bridge)
+    plan = coordinator.prepare(draft())
+    call("memory_store", dict(draft("Require approval before release. " * 30),
+                              title="Policy", level=0), True)
+    coordinator.request(lambda: None)
+    used[0] = 10000
+    result = coordinator.finish(succeeded=True, fresh_sample=True, budget=200)
+    assert result["priority_complete"] is False and plan.state == "rebased"
+    assert coordinator.resume(budget=1000)["priority_complete"] is True
+    assert plan.state == "restored"

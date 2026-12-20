@@ -97,7 +97,7 @@ class CompactionCoordinator:
         """Retry the same targeted recovery, not the compaction itself."""
         plan = self._require("rebased")
         result = self.bridge.invoke("context_resume", {"id": plan.checkpoint_id, "budget": budget})
-        if (result.get("ok") and "reglas L0 incompletas" not in result.get("message", "")
+        if (result.get("ok") and result.get("priority_complete") is True
                 and any(row.get("id") == plan.checkpoint_id and "content" in row
                         for row in result.get("items", []))):
             plan.state = "restored"

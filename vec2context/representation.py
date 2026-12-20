@@ -42,10 +42,13 @@ def _clean_inline(text: object) -> str:
 
 
 def _item_text(row: dict, detail: str = "preserve") -> str:
-    if detail == "summary":
+    if detail == "summary" and row.get("level") != 0:
         raw = row.get("summary") or (row.get("content", "")[:180])
     else:
         raw = row.get("content") if row.get("content") is not None else row.get("summary", "")
+    if isinstance(raw, str) and (raw != _clean_inline(raw) or "|" in raw or "\\" in raw):
+        # Keep a single physical line without changing indentation or literals.
+        return json.dumps(raw, ensure_ascii=False)
     return _clean_inline(raw)
 
 
@@ -163,7 +166,7 @@ def order_items(items: list[dict], order: str = "dependency") -> list[dict]:
 
 
 def _toon_escape(value: str) -> str:
-    return value.replace("|", "/").replace("\n", " ")
+    return value.replace("|", r"\u007c")
 
 
 def format_context(

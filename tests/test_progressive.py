@@ -189,3 +189,12 @@ def test_review_during_summary_upgrade_invalidates_old_summary():
     result, trace = progressive_retrieve("login", "login", invoke, initial_result=initial)
     assert result["abstained"] and trace.stop_reason == "review_required"
     assert result["items"] == []
+
+
+def test_priority_handle_cannot_pass_as_evidence():
+    initial = dict(ok=True, items=[dict(id="x", level=0, content="a"*1000),
+                                   dict(id="y", content="login policy")])
+    result, trace = progressive_retrieve("login", "login", lambda *_: pytest.fail(),
+                                        initial_result=initial, budget=80)
+    assert trace.stop_reason == "priority_incomplete"
+    assert result["abstained"] and not result["items"]

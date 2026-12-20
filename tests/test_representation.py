@@ -90,3 +90,14 @@ def test_dependency_handles_deep_chain_with_cycle():
     rows = [{"id": str(i), "via": str(i - 1)} for i in range(1500)]
     rows[0]["via"] = rows[-1]["id"]
     assert order_items(rows) == rows
+
+
+@pytest.mark.parametrize("style", sorted(FORMATS))
+def test_critical_code_survives_summary_and_inline_escaping(style):
+    import json
+    body = "Rule " * 51 + "if a | b:\n    return r'\\u007c'  # excepción"
+    text = format_context([dict(level=0, content=body)], style=style, detail="summary")
+    encoded = json.dumps(body, ensure_ascii=False)
+    if style == "toon":
+        encoded = encoded.replace("|", r"\u007c")
+    assert encoded in text and json.loads(encoded) == body

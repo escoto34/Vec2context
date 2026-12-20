@@ -269,3 +269,14 @@ def test_tokenizer_from_launcher(monkeypatch, tmp_path):
         "vocab": {"abcdefghijk": 0}, "unk_token": "abcdefghijk"}}))
     assert call("context_estimate_tokens", {"text": "abcdefghijk"})["items"] == [{"count": 1}]
     assert tokens("abcdefghijk") == 4
+
+
+def test_outer_fit_reports_lost_rule():
+    m = BudgetManager()
+    m.sync(BudgetReport(capacity=2048, used=0, reserve=512))
+    rows = [dict(id="a"*32, level=0, content="x"*5000)]
+    result = m.fit("context_retrieve", dict(ok=True, message="data", items=rows))
+    assert not result["items"] and result["priority_complete"] is False
+    for profile in ("compact", "standard", "advanced"):
+        schema = ToolSurface(profile).output_schema("context_retrieve")
+        assert "priority_complete" in schema["properties"]

@@ -309,11 +309,31 @@ def progressive_retrieve(
         if not isinstance(res, dict) or not res.get("ok"):
             trace.search_errors += 1
             return []
+        if res.get("priority_complete") is False:
+            trace.abstained = True
+            trace.stop_reason = "priority_incomplete"
+            return []
         return [r for r in res.get("items") or []
                 if r.get("status", "active") == "active" and r.get("validation") != "hypothesis"]
 
+    def missing_priority():
+        trace.abstained = True
+        trace.stop_reason = "priority_incomplete"
+        result = dict(ok=True, items=[], message="Reglas L0 incompletas", priority_complete=False,
+                      strategy="progressive", abstained=True)
+        if available_bytes is not None and cost(result) > available_bytes:
+            result.pop("strategy")
+        return result, trace
+
+    def lost_rules(rows, merged):
+        expected = {r["id"] for r in rows if r.get("level") == 0}
+        return expected.difference(r["id"] for r in merged if r.get("level") == 0
+                                   and (r.get("content") or r.get("summary")))
+
     def search_stop(rows, retained):
         # Check the original response before merging can discard a review flag.
+        if trace.stop_reason == "priority_incomplete":
+            return missing_priority()
         if trace.search_errors:
             trace.abstained = True
             trace.stop_reason = "search_failed"
@@ -342,6 +362,9 @@ def progressive_retrieve(
 
     if stopped := search_stop(initial_items, items):
         return stopped
+
+    if lost_rules(initial_items, items):
+        return missing_priority()
 
     # Check sufficiency and run bounded follow-up rounds.
     for _ in range(max_rounds - 1):
@@ -420,7 +443,10 @@ def progressive_retrieve(
                 for row in more:
                     if row.get("id") and _is_critical_or_pinned(row, prompt_terms, ident_terms):
                         pinned_ids.add(row["id"])
-                items = _merge_preserving_pinned(items, more, pinned_ids, cap_budget, focus)
+                merged = _merge_preserving_pinned(items, more, pinned_ids, cap_budget, focus)
+                if lost_rules(items + more, merged):
+                    return missing_priority()
+                items = merged
                 if {r.get("id") for r in items} != before_ids or sum(1 for r in items if "content" in r) > before_bodies:
                     progressed = True
 

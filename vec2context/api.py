@@ -135,6 +135,7 @@ class Result(Strict):
     message: str
     items: list[Item]
     budget_state: BudgetState | None = None
+    priority_complete: bool | None = None
 
 
 TOOLS = {
@@ -188,8 +189,9 @@ TOOLS = {
 }
 
 
-def reply(message, items=(), ok=True):
-    return Result(ok=ok, message=message, items=list(items)[:25]).model_dump(
+def reply(message, items=(), ok=True, *, priority_complete=None):
+    return Result(ok=ok, message=message, items=list(items)[:25],
+                  priority_complete=priority_complete).model_dump(
         exclude_none=True
     )
 
@@ -362,7 +364,7 @@ def resume_checkpoint(v, a, d):
                else "Checkpoint sin cuerpo; presupuesto insuficiente")
     if omitted:
         message += f"; reglas L0 incompletas: {omitted}"
-    return reply(message, rows + [selected])
+    return reply(message, rows + [selected], priority_complete=complete and not omitted)
 
 
 def read_page(d, a, review=None):
@@ -463,7 +465,8 @@ def execute(v, t, a, confirmed):
         rows, suffix, incomplete = evidence_policy.review_rows(v, result["items"], a.budget, policy)
         if incomplete:
             suffix += "; reglas L0 incompletas o checkpoint pendiente de revisión"
-        return reply(result["message"] + suffix, rows, result["ok"] and not incomplete)
+        return reply(result["message"] + suffix, rows, result["ok"] and not incomplete,
+                     priority_complete=result.get("priority_complete", False) and not incomplete)
     if t == "memory_stats" or t == "memory_reindex":
         return reply("OK", [dict(count=len(docs), fingerprint=v.index.fingerprint)])
     if t == "memory_store":
@@ -598,6 +601,7 @@ def execute(v, t, a, confirmed):
                 return reply(message, rows)
         items = []
         shortened = omitted = 0
+        critical = set()
         if t == "context_retrieve":
             pinned = [
                 d
@@ -610,7 +614,9 @@ def execute(v, t, a, confirmed):
             ]
             pinned.sort(key=lambda d: d.updated, reverse=True)
             for d in sorted(pinned, key=lambda d: d.level):
-                row = dict(**card(d), summary=d.content[:240])
+                if d.level == 0:
+                    critical.add(d.id)
+                row = dict(**card(d), summary=d.content if d.level == 0 else d.content[:240])
                 if len(items) >= a.limit:
                     omitted += 1
                     continue
@@ -675,6 +681,11 @@ def execute(v, t, a, confirmed):
         if adaptive != "off":
             items = orchestrator.enrich(v, items, a.budget)
             message += "; strategy=selective"
+        if critical:
+            delivered = {r["id"] for r in items if r.get("level") == 0
+                         and (r.get("content") or r.get("summary")) == v.docs[r["id"]].content}
+            if not critical <= delivered:
+                return reply(message + suffix + "; reglas L0 incompletas", items, priority_complete=False)
         return reply(message + suffix, items)
     if t in ("memory_conflicts", "memory_consolidate"):
         if isinstance(a, Merge) and any([a.primary, a.secondary, a.secondary_version]):
@@ -832,7 +843,8 @@ def _call(tool, args, confirmed=False, grant=False):
     # A client reporting no room should not open or reindex the vault.
     # Grant creation retains its normal state-binding behavior.
     if isinstance(a, (Query, Resume, Read)) and a.budget == 0 and not grant:
-        return reply("Presupuesto cero; recuperación omitida", ok=not isinstance(a, Read))
+        return reply("Presupuesto cero; recuperación omitida", ok=not isinstance(a, Read),
+                     priority_complete=False if tool in {"context_retrieve", "context_resume"} else None)
     if tool in {"context_checkpoint", "context_resume"}:
         if grant:
             raise ValueError("Los checkpoints no requieren autorización de un uso")
