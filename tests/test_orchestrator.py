@@ -258,9 +258,13 @@ def test_compact_graph_bodies_before_optional_provenance(monkeypatch):
     assert tokens(dump(rows)) <= 200
 
 
-@pytest.mark.parametrize("family,size,style", [("gemma4", 8, "toon"), ("gemma4", 2, None),
-                                              ("qwen2.5", 3, "declarative"), ("unknown", 3, None)])
-def test_success_reuses_probe_and_respects_format_override(monkeypatch, family, size, style):
+@pytest.mark.parametrize("family,size,explicit_style", [
+    ("gemma4", 8, None),
+    ("gemma4", 8, "toon"),
+    ("qwen2.5", 3, "declarative"),
+    ("unknown", 3, None),
+])
+def test_success_reuses_probe_and_respects_format_override(monkeypatch, family, size, explicit_style):
     from vec2context.orchestrator import select_success, format_selection
     calls = []
     def invoke(name, args):
@@ -269,10 +273,11 @@ def test_success_reuses_probe_and_respects_format_override(monkeypatch, family, 
     prompt = "Implement login session"
     result = select_success(plan_recall(prompt), invoke, profile="compact", available=1500,
                             prompt=prompt, model_family=family, model_params_b=size,
+                            context_format=explicit_style,
                             history=["old login policy" * 200], history_complete=True)
     assert calls == ["context_retrieve"]
     assert result["strategy"] == "progressive"
-    assert result.get("context_format") == style
+    assert result.get("context_format") == explicit_style
     monkeypatch.setenv("VEC_CONTEXT_FORMAT", "json")
     assert '"items"' in format_selection(result)
     assert cost(result) <= 1500
@@ -402,3 +407,12 @@ def test_context_session_counted_history():
     result = session.before_prompt("Implement login", history=["Review session rules."] * 24,
                                    history_complete=True, count_history=lambda text: 220)
     assert result["strategy"] == "full_history"
+
+
+def test_reject_unknown_format_before_probe():
+    from vec2context.orchestrator import select_success
+
+    with pytest.raises(ValueError, match="format"):
+        select_success(plan_recall("Implement login"), lambda *_: pytest.fail("unexpected probe"),
+                       profile="compact", available=2000, prompt="Implement login",
+                       context_format="unsupported")

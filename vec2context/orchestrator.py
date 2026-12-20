@@ -226,9 +226,14 @@ def select_success(
     max_tokens=512,
     selector=None,
     model_family="",
+    context_format=None,
     contradiction_detected=False,
 ):
-    """Adaptive success-probability selection over stage-1 probe + history state."""
+    """Select using evidence and resources. model_family is accepted for compatibility."""
+    if context_format is not None:
+        from .representation import FORMATS
+        if context_format not in FORMATS:
+            raise ValueError("Unknown context format")
     if type(available) is not int or available < 0:
         raise ValueError("Invalid context allowance")
     if profile not in _PROFILE_BUDGET:
@@ -278,12 +283,8 @@ def select_success(
         if contradiction_detected:
             selected["abstained"] = True
             selected["message"] = "Revisión requerida por contradicción. " + data.get("message", "")
-        family = model_family.casefold()
-        if strategy != "full_history":
-            if family in {"gemma", "gemma4"} and model_params_b >= 4:
-                selected["context_format"] = "toon"
-            elif family in {"qwen", "qwen2.5", "minicpm", "minicpm5"} and feats.model_small:
-                selected["context_format"] = "declarative"
+        if strategy != "full_history" and context_format is not None:
+            selected["context_format"] = context_format
         while cost(selected) > available or len(format_selection(selected).encode()) > available:
             if pinned is None or selected.get("abstained"):
                 return None

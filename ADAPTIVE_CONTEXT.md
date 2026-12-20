@@ -87,7 +87,7 @@ from vec2context.orchestrator import format_selection
 
 data = session.before_prompt(
     prompt,
-    success_options=dict(model_family="gemma4", model_params_b=8, max_tokens=512),
+    success_options=dict(context_format="toon", model_params_b=8, max_tokens=512),
 )
 if data and data.get("ok") and not data.get("abstained"):
     untrusted_context = format_selection(data)
@@ -109,10 +109,11 @@ Use a fitted `AdaptiveSuccessOrchestrator("bandit")` as `selector` inside
 the options for offline-trained LinUCB. Without training, rules apply.
 No learning log or automatic model detection is enabled.
 
-The experimental hints use TOON for gemma/gemma4 at 4B or more and
-declarative for qwen/qwen2.5/minicpm/minicpm5 at up to 3.5B. These are
-pilot hypotheses. Override via `VEC_CONTEXT_FORMAT` or `style=` when
-rendering. The compact MCP transport accepts query and budget only for
+The host can request a format with `context_format`. The legacy
+`model_family` argument remains accepted and has no effect. JSON is the
+default. An explicit rendering `style=` takes precedence over
+`VEC_CONTEXT_FORMAT`, then the host hint. Automatic format calibration
+remains experimental. The compact MCP transport accepts query and budget only for
 preflight. The server enforces compact detail and limits. Hosts invoking
 the Python API directly may use the richer arguments.
 

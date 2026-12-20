@@ -7,7 +7,6 @@ Zero external ML dependencies and zero mandatory second generative model.
 """
 
 from dataclasses import asdict, dataclass
-import json
 import math
 import os
 
@@ -790,15 +789,3 @@ def evaluate_lofo_selectors(
         ]
     )
     return summary
-
-
-def save_model_state(orch: AdaptiveSuccessOrchestrator) -> str:
-    """Serialize trained selector metadata (no private user text)."""
-    return json.dumps(
-        {
-            "selector": orch.selector,
-            "total_samples": orch.total_samples,
-            "counts": orch.counts,
-        },
-        ensure_ascii=False,
-    )
