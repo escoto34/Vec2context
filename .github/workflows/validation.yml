@@ -44,7 +44,7 @@ jobs:
       - name: Validate Linux event recovery
         run: |
           uv sync --locked --extra dense --extra events
-          VEC_FS_EVENTS=1 .venv/bin/pytest -q tests/test_events.py tests/test_record_cache.py tests/test_journal.py tests/test_usage.py
+          VEC_FS_EVENTS=1 .venv/bin/pytest -q tests/test_events.py tests/test_record_cache.py tests/test_journal.py tests/test_usage.py tests/test_tombstones.py tests/test_code_terms.py
       - name: Build and smoke-test distributable package
         run: |
           uv build
@@ -59,6 +59,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/vec-results"
           PYTHONPATH=. .venv/bin/python benchmarks/run.py > "$RUNNER_TEMP/vec-results/hash.json"
+          set -o pipefail
+          PYTHONPATH=. .venv/bin/python -m benchmarks.gate | tee "$RUNNER_TEMP/vec-results/gate.json"
           PYTHONPATH=. .venv/bin/python benchmarks/generative.py prepare "$RUNNER_TEMP/reader"
           PYTHONPATH=. .venv/bin/python -m benchmarks.adaptive_context > "$RUNNER_TEMP/vec-results/adaptive-context.json"
       - name: Optional ANN validation
