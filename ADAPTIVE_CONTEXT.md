@@ -159,3 +159,13 @@ Cambia cualquiera a `off` para revertirla por separado. En Python los argumentos
 booleanos `coverage` y `marginal_stop` de `progressive_retrieve` tienen precedencia
 sobre el entorno. No hay herramientas MCP nuevas ni llamadas a modelos en el
 código de recuperación. Consulta [la evaluación](AUDIT_COVERAGE.md).
+
+### Texto crítico y formatos compactos
+
+El formateador omite selecciones con `priority_complete=false`. En los
+formatos de texto, pedir un resumen no acorta un cuerpo L0. Cuando normalizar
+espacios cambiaría el cuerpo, o hay barras verticales o inversas, el texto
+se representa como una cadena JSON en una sola línea. TOON usa `\u007c`
+dentro de esa cadena para distinguir una barra vertical del separador de
+columnas. El host debe medir el texto final, incluido el escape, antes de
+insertarlo. Un resumen recibido de un servidor antiguo puede estar incompleto.

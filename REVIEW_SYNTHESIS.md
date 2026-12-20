@@ -7,7 +7,7 @@ Base común `362fb98`. Se agruparon 102 entradas de seis informes por su decisi�
 Los grupos G y J tienen una [ablación de cuatro variantes](AUDIT_COVERAGE.md).
 La parada léxica queda descartada para el host. D incluye ya la corrección del
 árbol descrita abajo. Sigue pendiente validar en repositorios independientes.
-A, B, C y H siguen prioritarios para integridad. F exige medir escrituras
+La [segunda ronda](AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229e99) aborda la entrega de reglas, la confirmación de restauración y el bloqueo de telemetría de A, B y C. H sigue pendiente. F exige medir escrituras
 y apertura, E requiere calibración por cliente, I un diagnóstico local y K
 pruebas temporales. L sigue aplazado. La inclusión en el inventario no significa
 que se haya implementado cada propuesta.

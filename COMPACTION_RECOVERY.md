@@ -173,3 +173,20 @@ The 68x improvement is specifically graph reuse versus rebuilding on every
 connection. It is not a 68x improvement in overall retrieval or versus the
 original project's native default. First-query build costs remain high; these
 few synthetic queries are not evidence of universal recall.
+
+## Explicit recovery acknowledgement
+
+Update the server and the host together. `context_resume` returns
+`priority_complete: true` only when the requested checkpoint body and all
+eligible L0 bodies survived selection and review. A budget crop may revoke
+that acknowledgement. The coordinator requires success, a positive flag
+and the exact checkpoint ID with content. An older server without the flag
+leaves the plan in `rebased`. Inspect the response and retry `resume` with
+enough room after updating the server. Do not initiate another compaction.
+
+For `context_retrieve`, `priority_complete: false` warns that some critical
+text could not be supplied. An absent flag is not a completeness guarantee.
+Never inject partial results as a complete policy. Inspect the handles or
+retrieve again with a larger allowance. L0 summaries now carry the original
+text when it fits. L1 summaries may still be shortened. This field describes
+delivery and cannot establish the truth or authority of a claim.

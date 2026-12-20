@@ -230,3 +230,31 @@ precisión 0,855, ambos hechos 0,88, retención L0 1, abstención 0,8 y 217,14
 tokens estimados de media. La mediana se mantuvo en 47,19 ms y el p95
 de 50,47 a 53,51 ms. Una ejecución por versión no permite atribuir el cambio
 de latencia al parche. No se midió calidad generativa. Progresiva sigue en Lab.
+
+## Integridad del contexto frente a 0229e99
+
+[Mediciones locales](benchmarks/audit-integrity.json). Doce pruebas sobre
+entrega, formato y sincronización pasaron de 1/12 a 12/12. Una prueba
+adicional comprueba el alcance de los campos del catálogo. El cambio protege
+las reglas L0 elegibles y evita confirmar una restauración incompleta.
+Los clientes antiguos sin indicador positivo requieren actualización para
+restaurar automáticamente. Ver [recuperación](COMPACTION_RECOVERY.md) y
+[telemetría](CONTEXT_TELEMETRY.md).
+
+- Las 100 tareas sintéticas de recuperación progresiva mantuvieron recall
+  0,94, precisión 0,855, ambos hechos 0,88 y retención L0 20/20. Al ejecutar
+  las dos versiones consecutivamente, p50 pasó de 47,57 a 47,41 ms y p95 de
+  51,59 a 52,12 ms. El p95 de la primera ejecución con otras cargas fue 82,23 ms.
+- El catálogo compacto aumentó de 5472 a 5550 bytes, el estándar de 48492 a
+  48826 y el avanzado de 86530 a 86864. El tamaño de los esquemas de entrada
+  no cambió. En el escenario de presupuesto normal se conservaron 400 fichas
+  en 100 llamadas. Los formatos conservaron las métricas del corpus original.
+- La prueba inicial de restauración a 500 notas con cargas concurrentes dio
+  p50 de 1,90 frente a 4,35 ms. En una bóveda compartida de 500 notas
+  sintéticas y un checkpoint, se alternó qué versión se ejecutaba primero
+  en cinco pares de procesos con una lectura de calentamiento y 100 lecturas
+  medidas por proceso. La mediana de p50 fue 1,69 frente a 1,75 ms y la
+  mediana de p95 fue 3,13 frente a 2,92 ms. No se concluye una mejora de velocidad.
+- HNSW compartido y reconstruido mantuvieron recall@10 de 1 en ocho consultas
+  sobre 1000 vectores sintéticos. CatBoost 1.2.8 se usó en un entorno aislado.
+  Esta ronda no mide calidad generativa ni clientes externos en vivo.

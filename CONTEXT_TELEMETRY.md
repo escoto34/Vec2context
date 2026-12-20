@@ -181,3 +181,14 @@ explicitly starts a synthetic turn on loopback and checks whether the MCP
 budget matches the numeric App Server event. Use only preinstalled local
 models. A short context can be completely occupied by client instructions.
 The default check continues to use synthetic counts without generation.
+
+## Resynchronization during a passive telemetry gap
+
+When the configured feed is missing or stale, `context_budget_status` and
+`context_budget_sync` can still succeed with `telemetry_available: false`.
+An active manager exposes the current revision but returns zero usable room
+and `stop_retrieval`. A trusted host can submit an actual new measurement
+under the existing revision and compaction rules. Content reads stay blocked
+until an acceptable passive observation arrives. A successful control call
+alone never authorizes retrieval. With no passive feed configured the new
+field is absent.
