@@ -204,6 +204,11 @@ class _Snapshot(dict):
     records = None
 
 
+def _manifest_hint(source, fingerprint, canonical):
+    # Bump this domain when changing Markdown interpretation or indexed fields.
+    return digest(f"markdown-v1:{fingerprint}:{canonical}:{source}")
+
+
 def _index_stamp(path, fingerprint):
     try:
         return fingerprint, _signature(path.stat(follow_symlinks=False))
@@ -255,6 +260,7 @@ class Vault:
         self._cache = _Snapshot()
         self._warm = False
         self._uncached_signatures = None
+        self._source_hashes = None
 
     def _records(self):
         """Read-only internal iteration. Do not return these objects to callers."""
@@ -401,6 +407,8 @@ class Vault:
                         raise TimeoutError("Memoria ocupada")
                     time.sleep(0.025)
             enabled = os.getenv("VEC_RECORD_CACHE", "1") != "0"
+            # Only freshly parsed, validated Markdown can seed persistent hints.
+            self._source_hashes = {} if index and os.getenv("VEC_INDEX_MANIFEST") == "1" else None
             scope = self.root.resolve()
             previous = _take_snapshot(scope, enabled and not rebuild)
             self._warm = bool(previous)
@@ -487,6 +495,7 @@ class Vault:
                             self.sync(keys, cached=True)
                     else:
                         self.sync(cached=True)
+                    self._source_hashes = None
                     yield self
                     if self._dirty:
                         self.sync(self._dirty)
@@ -497,6 +506,7 @@ class Vault:
                 if enabled:
                     _publish_snapshot(scope, self._cache)
             finally:
+                self._source_hashes = None
                 self._cache = _Snapshot()
 
     def _load_notes(self, previous, enabled):
@@ -528,9 +538,8 @@ class Vault:
             hit = note is not None and note.signature == signature
             if not hit:
                 path = entry if isinstance(entry, Path) else Path(entry.path)
-                start, meta, sep, body = path.read_text(encoding="utf8").split(
-                    "\n", 3
-                )
+                text = path.read_text(encoding="utf8")
+                start, meta, sep, body = text.split("\n", 3)
                 d = self.verify(
                     Record.model_validate(dict(json.loads(meta, object_pairs_hook=unique_object), content=body))
                 )
@@ -542,6 +551,8 @@ class Vault:
                 ):
                     raise ValueError
                 note = _CachedNote(signature, d)
+                if self._source_hashes is not None:
+                    self._source_hashes[key] = digest(text)
             # Do not expose the cached Pydantic model or its mutable lists.
             keep = (
                 enabled
@@ -602,18 +613,34 @@ class Vault:
                 continue
             note = self._cache.get(key) if cached else None
             data = None
+            previous = old.pop(key, None)
+            # Preserve the two-column schema. Older versions treat the optional
+            # suffix as a miss and rebuild the canonical digest transparently.
+            canonical = previous
+            hint = None
+            if isinstance(previous, str) and ":" in previous:
+                canonical, _, hint = previous.partition(":")
+            source = self._source_hashes.get(key) if cached and self._source_hashes else None
             if note and note.index_hash and note.index_hash[0] == fingerprint:
                 h = note.index_hash[1]
+                if canonical == h:
+                    continue
+            elif source and hint and hint == _manifest_hint(source, fingerprint, canonical):
+                if note:
+                    note.index_hash = (fingerprint, canonical)
+                continue
             else:
                 data = d.model_dump(exclude=excluded)
                 h = digest(str(fingerprint) + dump(data))
-                if note:
-                    note.index_hash = (fingerprint, h)
-            if old.pop(key, None) != h:
+            if note:
+                note.index_hash = (fingerprint, h)
+            if canonical != h:
                 if data is None:
                     data = d.model_dump(exclude=excluded)
                 changed.append(data)
-                self.db.execute("INSERT OR REPLACE INTO manifest VALUES(?,?)", (key, h))
+            stored = h + ":" + _manifest_hint(source, fingerprint, h) if source else h
+            if canonical != h or (source and previous != stored):
+                self.db.execute("INSERT OR REPLACE INTO manifest VALUES(?,?)", (key, stored))
         self.index.put_many(changed)
         for key in old:
             self.index.delete(key)

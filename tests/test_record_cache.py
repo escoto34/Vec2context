@@ -116,7 +116,11 @@ def test_rebuild_and_missing_manifest(vault, monkeypatch):
     assert len(checked) == 3
 
 
-def test_backend_fingerprint_change(vault, monkeypatch):
+@pytest.mark.parametrize("persistent", ["0", "1"])
+def test_backend_fingerprint_change(vault, monkeypatch, persistent):
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", persistent)
+    if persistent == "1":
+        monkeypatch.setenv("VEC_RECORD_CACHE", "0")
     with Vault().open() as v:
         previous = dict(v.db.execute("SELECT * FROM manifest"))
     init = Index.__init__
@@ -202,3 +206,68 @@ with Vault().open() as v:
     with Vault().open() as v:
         assert not v.index.search("marker0", mode="B")
         assert v.index.search("markeromega", mode="B")[0]["id"] == "0" * 32
+
+
+def test_persistent_manifest_revalidates_notes_and_skips_serialization(vault, monkeypatch):
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", "1")
+    monkeypatch.setenv("VEC_RECORD_CACHE", "0")
+    with Vault().open():
+        pass
+    dumps = []
+    original = store.dump
+
+    def trace(value):
+        if isinstance(value, dict) and "content" in value:
+            dumps.append(value["id"])
+        return original(value)
+
+    monkeypatch.setattr(store, "dump", trace)
+    with Vault().open():
+        pass
+    assert not dumps
+    key = "0"*32
+    path = vault.root / (key+".md")
+    info = path.stat()
+    path.write_text(path.read_text().replace("marker0", "changed"))
+    os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+    with Vault().open() as current:
+        assert current.index.search("changed", mode="B")[0]["id"] == key
+    assert dumps == [key]
+    path.write_text("invalid Markdown")
+    with pytest.raises(ValueError):
+        with Vault().open():
+            pass
+
+
+def test_manifest_toggle_rebuild_and_external_deletion(vault, monkeypatch):
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", "1")
+    monkeypatch.setenv("VEC_RECORD_CACHE", "0")
+    key = "0"*32
+    with Vault().open(rebuild=True) as current:
+        assert current.index.search("marker0", mode="B")
+        current.db.execute("UPDATE manifest SET hash='broken' WHERE id=?", (key,))
+    with Vault().open() as current:
+        assert current.db.execute("SELECT hash FROM manifest WHERE id=?", (key,)).fetchone()[0] != "broken"
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", "0")
+    (vault.root / (key+".md")).unlink()
+    with Vault().open() as current:
+        assert not current.index.search("marker0", mode="B")
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", "1")
+    with Vault().open() as current:
+        assert len(current.docs) == 2
+        assert not current.index.search("marker0", mode="B")
+
+
+def test_source_manifest_repairs_wrong_digest_or_missing_row(vault, monkeypatch):
+    monkeypatch.setenv("VEC_INDEX_MANIFEST", "1")
+    monkeypatch.setenv("VEC_RECORD_CACHE", "0")
+    key = "0"*32
+    with Vault().open() as current:
+        saved = current.db.execute("SELECT hash FROM manifest WHERE id=?", (key,)).fetchone()[0]
+        assert ":" in saved
+        current.db.execute("UPDATE manifest SET hash=? WHERE id=?", ("bad:"+saved.split(":")[1], key))
+    with Vault().open() as current:
+        assert current.db.execute("SELECT hash FROM manifest WHERE id=?", (key,)).fetchone()[0] == saved
+        current.db.execute("DELETE FROM manifest WHERE id=?", (key,))
+    with Vault().open() as current:
+        assert current.db.execute("SELECT hash FROM manifest WHERE id=?", (key,)).fetchone()[0] == saved
