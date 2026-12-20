@@ -63,11 +63,11 @@ El ámbito se deriva del UID de Linux y `VEC_PROJECT` o la ruta de trabajo resue
 | Herramientas | Uso |
 |---|---|
 | memory_search, context_retrieve | query, budget 64–4096 estimado sobre items, limit 1–25, level opcional. La segunda antepone L0 y recupera L1 al iniciar sin consulta. |
-| memory_get, memory_evidence | id y, para evidencia histórica, version opcional desde 1. |
+| memory_get, memory_evidence | memory_get lee solo registros activos. memory_evidence permite consultar registros inactivos por id y elegir version o at (fecha ISO-8601 con zona horaria). |
 | context_estimate_tokens | text. Aproximación por bytes UTF-8. |
 | memory_store | title, content de 12–6000 caracteres, source, evidence como lista de 1–8 textos. Opcionales tags, entities, relations por ID, level, confidence e importance entre 0 y 1, validation user/verified/inference/hypothesis y status active/obsolete/superseded. |
-| memory_update, memory_delete | Actualizar exige el registro completo con id y versión actual. Campos omitidos recuperan valores por defecto. Borrar exige id y elimina todas sus versiones. |
-| memory_conflicts, memory_consolidate | Sin parámetros proponen revisiones. Para fusionar, pasa primary con una actualización completa, secondary con id y secondary_version numérica. La segunda queda sustituida y vinculada. |
+| memory_update, memory_delete | Actualizar exige el registro completo con id y versión actual. Para editar registros inactivos indica status explícitamente. Reactivar exige status=active y autorización nueva. Campos omitidos recuperan valores por defecto. Borrar exige id y elimina todas sus versiones. |
+| memory_conflicts, memory_consolidate | Sin parámetros proponen revisiones. Para fusionar dos registros activos, pasa primary con una actualización completa, secondary con id y secondary_version numérica. La segunda queda sustituida y vinculada. |
 | memory_stats, memory_reindex | Recuento y motor, o reconstrucción del índice desde Markdown. |
 | memory_export, memory_import | Exporta una copia JSON privada en el ámbito. Para restaurar coloca el archivo en la misma carpeta vacía de memorias y pasa backup con su ID sin extensión. |
 | skill_discover, skill_list | Busca etiquetas repetidas entre fuentes verificadas o lista procedimientos. |

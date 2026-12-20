@@ -384,3 +384,35 @@ etiqueta de `MODELS` en `benchmarks/token_calibration.py`
 
 La prueba `tests/test_token_calibration.py` reproduce los contadores guardados
 sin contactar con Ollama. El piloto no cambia la estimación en el servidor.
+
+## Consolidación temporal
+
+En `bc2f69b` el buscador ya excluía una decisión sustituida al reconstruir
+SQLite. Sin embargo, una lectura directa o paginada por ID aún devolvía su
+cuerpo. Además, una fusión con versiones actuales podía reutilizar una nota
+inactiva. Se corrigieron ambas rutas. La revisión explícita por
+`memory_evidence` conserva el contenido y las relaciones históricas.
+
+Cada nueva fusión asigna el mismo instante a ambas revisiones antes de escribir
+el diario. A partir de ese instante, incluido el límite, la revisión secundaria
+queda sustituida. La recuperación tras fallo conserva esa marca. Si las fechas
+retroceden o las versiones no crecen, la consulta por fecha requiere seleccionar
+una versión explícita. No se reescriben historiales anteriores.
+
+Editar una nota inactiva requiere indicar el estado incluso si solo se corrige
+su texto. Las autorizaciones anteriores que normalizaban un estado omitido a
+activo no sirven para reactivar una nota tras actualizar. El cambio afecta
+a CLI y MCP. No requiere migración de Markdown ni de SQLite.
+
+Con las mismas pruebas en ambas versiones pasaron 3 de 13 casos en la base y
+13 de 13 después. Incluyen dos solicitudes concurrentes dentro de un proceso,
+reconstrucción, retroceso del reloj, recuperación tras error de escritura y
+autorizaciones sintéticas. El diario pasó además las 23 posiciones de fallo y
+conflicto en `python -m benchmarks.journal`.
+
+```bash
+.venv/bin/pytest -q tests/test_memory.py tests/test_journal.py -k 'historical_boundary or inactive_even or superseded_after or inactive_update or legacy_grant or ambiguous_recorded or merge_write_error or two_agents'
+```
+
+El instante registrado describe una revisión local. Una regla puede entrar en
+vigor en otra fecha. Los intervalos de vigencia independientes siguen pendientes.

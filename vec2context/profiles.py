@@ -43,7 +43,7 @@ class CompactResume(Strict):
 
 _COMPACT = {
     "context_retrieve": (CompactQuery, "Recall relevant memories. Empty query resumes; verify the data."),
-    "memory_get": (CompactRead, "Read a bounded page. Continue with next_offset and version; verify the source."),
+    "memory_get": (CompactRead, "Read an active memory page. Continue with next_offset and version; verify the source."),
     "memory_store": (CompactStore, "Save one evidenced durable fact. Inferred unless explicitly stated by the user."),
     "context_checkpoint": (CompactCheckpoint, "Save explicit reviewed work state. Retry identical arguments."),
     "context_resume": (CompactResume, "Restore a specific checkpoint and critical rules. Check omissions."),

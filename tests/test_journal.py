@@ -71,6 +71,7 @@ def test_merge_write_error(batch, monkeypatch, damage):
         with v.open():
             assert v.docs[secondary.id].status == "superseded"
             assert v.docs[primary.id].version == v.docs[secondary.id].version == 2
+            assert v.docs[primary.id].updated == v.docs[secondary.id].updated
             assert not v.index.search("recoverymarker1", mode="B")
         return
     path = v.root / (secondary.id + ".md")

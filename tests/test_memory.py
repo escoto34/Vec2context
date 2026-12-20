@@ -369,3 +369,112 @@ def test_unknown_environment_keeps_title_guard():
         "memory_store",
         dict(fact, title="API port", content="The service uses port 8080"),
     )["ok"]
+
+
+def merged_pair():
+    x = save()
+    y = save(title="Migration", content="Legacy bluebridge replica policy", source="issue#5")
+    merge = dict(primary=dict(fact, id=x, version=1, content="Migrate replicas after checksum verification"),
+                 secondary=dict(id=y), secondary_version=1)
+    assert call("memory_consolidate", merge, True)["ok"]
+    return x, y
+
+
+def test_merge_has_one_historical_boundary(monkeypatch):
+    ticks = iter(f"2030-01-01T00:00:0{i}+00:00" for i in range(8))
+    monkeypatch.setattr("vec2context.api.stamp", lambda: next(ticks))
+    x, y = merged_pair()
+    boundary = call("memory_evidence", dict(id=x))["items"][0]["updated"]
+    def state(key, at):
+        row = call("memory_evidence", dict(id=key, at=at))["items"][0]
+        return row["version"], row["status"]
+
+    before = call("memory_evidence", dict(id=y, version=1))["items"][0]["updated"]
+    assert state(x, before) == state(y, before) == (1, "active")
+    assert state(x, boundary) == (2, "active")
+    assert state(y, boundary) == (2, "superseded")
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_merge_rejects_inactive_even_at_current_version(reverse):
+    x, y = merged_pair()
+    if reverse:
+        x, y = y, x
+    merge = dict(primary=dict(fact, id=x, version=2), secondary=dict(id=y), secondary_version=2)
+    assert not safe("memory_consolidate", merge, True)["ok"]
+    for key in (x, y):
+        assert call("memory_evidence", dict(id=key))["items"][0]["version"] == 2
+
+
+@pytest.mark.parametrize("page", [{}, {"offset": 0, "budget": 512}])
+def test_superseded_after_rebuild(page):
+    x, y = merged_pair()
+    (Vault().root / "index.sqlite").unlink(missing_ok=True)
+    rows = call("memory_search", dict(query="bluebridge"))["items"]
+    assert all(row["id"] != y for row in rows)
+    assert not safe("memory_get", dict(id=y, version=2, **page))["ok"]
+    old = call("memory_evidence", dict(id=y))["items"][0]
+    assert old["status"] == "superseded" and x in old["relations"]
+    assert "bluebridge" in old["content"]
+
+
+@pytest.mark.parametrize("status", ["obsolete", "superseded"])
+def test_inactive_update_requires_explicit_status(status):
+    key = save(status=status)
+    edit = dict(fact, id=key, version=1, content="Review migration before deploying clients")
+    assert not safe("memory_get", dict(id=key))["ok"]
+    assert not safe("memory_update", edit, confirmed=True)["ok"]
+    assert not safe("memory_update", edit, grant=True)["ok"]
+    restore = dict(edit, status="active")
+    assert not safe("memory_update", restore)["ok"]
+    assert call("memory_update", restore, grant=True)["ok"]
+    assert not safe("memory_update", edit)["ok"]
+    assert call("memory_update", restore)["ok"]
+    assert call("memory_get", dict(id=key))["items"][0]["version"] == 2
+    assert call("memory_evidence", dict(id=key, version=1))["items"][0]["status"] == status
+
+
+def test_legacy_grant_does_not_authorize_reactivation():
+    from vec2context.api import Change
+    from vec2context.store import atomic, digest, dump
+
+    key = save(status="obsolete")
+    edit = dict(fact, id=key, version=1)
+    with Vault().open(index=False) as vault:
+        old = vault.docs[key]
+        state = [(key, old.version, digest(dump(old.model_dump(exclude={"uses", "accessed"}))))]
+        legacy = digest(dump(["memory_update", Change(**edit).model_dump(), state]))
+        atomic(vault.root / "grant", legacy)
+    assert not safe("memory_update", dict(edit, status="active"))["ok"]
+    assert call("memory_evidence", dict(id=key))["items"][0]["status"] == "obsolete"
+
+
+def test_ambiguous_recorded_time_requires_version(monkeypatch):
+    monkeypatch.setattr("vec2context.api.stamp", lambda: "2030-02-01T00:00:00Z")
+    key = save()
+    monkeypatch.setattr("vec2context.api.stamp", lambda: "2030-01-01T00:00:00Z")
+    assert call("memory_update", dict(fact, id=key, version=1, status="obsolete"), True)["ok"]
+    assert not safe("memory_evidence", dict(id=key, at="2030-03-01T00:00:00Z"))["ok"]
+    assert call("memory_evidence", dict(id=key, version=2))["items"][0]["status"] == "obsolete"
+
+
+def test_two_agents_cannot_replace_same_decision_twice():
+    from concurrent.futures import ThreadPoolExecutor
+
+    old = save()
+    choices = [save(title=f"Decision {i}", content=f"Use migration strategy number {i}",
+                    source=f"issue#{i}") for i in range(2)]
+
+    def replace(key):
+        args = dict(primary=dict(fact, id=key, version=1), secondary=dict(id=old),
+                    secondary_version=1)
+        return safe("memory_consolidate", args, confirmed=True)["ok"]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(replace, choices))
+    assert sum(outcomes) == 1
+    row = call("memory_evidence", dict(id=old))["items"][0]
+    assert row["status"] == "superseded"
+    assert row["relations"] == [choices[outcomes.index(True)]]
+    losing = choices[outcomes.index(False)]
+    assert call("memory_get", dict(id=losing))["items"][0]["version"] == 1

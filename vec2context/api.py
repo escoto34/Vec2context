@@ -1,4 +1,5 @@
 from collections import defaultdict
+from itertools import chain
 from datetime import datetime
 from uuid import uuid4
 from typing import Literal
@@ -150,14 +151,14 @@ TOOLS = {
         "Retrieve critical and relevant context. Empty query resumes L0/L1. detail=evidence includes provenance when it fits. depth=1–3 follows explicit related memories.",
     ),
     "context_estimate_tokens": (Estimate, "Estimate context size."),
-    "memory_get": (Read, "Read a memory; offset enables bounded pages, version prevents mixed revisions."),
+    "memory_get": (Read, "Read an active memory; offset enables bounded pages, version prevents mixed revisions."),
     "memory_store": (
         Draft,
         "Submit one durable fact with evidence. Levels 0 critical, 1 checkpoint, 2 semantic, 3 episode.",
     ),
     "memory_update": (
         Change,
-        "Replace complete fields using current version. Requires confirmation.",
+        "Replace complete fields using current version. Inactive notes require explicit status. Requires confirmation.",
     ),
     "memory_delete": (Key, "Erase one record and history. Requires confirmation."),
     "memory_evidence": (EvidenceVersion, "Get evidence, version or recorded state at an ISO-8601 timestamp; default latest."),
@@ -167,7 +168,7 @@ TOOLS = {
     ),
     "memory_consolidate": (
         Merge,
-        "List candidates or merge two versions with explicit reviewed primary and confirmation.",
+        "List candidates or merge two active versions with explicit reviewed primary and confirmation.",
     ),
     "memory_stats": (Strict, "Count records and identify backend."),
     "memory_reindex": (Strict, "Rebuild derived SQLite from Markdown."),
@@ -233,7 +234,7 @@ def same(a, b):
     return _DuplicateMatcher(a).matches(b, normalized(b.title))
 
 
-def revision(d, fields):
+def revision(d, fields, *, updated=None):
     previous = Revision(**d.model_dump(include=set(Revision.model_fields)))
     new = Record.model_validate(
         {
@@ -241,7 +242,7 @@ def revision(d, fields):
             **fields,
             "version": d.version + 1,
             "conflicts": 0,
-            "updated": stamp(),
+            "updated": stamp() if updated is None else updated,
             "history": d.history + [previous],
         }
     )
@@ -394,12 +395,17 @@ def _historical_record(note, at):
         return time
 
     cutoff = parse(at)
-    versions = [*note.history, note]
-    eligible = [(parse(record.updated), record.version, record) for record in versions]
-    candidates = [entry for entry in eligible if entry[0] <= cutoff]
-    if not candidates:
+    selected = previous = None
+    version = 0
+    for record in chain(note.history, (note,)):
+        recorded = parse(record.updated)
+        if previous is not None and (recorded < previous or record.version <= version):
+            raise ValueError("Cronología ambigua; consulte memory_evidence por versión")
+        if recorded <= cutoff:
+            selected = record
+        previous, version = recorded, record.version
+    if selected is None:
         raise ValueError("No hay revisión registrada para esa fecha")
-    selected = max(candidates, key=lambda entry: (entry[0], entry[1]))[2]
     if selected is note:
         return note
     return note.model_copy(update=selected.model_dump())
@@ -543,6 +549,8 @@ def execute(v, t, a, confirmed):
             ],
         )
     if t == "memory_get":
+        if d.status != "active":
+            return reply("Memoria inactiva; consulte memory_evidence para el historial", ok=False)
         if a.version is not None and a.version != d.version:
             raise ValueError("Versión obsoleta; reinicie la lectura")
         policy = evidence_policy.mode()
@@ -678,6 +686,7 @@ def execute(v, t, a, confirmed):
                 or x.version != a.primary.version
                 or y.version != a.secondary_version
                 or 4 in (x.level, y.level, a.primary.level)
+                or x.status != "active" or y.status != "active"
                 or a.primary.status != "active"
             ):
                 raise ValueError("IDs, versiones o estado incompatibles")
@@ -692,8 +701,10 @@ def execute(v, t, a, confirmed):
             Draft.model_validate(
                 {**y.model_dump(include=set(Draft.model_fields)), "relations": links}
             )
-            primary = revision(x, merged)
-            secondary = revision(y, dict(status="superseded", relations=links))
+            # A recovered journal must expose the same historical boundary on both notes.
+            boundary = stamp()
+            primary = revision(x, merged, updated=boundary)
+            secondary = revision(y, dict(status="superseded", relations=links), updated=boundary)
             commit(v, (primary, secondary))
             for record in (primary, secondary):
                 v.audit("update", record.id)
@@ -840,6 +851,13 @@ def _call(tool, args, confirmed=False, grant=False):
         with vault.open(index=False) as v:
             return execute(v, tool, a, confirmed)
     with vault.open(tool == "memory_reindex") as v:
+        reactivating = False
+        if tool == "memory_update":
+            previous = v._read(a.id)
+            if previous is not None and previous.status != "active":
+                if "status" not in a.model_fields_set:
+                    raise ValueError("Indique status explícito al editar una memoria inactiva")
+                reactivating = a.status == "active"
         if grant or not confirmed:
             import time
 
@@ -856,6 +874,9 @@ def _call(tool, args, confirmed=False, grant=False):
                 # The reviewed backup bytes are part of an import authorization.
                 # A file replacement must not inherit an earlier grant.
                 binding = [tool, a.model_dump(), state]
+                if reactivating:
+                    # Old grants normalized an omitted status to active.
+                    binding.append("explicit-reactivation-v1")
                 if tool == "memory_import":
                     binding.append(digest(v.read_backup(a.backup)))
                 key = digest(dump(binding))
