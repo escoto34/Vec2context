@@ -38,6 +38,12 @@ Para comprobar sólo lecturas, fija `VEC_MCP_READ_ONLY=1`. Para permitir escritu
 sin reescribir el historial al leer, fija `VEC_TRACK_USAGE=0`. En ese caso,
 `uses` y `accessed` dejan de cambiar en `memory_get`.
 
+Con historiales largos, `VEC_TRACK_USAGE=sidecar` (Lab) conserva los contadores
+en un archivo privado por nota consultada. Cada lectura contabilizada sigue
+haciendo una escritura atómica. Las aperturas pueden resultar más lentas si
+hay muchos contadores. Consulta las [mediciones y límites](AUDIT_USAGE.md)
+antes de activarlo. El modo predeterminado sigue siendo `1` (Markdown).
+
 ### Actualizar desde 0.1
 
 Detén los servidores anteriores y actualiza todos los clientes del ámbito. La primera apertura migra SQLite automáticamente. Para preparar una bóveda grande con E5 antes de iniciar clientes, ejecuta `vec2context memory_stats` con el mismo VEC_PROJECT y VEC_E5_DIR. El cálculo de fragmentos solapados puede tardar varios minutos. No se modifican los Markdown durante la migración.

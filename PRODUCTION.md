@@ -88,6 +88,30 @@ a mapping, and exact cosine still examines the whole embedding index.
 Use `VEC_TRACK_USAGE=0` to suppress access counter writes on reads. This also
 changes the frequency signal used for skill discovery. Unset to resume tracking.
 
+### Optional usage metadata (Lab)
+
+Set `VEC_TRACK_USAGE=sidecar` in the launcher to update a private
+`<record-id>.usage` file instead of rewriting the complete note on each
+tracked read. The same scope lock serializes updates. The counter stores
+a file fingerprint (device, inode, size, mtime and ctime), absolute count and
+UTC access time. These reveal usage patterns. Protect them like the vault.
+They never supply content or authorize actions. Markdown remains authoritative.
+
+Use consistent, updated clients. All modes load matching counters. Mode
+`0` and read-only hosts suppress updates. Unset the option or use `1` to
+fold the current count into Markdown on the next tracked read. An edit via
+the API also incorporates the count. A stale counter may remain until
+deletion or a later sidecar write. It is ignored after the file fingerprint
+changes. Removing a note through the API also removes its counter.
+
+A raw filesystem copy, external edit or move to a new device may invalidate
+counters. Use the normal reviewed export for portable snapshots with current
+counts. Older clients ignore the auxiliary files. Do not downgrade before
+exporting if counts matter. Malformed metadata can block opening a vault.
+Stop all clients, back up the private directory, and isolate the affected
+`.usage` file outside the vault. Reopen to use the last Markdown counters.
+This discards any usage increments recorded only in that file.
+
 ## Upgrade and operational checks
 
 Run uv sync --locked, stop old processes and restart with consistent variables.

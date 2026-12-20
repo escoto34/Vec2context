@@ -1,0 +1,342 @@
+{
+  "history": [
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 38.872711999829335,
+      "peak_bytes": 3908418
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7476239998140954,
+      "peak_bytes": 14031
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 6.954097999368969,
+      "peak_bytes": 27208
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 586.4890180000657,
+      "peak_bytes": 3910739
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7687400002396316,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 6.898539000758319,
+      "peak_bytes": 26954
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 7.12312900031975,
+      "peak_bytes": 26954
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.8221139996749116,
+      "peak_bytes": 13615
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 39.474719000281766,
+      "peak_bytes": 3907985
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 5.923747999986517,
+      "peak_bytes": 26854
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7461730001523392,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 634.2393169998104,
+      "peak_bytes": 3916191
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 36.951280999346636,
+      "peak_bytes": 3908241
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.738116999855265,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 7.0936009997240035,
+      "peak_bytes": 27055
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 593.3491609994235,
+      "peak_bytes": 3910743
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7496490006815293,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 6.996148999860452,
+      "peak_bytes": 26954
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 6.8067969996263855,
+      "peak_bytes": 26904
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7528610003646463,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 38.95068000019819,
+      "peak_bytes": 3908016
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 6.839442999989842,
+      "peak_bytes": 27055
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.7981690005181008,
+      "peak_bytes": 13615
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 597.7651799994419,
+      "peak_bytes": 3910596
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 40.1811080000698,
+      "peak_bytes": 3908245
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 1.150461000179348,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 4.8684450002838275,
+      "peak_bytes": 26954
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 603.3144960001664,
+      "peak_bytes": 3912702
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.8567330005462281,
+      "peak_bytes": 13674
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 525,
+      "replacements": 0,
+      "median_ms": 4.264742000486876,
+      "peak_bytes": 27114
+    }
+  ],
+  "scan": {
+    "notes": 500,
+    "samples": 15,
+    "median_ms": {
+      "none": 1.211823,
+      "all": 2.514383
+    }
+  }
+}
