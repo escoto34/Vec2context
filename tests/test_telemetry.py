@@ -211,3 +211,22 @@ def test_realistic_gateway_mismatch(config, monkeypatch):
     monkeypatch.setenv("VEC_CONTEXT_CEILING", "invalid")
     assert t.read(*config) is None
     assert not call("context_retrieve", {})["ok"]
+
+
+def test_host_can_resync_without_unlocking_content(config):
+    from vec2context.budget_client import BudgetClient
+
+    bridge = BudgetClient(call, lambda: (200000, 12000))
+    assert bridge.synchronize()["ok"]
+    assert not call("context_retrieve", {})["ok"]
+    status = call("context_budget_status", {})
+    assert status["telemetry_available"] is False
+    assert status["budget_state"]["action"] == "stop_retrieval"
+    revision = status["budget_state"]["revision"]
+    assert not call("context_retrieve", {})["ok"]
+    with pytest.raises(ValueError):
+        call("context_budget_sync", dict(capacity=200000, used=13000, revision=revision))
+    assert bridge.synchronize(compacted=True, measurement=(200000, 2000))["ok"]
+    assert not call("context_retrieve", {})["ok"]
+    t.publish(*config, t.Sample(200000, 2100))
+    assert call("context_retrieve", {})["ok"]

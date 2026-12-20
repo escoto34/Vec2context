@@ -136,6 +136,7 @@ class Result(Strict):
     items: list[Item]
     budget_state: BudgetState | None = None
     priority_complete: bool | None = None
+    telemetry_available: bool | None = None
 
 
 TOOLS = {
@@ -923,7 +924,7 @@ def call(tool, args, confirmed=False, grant=False):
             listing = tool == "memory_consolidate" and isinstance(args, dict) and not any(
                 args.get(k) is not None for k in ("primary", "secondary", "secondary_version")
             )
-            if not available and (tool in READS or listing or tool == "context_budget_status"):
+            if not available and (tool in READS or listing):
                 parsed = TOOLS[tool][0].model_validate(args)
                 screen(parsed.model_dump())
                 result = reply("Telemetría ausente u obsoleta; recuperación suspendida", ok=False)
@@ -940,15 +941,24 @@ def call(tool, args, confirmed=False, grant=False):
                     manager.sync(report)
                 else:
                     Strict.model_validate(args)
-                if not manager.active:
+                # Keep the control channel reachable without granting content reads.
+                if not available:
+                    result = reply("Telemetría ausente u obsoleta; recuperación suspendida")
+                    result["telemetry_available"] = False
+                elif not manager.active:
                     return reply("Sin telemetría; presupuesto por llamada")
-                result = reply("Presupuesto estimado; no controla el cliente")
+                else:
+                    result = reply("Presupuesto estimado; no controla el cliente")
+                if not manager.active:
+                    return result
                 # Report the revision after charging this control response.
                 result["budget_state"] = manager.state()
                 # Reserve a little extra for changed digit widths in the state.
                 manager.accounted += cost(result) + 64
                 manager.revision += 1
                 result["budget_state"] = manager.state()
+                if not available:
+                    result["budget_state"].update(action="stop_retrieval", remaining=0)
                 return result
             if not manager.active or grant:
                 return _call(tool, args, confirmed, grant)
