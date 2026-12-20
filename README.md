@@ -38,7 +38,7 @@ Para comprobar sólo lecturas, fija `VEC_MCP_READ_ONLY=1`. Para permitir escritu
 sin reescribir el historial al leer, fija `VEC_TRACK_USAGE=0`. En ese caso,
 `uses` y `accessed` dejan de cambiar en `memory_get`.
 
-Con historiales largos, `VEC_TRACK_USAGE=sidecar` (Lab) conserva los contadores
+Con historiales largos, `VEC_TRACK_USAGE=sidecar` (opcional) conserva los contadores
 en un archivo privado por nota consultada. Cada lectura contabilizada sigue
 haciendo una escritura atómica. Las aperturas pueden resultar más lentas si
 hay muchos contadores. Consulta las [mediciones y límites](AUDIT_USAGE.md)
@@ -78,7 +78,17 @@ Con `VEC_EVIDENCE_POLICY=strict`, cada experiencia de una habilidad requiere un 
 
 El host Python puede activar el [conteo local del historial](ADAPTIVE_CONTEXT.md#contador-local-de-historial-lab) en Lab si dispone del tokenizador y la plantilla exactos del cliente.
 
-### Vigencia de memorias (Lab)
+### Presupuesto restante por petición
+
+En una sesión con presupuesto activo, los perfiles estándar y avanzado admiten
+`{"include_remaining":true}` en `context_retrieve` y `context_resume`.
+Si queda espacio, `remaining_estimate` indica el margen estimado por el servidor
+tras contabilizar la respuesta y la reserva. Puede omitirse para proteger los
+datos prioritarios. Consulta `context_budget_status` para la acción recomendada.
+El indicador no mide la ventana interna del modelo. El perfil compacto conserva
+su contrato. [Pruebas y límites](AUDIT_RECHECK_36.md).
+
+### Vigencia opcional de memorias
 
 En CLI y MCP estándar o avanzado puedes añadir `valid_from` y `valid_until`
 a una regla, checkpoint, hecho o episodio. Omitir ambos mantiene el comportamiento
@@ -100,7 +110,7 @@ bóveda. Las versiones anteriores rechazan campos desconocidos. Para volver a
 una versión antigua conserva una copia previa, pues el historial también
 guarda las fechas. [Resultados y limitaciones](AUDIT_GENERALIZATION.md#intervalos-de-vigencia).
 
-### Diagnóstico local (Lab)
+### Diagnóstico local
 
 Ejecuta `vec2context doctor` con el mismo entorno del servidor. Para simular
 la decisión preventiva con un ejemplo sin guardar consultas, usa

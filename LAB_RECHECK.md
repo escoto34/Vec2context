@@ -61,3 +61,14 @@ Revisar la lista de controles del código al finalizar para incluir opciones nue
    Si una función solo mejora en combinación, estudiar una activación conjunta
    reversible. Si falta evidencia, mantenerla en Lab. Registrar la decisión por
    componente y enlazar los datos del nuevo commit.
+
+## Segunda medición de las propuestas abiertas en 8922197
+
+La [reevaluación de 36 propuestas](AUDIT_RECHECK_36.md) incluye los 17 bancos
+locales, eventos y ANN, 112 llamadas Qwen, 5000 notas con cambio de vigencia,
+código real con MMR y la reproducción del control léxico rechazado.
+Repetir `benchmarks.remaining` al cambiar la envoltura de respuestas.
+Repetir `benchmarks.expiry_wave` para cambios en el índice, los contadores
+y las cachés. El ensayo `benchmarks.repo_identifiers` requiere el commit
+base completo. Quedan pendientes E5 local, proyectos reservados y sesiones
+reales con telemetría de cliente.

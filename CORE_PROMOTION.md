@@ -41,3 +41,12 @@ Basadas en [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md), [AUDIT_GENERALIZATION.md](A
 | Componente | Evidencia |
 |---|---|
 | Parada léxica temprana (`coverage_eval --lexical`) | En 48 inferencias con Gemma bajó aciertos de 8/12 a 6/12 y excepciones de 2/4 a 0/4 ([AUDIT_COVERAGE.md](AUDIT_COVERAGE.md)). No se expone en el host. |
+
+## Reevaluación posterior a 8922197
+
+La [revisión de las 36 propuestas](AUDIT_RECHECK_36.md) ratifica el uso
+opcional de eventos, contadores auxiliares y vigencia. Se añade el indicador
+de presupuesto por petición en perfiles estándar y avanzado. No cambia
+ningún valor predeterminado. Se mantienen en Lab el manifiesto, la caché
+grande, ANN, la segmentación de identificadores, MMR y las políticas de
+cobertura. Las mejoras dependen del corpus o de la frecuencia de cambios.

@@ -188,3 +188,7 @@ El grupo indica el experimento o decisión al que remitir cada idea. No implica 
 | copilot | EXP-001 | Working set predictivo | L |
 | copilot | EXP-002 | Parada por coste marginal | G |
 | copilot | EXP-003 | Context compiler mínimo suficiente | G |
+
+La [reevaluación de las 36 propuestas abiertas en 8922197](AUDIT_RECHECK_36.md)
+separa las capacidades medidas de los objetivos aún parciales y actualiza
+la matriz sin cambiar los valores predeterminados.

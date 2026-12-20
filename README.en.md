@@ -25,7 +25,7 @@ Stop older clients before upgrading from 0.1. Run memory_stats with the same pro
 
 Adaptive context assembly is opt-in. See [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) for privacy, budgets, host integration and the experimental coding arm.
 
-### Optional validity intervals (Lab)
+### Optional validity intervals
 
 For L0–L3 records, the CLI and standard or advanced MCP profiles accept
 `valid_from` (inclusive) and `valid_until` (exclusive) with seconds and an
@@ -49,3 +49,11 @@ JSON regardless of model family. Keep empty `<id>.deleted` files when syncing
 vaults. They suppress stale copies and checkpoint retries. An authorized
 backup restore can clear matching markers. These markers are local and are
 not exported with the JSON snapshot. Upgrade all readers before sharing.
+
+### Remaining budget
+
+In an active budget session, standard and advanced clients may pass
+`include_remaining: true` to `context_retrieve` and `context_resume`.
+The optional `remaining_estimate` accounts for the response and reserve.
+It is omitted if it would displace data. Use `context_budget_status` for
+the recommended action. The compact profile is unchanged.
