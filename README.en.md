@@ -32,3 +32,11 @@ For L0–L3 records, the CLI and standard or advanced MCP profiles accept
 explicit UTC offset. Omitted bounds survive updates. Explicit null removes
 a bound. Historical review via `memory_evidence` remains available. Upgrade
 all readers before use and retain a pre-upgrade backup for downgrade.
+
+### Semantic scopes, review queue and Lab reassessment
+
+- **Optional semantic `scope` on L0–L3 records:** lets general rules and specific exceptions (`env=prod`, `env=dev`, `component=frontend`, `version=2.x`, etc.) coexist without false contradictions. Reserved isolation keys (`project`, `user`, `uid`) are rejected.
+- **Read-only consolidation queue (`vec2context review-queue`):** surfaces contradictions, redundancies, episodic clusters, failure patterns and compatible scope exceptions while preventing repeated inferences from auto-verifying.
+- **Typed configuration registry (`vec2context/settings.py`):** integrated with `vec2context doctor` without exposing private paths.
+
+See [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md), [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md) and [CORE_PROMOTION.md](CORE_PROMOTION.md).

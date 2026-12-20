@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
-    "storage": ("journal", "manifest", "usage", "record_cache"),
+    "storage": ("journal", "manifest", "usage", "record_cache", "validity"),
     "retrieval": ("run", "policy_lab", "policy_transfer", "progressive_eval", "coverage_eval"),
     "context": ("adaptive_context", "context_budget", "telemetry", "model_profiles", "representation_eval"),
     "ann": ("advanced", "compaction"),
@@ -39,7 +39,7 @@ def evaluate(groups, models, e5):
         for name in names:
             if group not in groups:
                 report[name] = {"status": "pending"}
-            elif name == "manifest" and find_spec("inotify_simple") is None:
+            elif name in {"manifest", "validity"} and find_spec("inotify_simple") is None:
                 report[name] = {"status": "blocked", "reason": "events"}
             elif group == "ann" and find_spec("catboost") is None:
                 report[name] = {"status": "blocked", "reason": "catboost"}

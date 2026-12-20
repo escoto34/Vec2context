@@ -17,7 +17,7 @@ I ya tiene [diagnóstico local](README.md#diagnóstico-local-lab) con pruebas de
 
 E incluye [93 mediciones locales y reproducción de conteos de historial](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial). Queda validar el conteo previo con las plantillas y telemetría de clientes reales.
 
-K incluye [consolidación temporal](AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Los [intervalos de vigencia](AUDIT_GENERALIZATION.md#intervalos-de-vigencia) están en Lab. Siguen abiertas las excepciones por ámbito y la consolidación semántica.
+K incluye [consolidación temporal](AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Los [intervalos de vigencia](AUDIT_GENERALIZATION.md#intervalos-de-vigencia) están en Lab. Las excepciones por ámbito (`vec2context/scope.py`, `tests/test_scope_exceptions.py`) y la consolidación semántica determinista con cola de revisión y protección anti-autoverificación (`vec2context/consolidation.py`, `vec2context review-queue`, `tests/test_consolidation.py`) ya están implementadas. La configuración tipada `VEC_*` (`vec2context/settings.py`) quedó integrada en `doctor.py`. La matriz completa de las 102 propuestas se mantiene en [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
 
 ## Orden de trabajo y condiciones de aceptación
 

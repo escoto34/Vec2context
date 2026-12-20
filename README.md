@@ -152,3 +152,11 @@ ruta opcional del host con Core, Selective, Adaptive e historial completo.
 En [integración del host](ADAPTIVE_CONTEXT.md#host-success-routing) se
 explica cómo activar `success_options`, respetar las abstenciones y fijar
 el formato. Para producción se conserva Core como recomendación.
+
+### Excepciones por ámbito, cola de revisión y reevaluación final
+
+- **Excepciones por ámbito (`scope` opcional en L0–L3):** permite coexistir a reglas generales y excepciones específicas (`env=prod`, `env=dev`, `component=frontend`, `version=2.x`, etc.) sin falsas contradicciones. Nunca sustituye el aislamiento de seguridad por `(uid, project)` de `Vault`.
+- **Consolidación semántica (`vec2context review-queue`):** analiza en solo lectura contradicciones, redundancias, clústeres episódicos y patrones de fallo. Impide la autoverificación de inferencias repetidas.
+- **Registro tipado `VEC_*` (`vec2context/settings.py`):** integrado con `vec2context doctor` para validar opciones sin abrir la bóveda ni exponer rutas privadas.
+
+[Matriz de 102 propuestas](REVIEW_IMPLEMENTATION_MATRIX.md) · [Auditoría final de Lab](AUDIT_LAB_FINAL.md) · [Decisiones Core vs Lab](CORE_PROMOTION.md)

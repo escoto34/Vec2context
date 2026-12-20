@@ -1,7 +1,6 @@
 # Reevaluación final de Lab
 
-**Pendiente.** Ejecutar al terminar las propuestas restantes de
-[la revisión](REVIEW_SYNTHESIS.md), antes de decidir qué promover o retirar.
+**Ejecutado (alcance local `--extra dense`).** Resultados consolidados en [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md), [CORE_PROMOTION.md](CORE_PROMOTION.md) y [benchmarks/audit-lab-final.json](benchmarks/audit-lab-final.json). Las suites `manifest`/`validity` requieren `--extra events` y `ann` requiere `catboost==1.2.8` en entorno dedicado.
 Una función desactivada por defecto conserva su prueba y su hipótesis.
 Registrar aquí cada nueva opción, su debilidad y el cambio que podría corregirla.
 El piloto de almacenamiento sirve para validar el método y debe repetirse entonces.
