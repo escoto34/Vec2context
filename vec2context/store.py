@@ -445,12 +445,13 @@ class Vault:
                 raise ValueError("Registro de auditoría inválido")
             print(dump([stamp(), action, key]), file=log)
 
+    def tombstones(self):
+        return {p.stem for p in self.root.glob("*.deleted") if re.fullmatch("[0-9a-f]{32}", p.stem)}
+
     def remove(self, key):
-        (self.root / (key + ".md")).unlink()
-        (self.root / (key + ".usage")).unlink(missing_ok=True)
-        del self.docs[key]
-        self._dirty.add(key)
-        self._forget(key)
+        from .journal import commit
+
+        commit(self, [self.docs[key]], action="delete")
         self.audit("delete", key)
 
     @contextmanager
@@ -500,6 +501,9 @@ class Vault:
                     limits = (250_000, 256 * 1024 * 1024)
                 old_watch = previous.watch if previous.limits == limits else None
                 watch, changes = refresh(old_watch, scope) if events else (None, None)
+                if changes is not None:
+                    changes = set(changes) | {name[:-8] + ".md" for name in changes
+                                              if name.endswith(".deleted")}
                 self._cache.limits = limits
                 if changes is None:
                     self._load_notes(previous, enabled)
@@ -584,11 +588,17 @@ class Vault:
 
     def _load_notes(self, previous, enabled):
         counters = []
+        deleted = []
         with os.scandir(self.root) as entries:
             for entry in entries:
                 self._load_entry(entry, previous, enabled)
                 if entry.name.endswith(".usage"):
                     counters.append(entry)
+                elif entry.name.endswith(".deleted"):
+                    deleted.append(entry.name[:-8])
+        for key in deleted:
+            self._forget(key)
+            self.docs._data.pop(key, None)
         for entry in counters:
             self._load_usage(entry.name[:-6], entry)
 
@@ -642,6 +652,8 @@ class Vault:
             note = previous.get(key)
             hit = note is not None and note.signature == signature
             if not hit:
+                if isinstance(entry, Path) and os.path.lexists(self.root / (key + ".deleted")):
+                    return
                 path = entry if isinstance(entry, Path) else Path(entry.path)
                 text = path.read_text(encoding="utf8")
                 d = self._parse_note(key, text)

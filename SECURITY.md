@@ -43,3 +43,9 @@ para verificarlas. Ninguna ancla promueve una inferencia a hecho verificado.
 CLI tool arguments accept up to 2 MiB of UTF-8 JSON and reject duplicate
 object keys. Pass larger memory collections through the backup/import
 workflow. MCP transports parse their own envelopes before tool validation.
+
+### Marcas locales de borrado
+
+La retirada y el borrado usan el diario de recuperación. Hasta que se complete la operación, el diario privado puede contener el registro pendiente. Al completarse queda una marca vacía `<id>.deleted`. Conserva el identificador, sin contenido ni historial. Las versiones antiguas desconocen estas marcas. Conserva las marcas al sincronizar y no mezcles versiones de lectores. No hay limpieza automática de marcas.
+
+Una copia externa con el mismo ID permanece en disco si reaparece y se excluye de la recuperación. Revisa y aparta ese archivo antes de restaurar deliberadamente una copia en el ámbito vacío. Una importación autorizada puede retirar las marcas correspondientes. No hay protección contra quien pueda modificar el directorio privado, eliminar las marcas o cambiar los identificadores. Una bóveda nueva sin estas marcas desconoce los borrados anteriores.

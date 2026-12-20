@@ -64,7 +64,7 @@ def commit(vault, records, *, action="save"):
     pending = root / PENDING
     if os.path.lexists(pending):
         raise ValueError("Recuperación pendiente")
-    if action not in {"save", "publish", "withdraw"}:
+    if action not in {"save", "publish", "withdraw", "delete", "restore"}:
         raise ValueError("Operación de diario inválida")
     seen = set()
     publications = set()
@@ -79,7 +79,11 @@ def commit(vault, records, *, action="save"):
             path = root / (record.id + ".md")
             before = file_hash(path)
             vault.check_batch_source(record.id, path, before != "-")
-            if action in ("publish", "withdraw"):
+            if action == "delete":
+                before += ":delete:-"
+            elif action == "restore" and os.path.lexists(root / (record.id + ".deleted")):
+                before += ":restore:-"
+            elif action in ("publish", "withdraw"):
                 if record.title in publications:
                     raise ValueError("Publicación repetida en diario")
                 publications.add(record.title)
@@ -105,7 +109,7 @@ def _rows(stream):
             break
         digest.update(line)
         before, _, raw = line.partition(b" ")
-        if not re.fullmatch(rb"(?:-|[a-f0-9]{64})(?::(?:publish|withdraw):(?:-|[a-f0-9]{64}))?", before):
+        if not re.fullmatch(rb"(?:-|[a-f0-9]{64})(?::(?:publish|withdraw|delete|restore):(?:-|[a-f0-9]{64}))?", before):
             raise ValueError("Cabecera de diario inválida")
         record = Record.model_validate(json.loads(raw.decode("utf8"), object_pairs_hook=unique_object))
         yield before.decode("ascii"), record, hashlib.sha256(line).digest()
@@ -150,13 +154,16 @@ def recover(vault):
             before, _, extra = header.partition(":")
             action, _, published_before = extra.partition(":")
             published_after = None
-            if action:
-                if action not in ("publish", "withdraw") or record.title in publications:
+            if action in ("delete", "restore"):
+                if published_before != "-" or (action == "restore" and before != "-"):
+                    raise ValueError("Operación de borrado o restauración inválida")
+            elif action:
+                if record.title in publications:
                     raise ValueError("Operación de publicación inválida")
                 publications.add(record.title)
                 published_after = digest(skill_text(record)) if action == "publish" else "-"
                 needs_write(skill_path(root, record), published_before, published_after)
-            after = "-" if action == "withdraw" else digest(vault.markdown(record))
+            after = "-" if action in ("withdraw", "delete") else digest(vault.markdown(record))
             needs_write(root / (record.id + ".md"), before, after)
             todo[record.id] = (fingerprint, before, after, action, published_before, published_after)
 
@@ -175,6 +182,10 @@ def recover(vault):
                     target.unlink()
                 if target.parent.exists():
                     sync_directory(target.parent)
+            marker = root / (record.id + ".deleted")
+            if action in ("withdraw", "delete"):
+                needs_write(path, before, after)
+                atomic(marker, "")
                 if needs_write(path, before, after):
                     path.unlink()
                 (root / (record.id + ".usage")).unlink(missing_ok=True)
@@ -184,6 +195,10 @@ def recover(vault):
             else:
                 if needs_write(path, before, after):
                     vault.save(record)
+                if action == "restore":
+                    if file_hash(path) != after:
+                        raise ValueError("Cambio externo durante restauración")
+                    marker.unlink(missing_ok=True)
                 if action == "publish":
                     if file_hash(path) != after:
                         raise ValueError("Cambio externo antes de publicar")

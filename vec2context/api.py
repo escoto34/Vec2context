@@ -318,6 +318,8 @@ def check_skill(v, d):
 def save_checkpoint(v, a):
     # Scope-specific, deterministic identity. Never replace an existing record.
     key = digest(dump(["checkpoint-v1", v.user, v.project, a.operation]))[:32]
+    if os.path.lexists(v.root / (key + ".deleted")):
+        raise ValueError("Checkpoint eliminado; use otra operación")
     fields = a.model_dump(exclude={"operation"})
     existing = v.docs.get(key)
     if existing is not None:
@@ -800,9 +802,15 @@ def execute(v, t, a, confirmed):
         if len({x.id for x in restore}) != len(restore):
             raise ValueError("Copia con identificadores duplicados")
         del raw
-        commit(v, restore)
+        reanimated = v.tombstones() & {x.id for x in restore}
+        commit(v, restore, action="restore")
         v.audit("import", a.backup)
-        return reply("Restaurado", [dict(count=len(restore))])
+        message = (
+            f"Restaurado; aviso: {len(reanimated)} registros habían sido eliminados previamente"
+            if reanimated
+            else "Restaurado"
+        )
+        return reply(message, [dict(count=len(restore))])
     if t == "skill_discover":
         return reply(
             "Patrones",
@@ -928,6 +936,7 @@ def _call(tool, args, confirmed=False, grant=False):
                     binding.append("explicit-reactivation-v1")
                 if tool == "memory_import":
                     binding.append(digest(v.read_backup(a.backup)))
+                    binding.append(sorted(v.tombstones()))
                 key = digest(dump(binding))
                 if grant:
                     atomic(approval, key)
