@@ -52,6 +52,10 @@ class Query(Strict):
     depth: int | None = Field(default=None, ge=0, le=3)
 
 
+class Retrieve(Query):
+    include_remaining: bool = False
+
+
 class Key(Strict):
     id: Id
 
@@ -71,6 +75,7 @@ class Checkpoint(Draft):
 
 
 class Resume(Key):
+    include_remaining: bool = False
     budget: int = Field(default=800, ge=0, le=4096)
 
 
@@ -144,6 +149,7 @@ class Result(Strict):
     budget_state: BudgetState | None = None
     priority_complete: bool | None = None
     telemetry_available: bool | None = None
+    remaining_estimate: int | None = None
 
 
 TOOLS = {
@@ -153,7 +159,7 @@ TOOLS = {
     "context_resume": (Resume, "Recover a specific active checkpoint and critical memories within the budget."),
     "memory_search": (Query, "Search titles and snippets within one project."),
     "context_retrieve": (
-        Query,
+        Retrieve,
         "Retrieve critical and relevant context. Empty query resumes L0/L1. detail=evidence includes provenance when it fits. depth=1–3 follows explicit related memories.",
     ),
     "context_estimate_tokens": (Estimate, "Estimate context size."),
@@ -1017,10 +1023,12 @@ def call(tool, args, confirmed=False, grant=False):
                 return result
             if not manager.active or grant:
                 return _call(tool, args, confirmed, grant)
+            requested_estimate = False
             if tool in READS or listing:
                 # Validate first, even when retrieval is suspended.
                 parsed = TOOLS[tool][0].model_validate(args)
                 screen(parsed.model_dump())
+                requested_estimate = isinstance(parsed, (Retrieve, Resume)) and parsed.include_remaining
                 if manager.item_budget() == 0:
                     result = reply("Contexto sin espacio; compactación a cargo del cliente", ok=False)
                     manager.charge(result)
@@ -1034,7 +1042,7 @@ def call(tool, args, confirmed=False, grant=False):
                 result = manager.fit("memory_conflicts", result)
             else:
                 result = manager.fit(tool, result, bool(args.get("repeat", False)) if isinstance(args, dict) else False)
-            manager.charge(result)
+            manager.charge(result, include_remaining=requested_estimate)
             return result
         except Exception:
             if manager.active:

@@ -186,3 +186,56 @@ def test_bridge_does_not_create_checkpoint_without_explicit_content():
     assert call("memory_stats", {})["items"][0]["count"] == 0
     with pytest.raises(ValueError):
         bridge.before_compaction({"level": 0})
+
+
+@pytest.mark.parametrize("tool", ["context_retrieve", "context_resume"])
+def test_optional_remaining_after_response(tool):
+    key = save(level=0)
+    checkpoint = call("context_checkpoint", dict(operation="a" * 32, title="Checkpoint",
+                      content="Restart SQLite replication.", source="test", evidence=["test"]))
+    args = {} if tool == "context_retrieve" else {"id": checkpoint["items"][0]["id"]}
+    request = dict(args, include_remaining=True)
+    assert "remaining_estimate" not in call(tool, request)
+    before = sync()
+    plain = call(tool, args)
+    assert "remaining_estimate" not in plain
+    measured = call(tool, request)
+    assert measured["items"] == plain["items"]
+    assert measured["items"][0]["id"] == key
+    expected = before["remaining"] - cost(plain) - cost(measured)
+    assert 0 <= expected - measured["remaining_estimate"] <= 1
+
+
+def test_estimate_does_not_displace_priority_or_exceed_room():
+    m = BudgetManager(capacity=10000, used=0, reserve=0)
+    result = {"ok": True, "message": "", "items": [{"level": 0, "content": "x"*500}]}
+    m.reserve = m.capacity - cost(result)
+    m.charge(result, include_remaining=True)
+    assert "remaining_estimate" not in result
+    assert result["items"][0]["level"] == 0
+    assert m.remaining == 0
+
+
+def test_estimate_profile_contract():
+    from vec2context.profiles import ToolSurface
+
+    for profile in ("compact", "standard", "advanced"):
+        for spec in ToolSurface(profile).catalog():
+            supported = profile != "compact" and spec["name"] in {"context_retrieve", "context_resume"}
+            assert ("include_remaining" in spec["inputSchema"]["properties"]) == supported
+            assert ("remaining_estimate" in spec["outputSchema"]["properties"]) == supported
+    assert not safe("memory_search", {"query": "SQLite", "include_remaining": True})["ok"]
+
+
+def test_estimate_mcp_permissions_and_saturation():
+    from vec2context.profiles import ToolSurface
+
+    sync()
+    args = {"include_remaining": True}
+    assert not ToolSurface("compact").invoke("context_retrieve", args, safe)["ok"]
+    for profile in ("standard", "advanced"):
+        result = ToolSurface(profile).invoke("context_retrieve", args, safe)
+        assert result["ok"] and result["remaining_estimate"] > 0
+    sync(used=195904, revision=status()["revision"])
+    result = call("context_retrieve", args)
+    assert not result["ok"] and "remaining_estimate" not in result

@@ -218,7 +218,14 @@ class BudgetManager:
             self.seen.update(hashes)
         return result
 
-    def charge(self, result):
+    def charge(self, result, *, include_remaining=False):
+        if include_remaining and result.get("ok"):
+            # Fit the optional field last. Pre-charge its maximum digit width
+            # so crossing a power of ten never overstates available space.
+            ceiling = min(self.remaining, self.item_budget() * 3 + HEADROOM)
+            upper = cost(dict(result, remaining_estimate=self.remaining))
+            if upper <= ceiling:
+                result["remaining_estimate"] = self.remaining - upper
         self.accounted += cost(result)
         self.revision += 1
 

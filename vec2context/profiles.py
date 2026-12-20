@@ -114,7 +114,7 @@ class ToolSurface:
                 del item["valid_from"], item["valid_until"], item["scope"]
             fields = schema["properties"]
             if name not in {"context_retrieve", "context_resume"}:
-                del fields["priority_complete"]
+                del fields["priority_complete"], fields["remaining_estimate"]
             if name not in {"context_budget_status", "context_budget_sync"}:
                 del fields["telemetry_available"]
             return schema
