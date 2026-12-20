@@ -173,3 +173,22 @@ def test_upgrade_rollback(monkeypatch):
         "wrong",
     ]
     db.close()
+
+
+def test_identifier_expansion_preserves_late_window_anchor(monkeypatch):
+    from vec2context import retrieval
+
+    monkeypatch.setenv("VEC_CODE_TERMS", "1")
+    monkeypatch.delenv("VEC_E5_DIR", raising=False)
+    body = "prefix " * 40 + "late marker"
+    def windows(directory, text):
+        yield text.index("late marker"), "late marker"
+
+    monkeypatch.setattr(retrieval, "_windows", windows)
+    db = sqlite3.connect(":memory:")
+    try:
+        idx = Index(db)
+        idx.put(row(title="ReadPolicyConfig", tags=["tag\nname"], content=body))
+        assert idx.search("late marker", mode="C")[0]["summary"] == "late marker"
+    finally:
+        db.close()

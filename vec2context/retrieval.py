@@ -326,7 +326,7 @@ class Index:
             )
         self.code_terms = os.getenv("VEC_CODE_TERMS") == "1"
         if self.code_terms:
-            self.fingerprint += "-code-v1"
+            self.fingerprint += "-code-v2"
         db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS passages USING fts5(
             title, keywords, content, tokenize='unicode61 remove_diacritics 2')""")
         if (
@@ -385,7 +385,7 @@ class Index:
                 indexed = parts
                 if self.code_terms:
                     extra = " ".join(dict.fromkeys(_identifier_parts(text)))
-                    indexed = (parts[0], (parts[1] + " " + extra).strip(), parts[2])
+                    indexed = (parts[0], parts[1] + "\n" + extra, parts[2])
                 rowid = self.db.execute(
                     "INSERT INTO passages VALUES(?,?,?)", indexed
                 ).lastrowid
@@ -531,7 +531,12 @@ class Index:
                 start = _normalized_match_start(body, words)
             offset = max(0, start - 35) if start > 140 else 0
             if anchors.get(key) and (mode == "C" or key not in lexical):
-                offset = max(0, anchors[key] - len(title) - len(cards[key][7]) - 2)
+                # Dense windows use the original text. FTS-only identifier
+                # aliases follow the last newline, even for multiline tags.
+                keywords = cards[key][7]
+                if self.code_terms:
+                    keywords = keywords.rpartition("\n")[0]
+                offset = max(0, anchors[key] - len(title) - len(keywords) - 2)
             summary = " ".join(body[offset : offset + 180].split())
             result = dict(id=key, title=title, summary=summary, level=tier)
             size = result_bytes + len(json.dumps(result, ensure_ascii=False).encode())
