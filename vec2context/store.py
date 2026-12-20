@@ -292,7 +292,7 @@ class Vault:
         note = self._cache.get(key)
         if note:
             return note.signature
-        if self._uncached_signatures is not None:
+        if self._uncached_signatures is not None and key in self._uncached_signatures:
             return self._uncached_signatures[key]
         return _signature((self.root / f"{key}.md").stat(follow_symlinks=False))
 
@@ -352,6 +352,12 @@ class Vault:
         self.docs._data[key] = updated
         if note:
             note.usage = signature, updated
+        else:
+            # The effective counters can differ from the Markdown during
+            # a later batch, even after switching away from sidecar mode.
+            if self._uncached_signatures is None:
+                self._uncached_signatures = {}
+            self._uncached_signatures[key] = tuple(saved)
 
     def _forget(self, key):
         note = self._cache.pop(key, None)
@@ -519,6 +525,38 @@ class Vault:
         for entry in counters:
             self._load_usage(entry.name[:-6], entry)
 
+    def _parse_note(self, key, text):
+        start, meta, sep, body = text.split("\n", 3)
+        record = self.verify(
+            Record.model_validate(dict(json.loads(meta, object_pairs_hook=unique_object), content=body))
+        )
+        if start != "---" or sep != "---" or key != record.id:
+            raise ValueError("Markdown inválido")
+        return record
+
+    def check_batch_source(self, key, path, exists):
+        """Check an intended write against the note observed at vault opening."""
+        previous = self._read(key)
+        if exists != (previous is not None):
+            raise ValueError("Cambio externo antes de preparar el diario")
+        if not exists:
+            return
+        cached = self._cache.get(key)
+        signature = cached.signature if cached else (self._uncached_signatures or {}).get(key)
+        if signature is None:
+            # Only reparse uncached batch targets. Avoid a second signature
+            # table proportional to the entire vault for occasional merges.
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+            with os.fdopen(fd, encoding="utf8") as stream:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    raise ValueError("Destino de recuperación inválido")
+                current = self._parse_note(key, stream.read())
+            if current == previous:
+                return
+        elif signature == _signature(path.lstat()):
+            return
+        raise ValueError("Cambio externo antes de preparar el diario")
+
     def _load_entry(self, entry, previous, enabled):
         if entry.is_symlink():
             raise ValueError("Enlace simbólico en ámbito privado")
@@ -539,16 +577,8 @@ class Vault:
             if not hit:
                 path = entry if isinstance(entry, Path) else Path(entry.path)
                 text = path.read_text(encoding="utf8")
-                start, meta, sep, body = text.split("\n", 3)
-                d = self.verify(
-                    Record.model_validate(dict(json.loads(meta, object_pairs_hook=unique_object), content=body))
-                )
-                if (
-                    start != "---"
-                    or sep != "---"
-                    or key != d.id
-                    or signature != _signature(path.stat(follow_symlinks=False))
-                ):
+                d = self._parse_note(key, text)
+                if signature != _signature(path.stat(follow_symlinks=False)):
                     raise ValueError
                 note = _CachedNote(signature, d)
                 if self._source_hashes is not None:

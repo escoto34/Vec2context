@@ -1,11 +1,12 @@
 """Redo reviewed Markdown batches under the caller's scope flock."""
 
 import hashlib
+import json
 import os
 import stat
 import re
 
-from .store import Record, dump, atomic, digest
+from .store import Record, dump, atomic, digest, unique_object, _signature
 
 PENDING = ".vec-redo-v1"
 PREPARE = ".vec-prepare-v1"
@@ -26,8 +27,14 @@ def file_hash(path):
         return "-"
     if not stat.S_ISREG(info.st_mode):
         raise ValueError("Destino de recuperación inválido")
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        if _signature(os.fstat(fd)) != _signature(info):
+            raise ValueError("Cambio externo al abrir destino")
+        result = hashlib.file_digest(stream, "sha256").hexdigest()
+        if _signature(path.lstat()) != _signature(info):
+            raise ValueError("Cambio externo al leer destino")
+        return result
 
 
 def skill_path(root, record, create=False):
@@ -57,16 +64,26 @@ def commit(vault, records, *, action="save"):
     pending = root / PENDING
     if os.path.lexists(pending):
         raise ValueError("Recuperación pendiente")
+    if action not in {"save", "publish", "withdraw"}:
+        raise ValueError("Operación de diario inválida")
+    seen = set()
+    publications = set()
     digest = hashlib.sha256()
     fd = os.open(prepared, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "wb") as stream:
         for record in records:
             vault.verify(record)
-            before = file_hash(root / (record.id + ".md"))
+            if record.id in seen:
+                raise ValueError("ID repetido en diario")
+            seen.add(record.id)
+            path = root / (record.id + ".md")
+            before = file_hash(path)
+            vault.check_batch_source(record.id, path, before != "-")
             if action in ("publish", "withdraw"):
+                if record.title in publications:
+                    raise ValueError("Publicación repetida en diario")
+                publications.add(record.title)
                 before += ":" + action + ":" + file_hash(skill_path(root, record))
-            elif action != "save":
-                raise ValueError("Operación de diario inválida")
             line = (before + " " + dump(record.model_dump()) + "\n").encode()
             digest.update(line)
             stream.write(line)
@@ -88,7 +105,10 @@ def _rows(stream):
             break
         digest.update(line)
         before, _, raw = line.partition(b" ")
-        yield before.decode("ascii"), Record.model_validate_json(raw)
+        if not re.fullmatch(rb"(?:-|[a-f0-9]{64})(?::(?:publish|withdraw):(?:-|[a-f0-9]{64}))?", before):
+            raise ValueError("Cabecera de diario inválida")
+        record = Record.model_validate(json.loads(raw.decode("utf8"), object_pairs_hook=unique_object))
+        yield before.decode("ascii"), record, hashlib.sha256(line).digest()
     raise ValueError("Diario incompleto o dañado")
 
 
@@ -105,49 +125,77 @@ def recover(vault):
     info = pending.lstat()
     if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError("Diario privado requerido")
-    # Validate the entire stream before replay. Never overwrite a third state.
+    # Validate the entire stream before replay. Keep only fixed-size fingerprints
+    # per row and bind the second pass to the exact bytes checked in the first.
+    def check_pending():
+        if _signature(pending.lstat()) != _signature(info):
+            raise ValueError("Cambio externo del diario")
+
+    def needs_write(path, initial, final):
+        current = file_hash(path)
+        if current not in (initial, final):
+            raise ValueError("Cambio externo durante recuperación")
+        return current != final
+
     todo = {}
     publications = set()
-    with pending.open("rb") as stream:
-        for before, record in _rows(stream):
+    fd = os.open(pending, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        if _signature(os.fstat(fd)) != _signature(info):
+            raise ValueError("Cambio externo del diario")
+        for header, record, fingerprint in _rows(stream):
             vault.verify(record)
             if record.id in todo:
                 raise ValueError("ID repetido en diario")
-            before, _, extra = before.partition(":")
+            before, _, extra = header.partition(":")
             action, _, published_before = extra.partition(":")
+            published_after = None
             if action:
                 if action not in ("publish", "withdraw") or record.title in publications:
                     raise ValueError("Operación de publicación inválida")
                 publications.add(record.title)
-                target = skill_path(root, record)
                 published_after = digest(skill_text(record)) if action == "publish" else "-"
-                if file_hash(target) not in (published_before, published_after):
-                    raise ValueError("Cambio externo de publicación")
-            current = file_hash(root / (record.id + ".md"))
-            after = hashlib.sha256(vault.markdown(record).encode()).hexdigest()
-            if action == "withdraw":
-                after = "-"
-            if current not in (before, after):
-                raise ValueError("Cambio externo durante recuperación")
-            todo[record.id] = (current != after, action)
-        for _, record in _rows(stream):
-            write, action = todo[record.id]
+                needs_write(skill_path(root, record), published_before, published_after)
+            after = "-" if action == "withdraw" else digest(vault.markdown(record))
+            needs_write(root / (record.id + ".md"), before, after)
+            todo[record.id] = (fingerprint, before, after, action, published_before, published_after)
+
+        check_pending()
+        for _, record, fingerprint in _rows(stream):
+            check_pending()
+            entry = todo.pop(record.id, None)
+            if not entry or entry[0] != fingerprint:
+                raise ValueError("Cambio externo del diario")
+            _, before, after, action, published_before, published_after = entry
+            path = root / (record.id + ".md")
             if action == "withdraw":
                 target = skill_path(root, record)
-                target.unlink(missing_ok=True)
+                needs_write(path, before, after)
+                if needs_write(target, published_before, published_after):
+                    target.unlink()
                 if target.parent.exists():
                     sync_directory(target.parent)
-                if write:
-                    (root / (record.id + ".md")).unlink()
+                if needs_write(path, before, after):
+                    path.unlink()
                 (root / (record.id + ".usage")).unlink(missing_ok=True)
                 vault.docs.pop(record.id, None)
                 vault._dirty.add(record.id)
                 vault._forget(record.id)
             else:
-                if write:
+                if needs_write(path, before, after):
                     vault.save(record)
                 if action == "publish":
-                    atomic(skill_path(root, record, create=True), skill_text(record))
+                    if file_hash(path) != after:
+                        raise ValueError("Cambio externo antes de publicar")
+                    target = skill_path(root, record, create=True)
+                    if needs_write(target, published_before, published_after):
+                        atomic(target, skill_text(record))
+                    else:
+                        # A prior replacement may have stopped before its directory sync.
+                        sync_directory(target.parent)
+        if todo:
+            raise ValueError("Diario incompleto")
     sync_directory(root)
+    check_pending()
     pending.unlink()
     sync_directory(root)
