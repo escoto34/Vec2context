@@ -3,7 +3,7 @@ import os
 from importlib.util import find_spec
 from pathlib import Path
 
-from . import orchestrator, policy_config, telemetry
+from . import orchestrator, policy_config, settings as env_settings, telemetry
 from .budget import BudgetManager, encoded
 from .preventive import plan_recall
 from .profiles import ToolSurface
@@ -25,6 +25,10 @@ def diagnose(prompt=None):
     check("VEC_MCP_READ_ONLY", policy_config.read_only)
     check("VEC_ADAPTIVE_CONTEXT", orchestrator.mode)
     check("VEC_CONTEXT_CEILING", telemetry.capacity_ceiling)
+    snap = env_settings.snapshot(redact_paths=True)
+    for name, entry in snap.items():
+        if not entry["valid"] and name not in errors:
+            errors.append(name)
 
     if "VEC_MCP_READ_ONLY" in config:
         try:
