@@ -61,7 +61,7 @@ async def serve():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("tool", choices=["serve", "doctor", *TOOLS])
+    parser.add_argument("tool", choices=["serve", "doctor", "review-queue", *TOOLS])
     parser.add_argument(
         "json", nargs="?", default="{}", help="JSON object or - for stdin"
     )
@@ -91,6 +91,16 @@ def main():
         print(json.dumps(report))
         if not report["ok"]:
             sys.exit(1)
+        return
+    if a.tool == "review-queue":
+        from .consolidation import build_review_queue
+        from .store import Vault
+
+        if a.confirm or a.grant or a.json != "{}":
+            parser.error("review-queue does not accept arguments")
+        with Vault().open(index=False) as v:
+            queue = build_review_queue(v._records())
+        print(json.dumps({"ok": True, "count": len(queue), "items": [p.to_dict() for p in queue]}, ensure_ascii=False))
         return
     if a.tool == "serve":
         import asyncio
