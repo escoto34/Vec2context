@@ -108,7 +108,13 @@ class ToolSurface:
         if self.profile != "compact" or name not in _COMPACT:
             if self._full_output is None:
                 self._full_output = Result.model_json_schema()
-            return deepcopy(self._full_output)
+            schema = deepcopy(self._full_output)
+            fields = schema["properties"]
+            if name not in {"context_retrieve", "context_resume"}:
+                del fields["priority_complete"]
+            if name not in {"context_budget_status", "context_budget_sync"}:
+                del fields["telemetry_available"]
+            return schema
         if self._item_properties is None:
             self._item_properties = Item.model_json_schema()["properties"]
         properties = self._item_properties

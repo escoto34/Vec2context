@@ -280,3 +280,11 @@ def test_outer_fit_reports_lost_rule():
     for profile in ("compact", "standard", "advanced"):
         schema = ToolSurface(profile).output_schema("context_retrieve")
         assert "priority_complete" in schema["properties"]
+
+
+def test_status_fields_only_on_relevant_tools():
+    for profile in ("compact", "standard", "advanced"):
+        for tool in ToolSurface(profile, host_control=True).catalog():
+            fields = tool["outputSchema"]["properties"]
+            assert ("priority_complete" in fields) == (tool["name"] in {"context_resume", "context_retrieve"})
+            assert ("telemetry_available" in fields) == (tool["name"] in {"context_budget_status", "context_budget_sync"})
