@@ -248,3 +248,27 @@ def test_replay_ignores_usage_only_change():
         return dict(unit=True)
 
     assert choose([key], check).id == key
+
+
+def test_generated_coverage_excludes_audit_and_prompt_inputs():
+    from benchmarks import replay_coverage as audit
+
+    for task, x in audit.AUDIT.items():
+        values = {v for v, _ in audit.generated(task)}
+        assert len(values) >= 100
+        assert not values.intersection(
+            [x, bench.EXAMPLES[task][0], *bench.TASKS[task][3], *bench.TASKS[task][4]]
+        )
+
+
+@pytest.mark.skipif(
+    os.getenv("VEC_TEST_BWRAP") != "1", reason="requires local Arch Bubblewrap"
+)
+def test_weak_previous_checks_can_select_partial_code():
+    from benchmarks.replay_coverage import run
+
+    results = list(run())
+    assert len(results) == 8
+    for row in results:
+        assert row["held_out"] == row["pairs"]
+        assert row["selected_mutant"] != row["pairs"]

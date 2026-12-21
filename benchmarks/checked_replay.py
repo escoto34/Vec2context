@@ -72,8 +72,7 @@ def check(text, task, revised):
     return container_grade(source, oracle(task, revised), "bwrap", "")
 
 
-def select(task):
-    good, bad = TASKS[task][:2]
+def select_pair(task, good, bad, checker, required):
     with (
         TemporaryDirectory() as home,
         patch.dict(
@@ -104,14 +103,22 @@ def select(task):
         start = perf_counter()
         picked = select_checked(
             ids,
-            required=frozenset({"contract"}),
+            required=required,
             remaining_bytes=1000,
-            check=lambda code: check(code, task, False),
+            check=checker,
         )
         elapsed = round((perf_counter() - start) * 1000, 2)
-        if not picked or picked.id != ids[1] or picked.content != good:
-            raise RuntimeError(f"Selection control failed: {task}")
-        return picked.content, elapsed
+        return picked.content if picked else None, elapsed
+
+
+def select(task):
+    good, bad = TASKS[task][:2]
+    content, elapsed = select_pair(
+        task, good, bad, lambda code: check(code, task, False), frozenset({"contract"})
+    )
+    if content != good:
+        raise RuntimeError(f"Selection control failed: {task}")
+    return content, elapsed
 
 
 EXAMPLES = {
