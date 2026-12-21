@@ -272,3 +272,30 @@ def test_weak_previous_checks_can_select_partial_code():
     for row in results:
         assert row["held_out"] == row["pairs"]
         assert row["selected_mutant"] != row["pairs"]
+
+
+def test_latest_and_checked_share_identical_public_example(monkeypatch):
+    messages = []
+    monkeypatch.setattr(bench, "preflight", lambda *args: None)
+    monkeypatch.setattr(bench, "select", lambda t: (bench.TASKS[t][0], 4))
+    monkeypatch.setattr(bench, "check", lambda *args: dict(contract=True))
+
+    def fake(model, turns, **kwargs):
+        messages.append(turns[0]["content"])
+        return dict(
+            message=dict(content="ok"),
+            input_tokens=10,
+            output_tokens=5,
+            done_reason="stop",
+        )
+
+    monkeypatch.setattr(bench, "ollama_chat", fake)
+    rows = list(bench.run("fake", 17, examples=True)) + list(
+        bench.run("fake", 17, latest_example=True)
+    )
+    prompts = {(r["task"], r["arm"]): p for r, p in zip(rows, messages, strict=True)}
+    for task, (good, bad, *_) in bench.TASKS.items():
+        assert (
+            prompts[task, "latest_example"].replace(bad, good)
+            == prompts[task, "checked_example"]
+        )

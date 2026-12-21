@@ -129,7 +129,7 @@ EXAMPLES = {
 }
 
 
-def run(model, seed, *, examples=False, retry=()):
+def run(model, seed, *, examples=False, latest_example=False, retry=()):
     preflight("bwrap", "")
     rng = random.Random(seed)
     for task, (_, bad, brief, *_) in TASKS.items():
@@ -137,8 +137,12 @@ def run(model, seed, *, examples=False, retry=()):
             continue
         selected, ms = select(task)
         arms = dict(checked=selected, latest=bad, omitted="")
-        if examples:
-            arms = dict(checked_example=selected, example="")
+        if examples or latest_example:
+            arms = (
+                dict(latest_example=bad)
+                if latest_example
+                else dict(checked_example=selected, example="")
+            )
             value, expected = EXAMPLES[task]
             brief += f" Example: transform({value!r}) == {expected!r}."
         for arm in rng.sample(list(arms), len(arms)):
@@ -178,7 +182,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("model")
     parser.add_argument("--seed", type=int, default=17)
-    parser.add_argument("--examples", action="store_true")
+    phase = parser.add_mutually_exclusive_group()
+    phase.add_argument("--examples", action="store_true")
+    phase.add_argument("--latest-example", action="store_true")
     parser.add_argument(
         "--retry",
         action="append",
@@ -192,7 +198,15 @@ if __name__ == "__main__":
         if args.examples
         else ("latest", "checked", "omitted")
     )
+    if args.latest_example:
+        arms = ("latest_example",)
     if set(args.retry) - {t + ":" + a for t in TASKS for a in arms}:
         parser.error("Invalid task or arm for the selected round")
-    for row in run(args.model, args.seed, examples=args.examples, retry=args.retry):
+    for row in run(
+        args.model,
+        args.seed,
+        examples=args.examples,
+        latest_example=args.latest_example,
+        retry=args.retry,
+    ):
         print(json.dumps(row), flush=True)
