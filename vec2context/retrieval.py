@@ -249,8 +249,9 @@ class VectorStore(Protocol):
 
 
 class SQLiteVectors:
-    def __init__(self, db: sqlite3.Connection):
+    def __init__(self, db: sqlite3.Connection, *, single_window=False):
         self.db = db
+        self.single_window = single_window
         db.enable_load_extension(True)
         try:
             sqlite_vec.load(db)
@@ -296,6 +297,20 @@ class SQLiteVectors:
         if allowed is not None and not allowed:
             return []
         clause = "" if allowed is None else " AND id IN (" + ",".join("?" for _ in allowed) + ")"
+        if self.single_window and level is None and allowed is None and k > 0:
+            # With non-null IDs and only offset zero the primary key already
+            # guarantees one vector per note. Check in the same SQLite snapshot.
+            # LIMIT 0 skips the distance scan for a multi-window index.
+            rows = self.db.execute(
+                """SELECT id, 1-vec_distance_cosine(v,?) AS sim, offset, 0
+                   FROM embeddings ORDER BY sim DESC,id
+                   LIMIT CASE WHEN EXISTS (
+                       SELECT 1 FROM embeddings WHERE offset IS NOT 0 OR id IS NULL
+                   ) THEN 0 ELSE ? END""",
+                (embedding, k),
+            ).fetchall()
+            if rows:
+                return rows
         # SQLite returns the bare offset from the row contributing the single MAX.
         # Group before LIMIT so many windows of one note consume a single slot.
         return self.db.execute(
@@ -308,11 +323,13 @@ class SQLiteVectors:
 class Index:
     def __init__(self, db: sqlite3.Connection, vectors: VectorStore | None = None):
         self.db = db
-        self.vectors = vectors if vectors is not None else SQLiteVectors(db)
         self.directory = (
             Path(os.environ["VEC_E5_DIR"]).resolve()
             if os.getenv("VEC_E5_DIR")
             else None
+        )
+        self.vectors = vectors if vectors is not None else SQLiteVectors(
+            db, single_window=self.directory is None
         )
         self.fingerprint = "hash-v2"
         if self.directory:
