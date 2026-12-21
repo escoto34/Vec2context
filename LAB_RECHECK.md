@@ -82,3 +82,7 @@ ediciones, vencimientos y borrados durante las pruebas. Exigir una mejora
 reproducible frente a la última versión y al contexto sin código, sin pérdidas
 de L0, aislamiento ni validez y con coste total por éxito aceptable. Conservar
 las variantes con límite de salida ampliado separadas del piloto inicial.
+
+La [evaluación de apertura y búsqueda](AUDIT_BOTTLENECKS.md) separa la caché
+ampliada del uso de eventos. En futuras reevaluaciones conservar ambos casos
+y medir memoria y latencia con historiales grandes y cambios masivos.

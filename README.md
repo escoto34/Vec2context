@@ -191,3 +191,11 @@ el formato. Para producción se conserva Core como recomendación.
 [Selección opcional mediante pruebas locales](CHECKED_REPLAY.md) para hosts
 Python. Revalida la versión antes de devolverla y conserva el código como
 referencia no confiable. [Resultados y limitaciones](AUDIT_CHECKED_REPLAY.md).
+
+### Rendimiento en bóvedas grandes
+
+En un servidor persistente, `VEC_LARGE_CACHE=1` permite ampliar la caché
+sin dejar de comprobar firmas en cada apertura. Para reducir escaneos en
+Linux también existe `VEC_FS_EVENTS=1`. Consulta los [límites de detección
+de cambios externos](PRODUCTION.md#optional-file-events) y la
+[comparación de CPU, memoria y latencia](AUDIT_BOTTLENECKS.md).

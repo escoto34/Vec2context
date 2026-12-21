@@ -1,0 +1,985 @@
+{
+  "base": "641de5e",
+  "implementation": "7589e84",
+  "profile": {
+    "_load_notes": {
+      "calls": 5,
+      "cumulative_seconds": 0.85243349
+    },
+    "screen": {
+      "calls": 108480,
+      "cumulative_seconds": 0.25956865100000004
+    },
+    "_load_entry": {
+      "calls": 25010,
+      "cumulative_seconds": 0.809974166
+    },
+    "verify": {
+      "calls": 4520,
+      "cumulative_seconds": 0.30173988300000004
+    },
+    "_parse_note": {
+      "calls": 4520,
+      "cumulative_seconds": 0.45404255400000004
+    }
+  },
+  "scale": {
+    "baseline": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.9739930690011533,
+        "watching": false,
+        "peak_KiB": 76408,
+        "cpu_seconds": 2.956658391,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 21.25330600028974,
+          "p95_ms": 27.290109001114615,
+          "p99_ms": 27.290109001114615
+        },
+        "memory_search": {
+          "p50_ms": 38.33984499942744,
+          "p95_ms": 59.87429000015254,
+          "p99_ms": 59.87429000015254
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.2732557369999995,
+        "watching": false,
+        "peak_KiB": 81892,
+        "cpu_seconds": 5.257975074,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 127.65806500101462,
+          "p95_ms": 150.66526800001157,
+          "p99_ms": 150.66526800001157
+        },
+        "memory_search": {
+          "p50_ms": 130.5330289997073,
+          "p95_ms": 153.7298990006093,
+          "p99_ms": 153.7298990006093
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.4420484120000765,
+        "watching": false,
+        "peak_KiB": 106544,
+        "cpu_seconds": 17.224381523,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 659.8695400007273,
+          "p95_ms": 672.5642669989611,
+          "p99_ms": 672.5642669989611
+        },
+        "memory_search": {
+          "p50_ms": 714.0084870006831,
+          "p95_ms": 877.1080040005472,
+          "p99_ms": 877.1080040005472
+        }
+      }
+    ],
+    "large_only_before_other_changes": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.9737245800006349,
+        "watching": false,
+        "peak_KiB": 76516,
+        "cpu_seconds": 2.861462238,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 19.809418001386803,
+          "p95_ms": 20.81577300123172,
+          "p99_ms": 20.81577300123172
+        },
+        "memory_search": {
+          "p50_ms": 28.6185300010402,
+          "p95_ms": 28.867618999356637,
+          "p99_ms": 28.867618999356637
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.1685074399993027,
+        "watching": false,
+        "peak_KiB": 82476,
+        "cpu_seconds": 3.215212366,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 23.373987000013585,
+          "p95_ms": 25.178346999382484,
+          "p99_ms": 25.178346999382484
+        },
+        "memory_search": {
+          "p50_ms": 34.694530000706436,
+          "p95_ms": 41.904568000973086,
+          "p99_ms": 41.904568000973086
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.3629880049993517,
+        "watching": false,
+        "peak_KiB": 109444,
+        "cpu_seconds": 5.367544992,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 51.34237500169547,
+          "p95_ms": 58.73573799908627,
+          "p99_ms": 58.73573799908627
+        },
+        "memory_search": {
+          "p50_ms": 72.56722700003593,
+          "p95_ms": 88.53402199929405,
+          "p99_ms": 88.53402199929405
+        }
+      }
+    ],
+    "screen_memo_only": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.9507115870001144,
+        "watching": false,
+        "peak_KiB": 76572,
+        "cpu_seconds": 2.82571758,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 19.47794999978214,
+          "p95_ms": 19.75667999977304,
+          "p99_ms": 19.75667999977304
+        },
+        "memory_search": {
+          "p50_ms": 28.621734998523607,
+          "p95_ms": 29.711913999562967,
+          "p99_ms": 29.711913999562967
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.1946766629989725,
+        "watching": false,
+        "peak_KiB": 82076,
+        "cpu_seconds": 4.972147182,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 108.89981900072598,
+          "p95_ms": 129.54149799952575,
+          "p99_ms": 129.54149799952575
+        },
+        "memory_search": {
+          "p50_ms": 121.41677199906553,
+          "p95_ms": 150.22723199945176,
+          "p99_ms": 150.22723199945176
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.254224329999488,
+        "watching": false,
+        "peak_KiB": 106952,
+        "cpu_seconds": 15.495405499,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 583.2854310010589,
+          "p95_ms": 646.0242360008124,
+          "p99_ms": 646.0242360008124
+        },
+        "memory_search": {
+          "p50_ms": 619.9443120003707,
+          "p95_ms": 651.080636000188,
+          "p99_ms": 651.080636000188
+        }
+      }
+    ],
+    "screen_memo_and_fd": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.8696440020012233,
+        "watching": false,
+        "peak_KiB": 76804,
+        "cpu_seconds": 2.70899908,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 18.73292200070864,
+          "p95_ms": 19.662976999825332,
+          "p99_ms": 19.662976999825332
+        },
+        "memory_search": {
+          "p50_ms": 28.193052999995416,
+          "p95_ms": 29.08101200046076,
+          "p99_ms": 29.08101200046076
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.1150611499997467,
+        "watching": false,
+        "peak_KiB": 82048,
+        "cpu_seconds": 4.677060362,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 103.78095200030657,
+          "p95_ms": 123.60853200152633,
+          "p99_ms": 123.60853200152633
+        },
+        "memory_search": {
+          "p50_ms": 111.41096599931188,
+          "p95_ms": 127.46049199995468,
+          "p99_ms": 127.46049199995468
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.549210151999432,
+        "watching": false,
+        "peak_KiB": 106900,
+        "cpu_seconds": 14.22071453,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 543.0923040003108,
+          "p95_ms": 569.1125449993706,
+          "p99_ms": 569.1125449993706
+        },
+        "memory_search": {
+          "p50_ms": 553.7633539988747,
+          "p95_ms": 572.3992550010735,
+          "p99_ms": 572.3992550010735
+        }
+      }
+    ],
+    "default": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.9985374729985779,
+        "watching": false,
+        "peak_KiB": 76776,
+        "cpu_seconds": 2.895961647,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 20.91044000007969,
+          "p95_ms": 23.341349999100203,
+          "p99_ms": 23.341349999100203
+        },
+        "memory_search": {
+          "p50_ms": 28.04911400016863,
+          "p95_ms": 42.05567099961627,
+          "p99_ms": 42.05567099961627
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.0774471170007018,
+        "watching": false,
+        "peak_KiB": 81824,
+        "cpu_seconds": 4.608981948,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 98.21988299881923,
+          "p95_ms": 115.96377500063682,
+          "p99_ms": 115.96377500063682
+        },
+        "memory_search": {
+          "p50_ms": 108.36502900019696,
+          "p95_ms": 128.6005580004712,
+          "p99_ms": 128.6005580004712
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.2173244999994495,
+        "watching": false,
+        "peak_KiB": 106860,
+        "cpu_seconds": 14.434164459,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 538.5161179983697,
+          "p95_ms": 573.2418539992068,
+          "p99_ms": 573.2418539992068
+        },
+        "memory_search": {
+          "p50_ms": 558.8180750000902,
+          "p95_ms": 611.1011550001422,
+          "p99_ms": 611.1011550001422
+        }
+      }
+    ],
+    "large": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.881927757000085,
+        "watching": false,
+        "peak_KiB": 76848,
+        "cpu_seconds": 2.747669918,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 18.711705999521655,
+          "p95_ms": 19.771498000409338,
+          "p99_ms": 19.771498000409338
+        },
+        "memory_search": {
+          "p50_ms": 28.90715099965746,
+          "p95_ms": 34.53300399996806,
+          "p99_ms": 34.53300399996806
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.1050974980007595,
+        "watching": false,
+        "peak_KiB": 81936,
+        "cpu_seconds": 3.162334413,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 23.947869000039645,
+          "p95_ms": 37.35466799844289,
+          "p99_ms": 37.35466799844289
+        },
+        "memory_search": {
+          "p50_ms": 33.768716999475146,
+          "p95_ms": 34.90465599861636,
+          "p99_ms": 34.90465599861636
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.1695222910002485,
+        "watching": false,
+        "peak_KiB": 109672,
+        "cpu_seconds": 5.112556514,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 48.75541099863767,
+          "p95_ms": 64.2888660004246,
+          "p99_ms": 64.2888660004246
+        },
+        "memory_search": {
+          "p50_ms": 68.53688900082489,
+          "p95_ms": 81.18486900093558,
+          "p99_ms": 81.18486900093558
+        }
+      }
+    ],
+    "large_events": [
+      {
+        "notes": 4000,
+        "samples": 9,
+        "cold_seconds": 0.9026637740007573,
+        "watching": true,
+        "peak_KiB": 76676,
+        "cpu_seconds": 2.432256007,
+        "bytes": 20164628,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 0.5696319985872833,
+          "p95_ms": 0.9553979998599971,
+          "p99_ms": 0.9553979998599971
+        },
+        "memory_search": {
+          "p50_ms": 8.214834000682458,
+          "p95_ms": 9.093958000448765,
+          "p99_ms": 9.093958000448765
+        }
+      },
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.1014433060008741,
+        "watching": true,
+        "peak_KiB": 82640,
+        "cpu_seconds": 2.697357459,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 0.5918370006838813,
+          "p95_ms": 1.3067760010017082,
+          "p99_ms": 1.3067760010017082
+        },
+        "memory_search": {
+          "p50_ms": 10.716658998717321,
+          "p95_ms": 11.550514998816652,
+          "p99_ms": 11.550514998816652
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.2021316990012565,
+        "watching": true,
+        "peak_KiB": 110252,
+        "cpu_seconds": 4.189212137,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 0.6860430003143847,
+          "p95_ms": 1.2187749998702202,
+          "p99_ms": 1.2187749998702202
+        },
+        "memory_search": {
+          "p50_ms": 20.196971001496422,
+          "p95_ms": 21.780270000817836,
+          "p99_ms": 21.780270000817836
+        }
+      }
+    ],
+    "repeat_base": [
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.211842439000975,
+        "watching": false,
+        "peak_KiB": 81976,
+        "cpu_seconds": 5.071898913,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 116.580932000943,
+          "p95_ms": 140.9686730003159,
+          "p99_ms": 140.9686730003159
+        },
+        "memory_search": {
+          "p50_ms": 127.11701199987147,
+          "p95_ms": 138.34474899886118,
+          "p99_ms": 138.34474899886118
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.4978400580002926,
+        "watching": false,
+        "peak_KiB": 106604,
+        "cpu_seconds": 17.370502194,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 690.6269379996957,
+          "p95_ms": 760.1975099987612,
+          "p99_ms": 760.1975099987612
+        },
+        "memory_search": {
+          "p50_ms": 699.7715769994102,
+          "p95_ms": 728.5080989986454,
+          "p99_ms": 728.5080989986454
+        }
+      }
+    ],
+    "repeat_current": [
+      {
+        "notes": 5000,
+        "samples": 9,
+        "cold_seconds": 1.14568192400111,
+        "watching": false,
+        "peak_KiB": 81816,
+        "cpu_seconds": 4.753723552,
+        "bytes": 25189956,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 104.83821800153237,
+          "p95_ms": 126.22748000103456,
+          "p99_ms": 126.22748000103456
+        },
+        "memory_search": {
+          "p50_ms": 110.95525100063242,
+          "p95_ms": 116.87062800046988,
+          "p99_ms": 116.87062800046988
+        }
+      },
+      {
+        "notes": 10000,
+        "samples": 9,
+        "cold_seconds": 2.144324360999235,
+        "watching": false,
+        "peak_KiB": 106876,
+        "cpu_seconds": 14.370587961,
+        "bytes": 50341172,
+        "plans": [
+          "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "memory_stats": {
+          "p50_ms": 539.4519530000252,
+          "p95_ms": 558.0238300008205,
+          "p99_ms": 558.0238300008205
+        },
+        "memory_search": {
+          "p50_ms": 570.0923090007564,
+          "p95_ms": 602.2769490009523,
+          "p99_ms": 602.2769490009523
+        }
+      }
+    ]
+  },
+  "vector": [
+    {
+      "notes": 10000,
+      "multi": false,
+      "hint": true,
+      "samples": 40,
+      "plans": [
+        [
+          "SCALAR SUBQUERY 1",
+          "SCAN embeddings USING COVERING INDEX sqlite_autoindex_embeddings_1",
+          "SCAN embeddings",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 20.68249400053901,
+      "current_ms": 18.29464249931334
+    },
+    {
+      "notes": 10000,
+      "multi": true,
+      "hint": true,
+      "samples": 40,
+      "plans": [
+        [
+          "SCALAR SUBQUERY 1",
+          "SCAN embeddings USING COVERING INDEX sqlite_autoindex_embeddings_1",
+          "SCAN embeddings",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 20.665543500399508,
+      "current_ms": 21.178510500249104
+    },
+    {
+      "notes": 10000,
+      "multi": true,
+      "hint": false,
+      "samples": 40,
+      "plans": [
+        [
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 21.279575500557257,
+      "current_ms": 21.43214900024759
+    }
+  ],
+  "retrieval_before": {
+    "docs": 24,
+    "queries": 29,
+    "backend": "hash",
+    "index_ms": 60.16456900033518,
+    "index_bytes": 139264,
+    "A": {
+      "recall": 0.4166666666666667,
+      "precision": 0.04166666666666667,
+      "mrr": 0.12204034391534391,
+      "ndcg": 0.18931497242034773,
+      "tokens": 1580,
+      "abstain": 0,
+      "extract": 0.041666666666666664,
+      "p50_ms": 0.06229899918253068,
+      "p95_ms": 0.11482000081741717,
+      "savings": 0.0
+    },
+    "B": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.15439600065292325,
+      "p95_ms": 0.28915599978063256,
+      "savings": 0.9258402444347447
+    },
+    "C": {
+      "recall": 0.8333333333333334,
+      "precision": 0.08333333333333334,
+      "mrr": 0.8125,
+      "ndcg": 0.8179554063988107,
+      "tokens": 59.58620689655172,
+      "abstain": 1,
+      "extract": 0.7916666666666666,
+      "p50_ms": 0.24612900051579345,
+      "p95_ms": 0.3024990000994876,
+      "savings": 0.9622872108249673
+    },
+    "D": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.3474450004432583,
+      "p95_ms": 0.4322320000937907,
+      "savings": 0.9258402444347447
+    },
+    "E": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.37816000076418277,
+      "p95_ms": 0.5021229990234133,
+      "savings": 0.9258402444347447
+    },
+    "F": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 70.89655172413794,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.35716100137506146,
+      "p95_ms": 0.4142029993090546,
+      "savings": 0.9551287647315583
+    },
+    "peak_MiB": 50.11328125
+  },
+  "retrieval_after": {
+    "docs": 24,
+    "queries": 29,
+    "backend": "hash",
+    "index_ms": 48.395887000879156,
+    "index_bytes": 139264,
+    "A": {
+      "recall": 0.4166666666666667,
+      "precision": 0.04166666666666667,
+      "mrr": 0.12204034391534391,
+      "ndcg": 0.18931497242034773,
+      "tokens": 1580,
+      "abstain": 0,
+      "extract": 0.041666666666666664,
+      "p50_ms": 0.061790999097866006,
+      "p95_ms": 0.12351300028967671,
+      "savings": 0.0
+    },
+    "B": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.1278079998883186,
+      "p95_ms": 0.27823699929285794,
+      "savings": 0.9258402444347447
+    },
+    "C": {
+      "recall": 0.8333333333333334,
+      "precision": 0.08333333333333334,
+      "mrr": 0.8125,
+      "ndcg": 0.8179554063988107,
+      "tokens": 59.58620689655172,
+      "abstain": 1,
+      "extract": 0.7916666666666666,
+      "p50_ms": 0.17553699944983236,
+      "p95_ms": 0.21934799951850437,
+      "savings": 0.9622872108249673
+    },
+    "D": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.2722789995459607,
+      "p95_ms": 0.3555060011422029,
+      "savings": 0.9258402444347447
+    },
+    "E": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 117.17241379310344,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.29658200037374627,
+      "p95_ms": 0.3906149995600572,
+      "savings": 0.9258402444347447
+    },
+    "F": {
+      "recall": 0.9166666666666666,
+      "precision": 0.09166666666666667,
+      "mrr": 0.9166666666666666,
+      "ndcg": 0.9166666666666666,
+      "tokens": 70.89655172413794,
+      "abstain": 0.8,
+      "extract": 0.9166666666666666,
+      "p50_ms": 0.292779999654158,
+      "p95_ms": 0.36719800118589774,
+      "savings": 0.9551287647315583
+    },
+    "peak_MiB": 49.89453125
+  },
+  "gate": {
+    "ok": true,
+    "failures": [],
+    "reports": {
+      "run": {
+        "docs": 24,
+        "queries": 29,
+        "backend": "hash",
+        "index_ms": 41.031247999853804,
+        "index_bytes": 139264,
+        "A": {
+          "recall": 0.4166666666666667,
+          "precision": 0.04166666666666667,
+          "mrr": 0.12204034391534391,
+          "ndcg": 0.18931497242034773,
+          "tokens": 1580,
+          "abstain": 0,
+          "extract": 0.041666666666666664,
+          "p50_ms": 0.05772300028183963,
+          "p95_ms": 0.09372600106871687,
+          "savings": 0.0
+        },
+        "B": {
+          "recall": 0.9166666666666666,
+          "precision": 0.09166666666666667,
+          "mrr": 0.9166666666666666,
+          "ndcg": 0.9166666666666666,
+          "tokens": 117.17241379310344,
+          "abstain": 0.8,
+          "extract": 0.9166666666666666,
+          "p50_ms": 0.1546040002722293,
+          "p95_ms": 0.34887599940702785,
+          "savings": 0.9258402444347447
+        },
+        "C": {
+          "recall": 0.8333333333333334,
+          "precision": 0.08333333333333334,
+          "mrr": 0.8125,
+          "ndcg": 0.8179554063988107,
+          "tokens": 59.58620689655172,
+          "abstain": 1,
+          "extract": 0.7916666666666666,
+          "p50_ms": 0.17179099995701108,
+          "p95_ms": 0.2158900006179465,
+          "savings": 0.9622872108249673
+        },
+        "D": {
+          "recall": 0.9166666666666666,
+          "precision": 0.09166666666666667,
+          "mrr": 0.9166666666666666,
+          "ndcg": 0.9166666666666666,
+          "tokens": 117.17241379310344,
+          "abstain": 0.8,
+          "extract": 0.9166666666666666,
+          "p50_ms": 0.2829200002452126,
+          "p95_ms": 0.4977570006303722,
+          "savings": 0.9258402444347447
+        },
+        "E": {
+          "recall": 0.9166666666666666,
+          "precision": 0.09166666666666667,
+          "mrr": 0.9166666666666666,
+          "ndcg": 0.9166666666666666,
+          "tokens": 117.17241379310344,
+          "abstain": 0.8,
+          "extract": 0.9166666666666666,
+          "p50_ms": 0.3136319992336212,
+          "p95_ms": 0.4043539993290324,
+          "savings": 0.9258402444347447
+        },
+        "F": {
+          "recall": 0.9166666666666666,
+          "precision": 0.09166666666666667,
+          "mrr": 0.9166666666666666,
+          "ndcg": 0.9166666666666666,
+          "tokens": 70.89655172413794,
+          "abstain": 0.8,
+          "extract": 0.9166666666666666,
+          "p50_ms": 0.2977459989779163,
+          "p95_ms": 0.35040600050706416,
+          "savings": 0.9551287647315583
+        },
+        "peak_MiB": 49.4375
+      },
+      "progressive_eval": {
+        "scope": "100 coding_lab fixtures + 20 L0 checks + 10 negative queries",
+        "arms": {
+          "core_single": {
+            "cases": 100,
+            "recall": 0.93,
+            "both_facts": 0.87,
+            "precision": 0.87,
+            "l0_retention": 1,
+            "abstention_rate": 0.7,
+            "mean_rounds": 1,
+            "mean_tokens": 211.12,
+            "p50_ms": 46.0829405,
+            "p95_ms": 49.062383
+          },
+          "lab_single": {
+            "cases": 100,
+            "recall": 0.93,
+            "both_facts": 0.87,
+            "precision": 0.87,
+            "l0_retention": 1,
+            "abstention_rate": 0.7,
+            "mean_rounds": 1,
+            "mean_tokens": 222.45,
+            "p50_ms": 46.26054,
+            "p95_ms": 49.928869
+          },
+          "progressive": {
+            "cases": 100,
+            "recall": 0.94,
+            "both_facts": 0.88,
+            "precision": 0.855,
+            "l0_retention": 1,
+            "abstention_rate": 0.8,
+            "mean_rounds": 1.15,
+            "mean_tokens": 217.14,
+            "p50_ms": 46.341612999999995,
+            "p95_ms": 51.148145
+          }
+        }
+      }
+    }
+  }
+}
