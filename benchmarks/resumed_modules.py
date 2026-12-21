@@ -77,7 +77,7 @@ def contexts(task, *, labeled=False):
     )
 
 
-def grade(text, task, version):
+def grade(text, task, version, *, probe=False):
     try:
         source = code_only(text)
     except ValueError:
@@ -132,6 +132,8 @@ def evaluate(pair):
     for x, *values in cases[task]:
         c, r = values[2 * version : 2 * version + 2]
         groups["core"].append((["core", x], c))
+        if probe:
+            groups.setdefault("core_returns_final", []).append((["core", x], r))
         groups["integration"].append((["app", x], [r, True]))
     return container_grade(program, dict(function="check", groups=groups), "bwrap", "")
 
