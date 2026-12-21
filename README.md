@@ -185,3 +185,9 @@ el formato. Para producción se conserva Core como recomendación.
 [Reanudación y cambios de requisitos en dos módulos](AUDIT_RESUMED_MODULES.md)
 
 [Influencia del código anterior al reanudar](AUDIT_PRIOR_CODE.md)
+
+### Referencias de código comprobadas por el host (Lab)
+
+[Selección opcional mediante pruebas locales](CHECKED_REPLAY.md) para hosts
+Python. Revalida la versión antes de devolverla y conserva el código como
+referencia no confiable. [Resultados y limitaciones](AUDIT_CHECKED_REPLAY.md).

@@ -72,3 +72,13 @@ Repetir `benchmarks.expiry_wave` para cambios en el índice, los contadores
 y las cachés. El ensayo `benchmarks.repo_identifiers` requiere el commit
 base completo. Quedan pendientes E5 local, proyectos reservados y sesiones
 reales con telemetría de cliente.
+
+### Referencias de implementación verificadas por el host
+
+[Selección explícita](CHECKED_REPLAY.md) con y sin ejemplos del contrato actual.
+Repetir [el protocolo](AUDIT_CHECKED_REPLAY.md) con proyectos independientes,
+candidatos reales y orden contrabalanceado. Cruzar eventos y caché ampliada con
+ediciones, vencimientos y borrados durante las pruebas. Exigir una mejora
+reproducible frente a la última versión y al contexto sin código, sin pérdidas
+de L0, aislamiento ni validez y con coste total por éxito aceptable. Conservar
+las variantes con límite de salida ampliado separadas del piloto inicial.
