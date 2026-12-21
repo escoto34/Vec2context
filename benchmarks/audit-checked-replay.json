@@ -722,6 +722,150 @@
       "selection_ms": null,
       "model_ms": 578,
       "stop": "stop"
+    },
+    {
+      "task": "url",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": false,
+      "input": 96,
+      "output": 160,
+      "selection_ms": null,
+      "model_ms": 18947,
+      "stop": "length"
+    },
+    {
+      "task": "html",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": true,
+      "input": 95,
+      "output": 113,
+      "selection_ms": null,
+      "model_ms": 14411,
+      "stop": "stop"
+    },
+    {
+      "task": "path",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": false,
+      "input": 88,
+      "output": 160,
+      "selection_ms": null,
+      "model_ms": 22711,
+      "stop": "length"
+    },
+    {
+      "task": "lines",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": true,
+      "input": 86,
+      "output": 24,
+      "selection_ms": null,
+      "model_ms": 3615,
+      "stop": "stop"
+    },
+    {
+      "task": "url",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "solved": false,
+      "input": 89,
+      "output": 29,
+      "selection_ms": null,
+      "model_ms": 4246,
+      "stop": "stop"
+    },
+    {
+      "task": "html",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "solved": true,
+      "input": 89,
+      "output": 21,
+      "selection_ms": null,
+      "model_ms": 892,
+      "stop": "stop"
+    },
+    {
+      "task": "path",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "solved": true,
+      "input": 76,
+      "output": 23,
+      "selection_ms": null,
+      "model_ms": 828,
+      "stop": "stop"
+    },
+    {
+      "task": "lines",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "solved": false,
+      "input": 79,
+      "output": 32,
+      "selection_ms": null,
+      "model_ms": 1019,
+      "stop": "stop"
+    },
+    {
+      "task": "url",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "solved": false,
+      "input": 96,
+      "output": 24,
+      "selection_ms": null,
+      "model_ms": 4259,
+      "stop": "stop"
+    },
+    {
+      "task": "html",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "solved": false,
+      "input": 92,
+      "output": 45,
+      "selection_ms": null,
+      "model_ms": 1033,
+      "stop": "stop"
+    },
+    {
+      "task": "path",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "solved": true,
+      "input": 88,
+      "output": 22,
+      "selection_ms": null,
+      "model_ms": 674,
+      "stop": "stop"
+    },
+    {
+      "task": "lines",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "solved": true,
+      "input": 83,
+      "output": 19,
+      "selection_ms": null,
+      "model_ms": 621,
+      "stop": "stop"
     }
   ],
   "retries": [
@@ -808,6 +952,30 @@
       "selection_ms": null,
       "model_ms": 46678,
       "stop": "length"
+    },
+    {
+      "task": "url",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": false,
+      "input": 96,
+      "output": 384,
+      "selection_ms": null,
+      "model_ms": 56364,
+      "stop": "length"
+    },
+    {
+      "task": "path",
+      "arm": "latest_example",
+      "seed": 17,
+      "model": "gemma4:e4b",
+      "solved": true,
+      "input": 88,
+      "output": 218,
+      "selection_ms": null,
+      "model_ms": 26833,
+      "stop": "stop"
     }
   ],
   "costs": {

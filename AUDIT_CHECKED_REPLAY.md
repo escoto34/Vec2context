@@ -30,7 +30,9 @@ Después de observar las primeras tareas se añadió una segunda ronda con
 un ejemplo público de la nueva versión y dos variantes. Se mantiene separado
 de las entradas de prueba. Ambas rondas usan temperatura cero, semilla 17,
 ventana 4096 y límite de 160 tokens de salida en Ollama. Esta segunda
-comparación es exploratoria y reutiliza las cuatro tareas.
+comparación es exploratoria y reutiliza las cuatro tareas. En una tercera
+ronda se añadió la última revisión con el mismo ejemplo como control.
+Los tres bloques se ejecutaron en momentos distintos.
 
 ## Resultados originales
 
@@ -40,19 +42,20 @@ comparación es exploratoria y reutiliza las cuatro tareas.
 | Última revisión | 3/4 | 1/4 | 3/4 | 7/12 | 846 | 578 | 1 |
 | Revisión comprobada | 3/4 | 1/4 | 3/4 | 7/12 | 896 | 325 | 0 |
 | Ejemplo sin código | 3/4 | 2/4 | 1/4 | 6/12 | 910 | 892 | 3 |
+| Última revisión y ejemplo | 2/4 | 2/4 | 2/4 | 6/12 | 1057 | 672 | 2 |
 | Revisión comprobada y ejemplo | 3/4 | 2/4 | 4/4 | 9/12 | 1107 | 407 | 0 |
 
 La última revisión y la comprobada acertaron exactamente las mismas tareas.
-Al pasar de ejemplo solo a ejemplo con revisión, MiniCPM ganó HTML y perdió
+Al pasar de ejemplo solo a ejemplo con revisión comprobada, MiniCPM ganó HTML y perdió
 la tarea POSIX. La diferencia neta de tres éxitos procedió de Gemma.
-Se amplió el límite de salida únicamente para los siete cortes, conservando
+Se amplió el límite de salida únicamente para los nueve cortes, conservando
 todos los originales. La comparación de sensibilidad cuenta el último
 resultado de cada par y no aumenta el número de tareas independientes.
 
 ## Sensibilidad al límite de salida
 
 Todos los cortes se produjeron en Gemma. Con un único reintento a 384
-tokens se resolvieron tres casos más, los tres de rutas POSIX. Otros tres
+tokens se resolvieron cuatro casos más, todos de rutas POSIX. Otros cuatro
 volvieron a alcanzar el límite y uno terminó con una solución incorrecta.
 Los totales siguientes suman entrada y salida de todos los intentos, también
 cuando fallan. El tiempo suma las llamadas a Ollama y las selecciones
@@ -65,14 +68,16 @@ No equivale a coste energético ni a tiempo de una sesión interactiva.
 | Última revisión | 8/12 | 0 | 1681 | 210,1 | 69,2 |
 | Revisión comprobada | 7/12 | 0 | 1221 | 174,4 | 23,4 |
 | Ejemplo sin código | 7/12 | 2 | 3048 | 435,4 | 225,0 |
+| Última revisión y ejemplo | 7/12 | 1 | 2515 | 359,3 | 156,5 |
 | Revisión comprobada y ejemplo | 9/12 | 0 | 1514 | 168,2 | 25,9 |
 
 ## Decisión
 
 Mantener la selección en Lab. La comprobación aislada pierde un acierto
 frente a la última revisión en la comparación con reintentos. La combinación
-con ejemplo merece validación independiente. Falta comparar con la última
-revisión acompañada del mismo ejemplo para separar los efectos. No hay
+con ejemplo gana dos aciertos frente a la última revisión acompañada
+del mismo ejemplo. Una tarea de Qwen y una de Gemma explican la diferencia
+neta. Con solo cuatro problemas se requiere validación independiente. No hay
 evidencia para activar descartes automáticos ni para extrapolar a sesiones
 largas con cambios de varios archivos.
 
@@ -137,6 +142,11 @@ done
   --retry path:latest --retry path:omitted --retry lines:omitted
 .venv/bin/python -m benchmarks.checked_replay gemma4:e4b --examples \
   --retry url:example --retry path:example --retry lines:example
+for model in gemma4:e4b "$qwen" "$mini"; do
+  .venv/bin/python -m benchmarks.checked_replay "$model" --latest-example
+done
+.venv/bin/python -m benchmarks.checked_replay gemma4:e4b --latest-example \
+  --retry url:latest_example --retry path:latest_example
 uv sync --locked --extra dense --extra events
 VEC_FS_EVENTS=1 VEC_LARGE_CACHE=1 .venv/bin/python -m benchmarks.replay_cost
 ```
