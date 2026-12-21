@@ -181,3 +181,5 @@ el formato. Para producción se conserva Core como recomendación.
 [Evaluación de símbolos externos con Ollama](AUDIT_SOURCE_REPLAY.md)
 
 [Reparación de funciones con pruebas ocultas](AUDIT_HIDDEN_REPAIRS.md)
+
+[Reanudación y cambios de requisitos en dos módulos](AUDIT_RESUMED_MODULES.md)

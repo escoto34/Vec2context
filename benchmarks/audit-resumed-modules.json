@@ -1,0 +1,870 @@
+{
+  "results": [
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "initial",
+      "seed": 17,
+      "input": 85,
+      "output": 47,
+      "ms": 971,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "resume",
+      "seed": 17,
+      "input": 152,
+      "output": 47,
+      "ms": 1838,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "recent",
+      "seed": 17,
+      "input": 160,
+      "output": 47,
+      "ms": 1583,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "full",
+      "seed": 17,
+      "input": 492,
+      "output": 47,
+      "ms": 3558,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "initial",
+      "seed": 17,
+      "input": 86,
+      "output": 42,
+      "ms": 1401,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "recent",
+      "seed": 17,
+      "input": 155,
+      "output": 42,
+      "ms": 1734,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "resume",
+      "seed": 17,
+      "input": 152,
+      "output": 51,
+      "ms": 1674,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": false,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "full",
+      "seed": 17,
+      "input": 493,
+      "output": 42,
+      "ms": 3447,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "initial",
+      "seed": 17,
+      "input": 89,
+      "output": 51,
+      "ms": 1582,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "resume",
+      "seed": 17,
+      "input": 161,
+      "output": 50,
+      "ms": 1894,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "recent",
+      "seed": 17,
+      "input": 164,
+      "output": 51,
+      "ms": 1672,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "full",
+      "seed": 17,
+      "input": 505,
+      "output": 50,
+      "ms": 3658,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "initial",
+      "seed": 17,
+      "input": 90,
+      "output": 57,
+      "ms": 4777,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "resume",
+      "seed": 17,
+      "input": 169,
+      "output": 57,
+      "ms": 1682,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "recent",
+      "seed": 17,
+      "input": 176,
+      "output": 57,
+      "ms": 1386,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "full",
+      "seed": 17,
+      "input": 520,
+      "output": 57,
+      "ms": 2986,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "initial",
+      "seed": 17,
+      "input": 91,
+      "output": 57,
+      "ms": 1330,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "recent",
+      "seed": 17,
+      "input": 176,
+      "output": 57,
+      "ms": 1683,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "resume",
+      "seed": 17,
+      "input": 174,
+      "output": 60,
+      "ms": 1445,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "full",
+      "seed": 17,
+      "input": 526,
+      "output": 60,
+      "ms": 2976,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "initial",
+      "seed": 17,
+      "input": 93,
+      "output": 63,
+      "ms": 1433,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "resume",
+      "seed": 17,
+      "input": 178,
+      "output": 63,
+      "ms": 1804,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "recent",
+      "seed": 17,
+      "input": 182,
+      "output": 63,
+      "ms": 1461,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "full",
+      "seed": 17,
+      "input": 532,
+      "output": 63,
+      "ms": 3061,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "quota",
+      "arm": "initial",
+      "seed": 17,
+      "input": 98,
+      "output": 62,
+      "ms": 24843,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "quota",
+      "arm": "resume",
+      "seed": 17,
+      "input": 185,
+      "output": 57,
+      "ms": 12417,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "quota",
+      "arm": "recent",
+      "seed": 17,
+      "input": 193,
+      "output": 57,
+      "ms": 11617,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "quota",
+      "arm": "full",
+      "seed": 17,
+      "input": 551,
+      "output": 57,
+      "ms": 15197,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "label",
+      "arm": "initial",
+      "seed": 17,
+      "input": 97,
+      "output": 63,
+      "ms": 13324,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "label",
+      "arm": "recent",
+      "seed": 17,
+      "input": 194,
+      "output": 58,
+      "ms": 13255,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "label",
+      "arm": "resume",
+      "seed": 17,
+      "input": 190,
+      "output": 61,
+      "ms": 13041,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "label",
+      "arm": "full",
+      "seed": 17,
+      "input": 555,
+      "output": 61,
+      "ms": 16425,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "delay",
+      "arm": "initial",
+      "seed": 17,
+      "input": 102,
+      "output": 83,
+      "ms": 15095,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "delay",
+      "arm": "resume",
+      "seed": 17,
+      "input": 210,
+      "output": 86,
+      "ms": 16486,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "delay",
+      "arm": "recent",
+      "seed": 17,
+      "input": 214,
+      "output": 78,
+      "ms": 15419,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "gemma4:e4b",
+      "task": "delay",
+      "arm": "full",
+      "seed": 17,
+      "input": 580,
+      "output": 91,
+      "ms": 20582,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    }
+  ],
+  "labels": [
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "initial",
+      "seed": 83,
+      "input": 85,
+      "output": 47,
+      "ms": 5362,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 162,
+      "output": 47,
+      "ms": 1854,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "quota",
+      "arm": "resume",
+      "seed": 83,
+      "input": 152,
+      "output": 47,
+      "ms": 1513,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "initial",
+      "seed": 83,
+      "input": 86,
+      "output": 42,
+      "ms": 1408,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "resume",
+      "seed": 83,
+      "input": 152,
+      "output": 51,
+      "ms": 1930,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": false,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "label",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 162,
+      "output": 51,
+      "ms": 1674,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": false,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "initial",
+      "seed": 83,
+      "input": 89,
+      "output": 51,
+      "ms": 1595,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 171,
+      "output": 54,
+      "ms": 2174,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": false
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/escoto34/qwen2.5-supercoder-3b-Instruct:Q5_K_M",
+      "task": "delay",
+      "arm": "resume",
+      "seed": 83,
+      "input": 161,
+      "output": 50,
+      "ms": 1584,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "initial",
+      "seed": 83,
+      "input": 90,
+      "output": 57,
+      "ms": 4856,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 178,
+      "output": 60,
+      "ms": 1763,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "quota",
+      "arm": "resume",
+      "seed": 83,
+      "input": 169,
+      "output": 57,
+      "ms": 1335,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "initial",
+      "seed": 83,
+      "input": 91,
+      "output": 57,
+      "ms": 1305,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "resume",
+      "seed": 83,
+      "input": 174,
+      "output": 60,
+      "ms": 1716,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "label",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 184,
+      "output": 60,
+      "ms": 1401,
+      "stop": "stop",
+      "checks": {
+        "core": true,
+        "integration": true,
+        "rule": true
+      },
+      "solved": true
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "initial",
+      "seed": 83,
+      "input": 93,
+      "output": 63,
+      "ms": 1391,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": true,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "labeled",
+      "seed": 83,
+      "input": 188,
+      "output": 66,
+      "ms": 1822,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    },
+    {
+      "model": "hf.co/openbmb/MiniCPM5-2B-GGUF:Q4_K_M",
+      "task": "delay",
+      "arm": "resume",
+      "seed": 83,
+      "input": 178,
+      "output": 63,
+      "ms": 1402,
+      "stop": "stop",
+      "checks": {
+        "core": false,
+        "integration": false,
+        "rule": true
+      },
+      "solved": false
+    }
+  ]
+}
