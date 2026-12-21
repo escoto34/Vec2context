@@ -179,3 +179,5 @@ el formato. Para producción se conserva Core como recomendación.
 - Ejecuta `.venv/bin/python -m benchmarks.gate` para comprobar los umbrales de calidad y coste con datos sintéticos locales. [Comparación de las cinco propuestas](AUDIT_REVIEW_FOLLOWUP.md).
 
 [Evaluación de símbolos externos con Ollama](AUDIT_SOURCE_REPLAY.md)
+
+[Reparación de funciones con pruebas ocultas](AUDIT_HIDDEN_REPAIRS.md)
