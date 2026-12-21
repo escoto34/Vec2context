@@ -96,7 +96,10 @@ matters. Stop clients before manual edits. Force a full validation with
 `memory_reindex`. To disable, unset both cache options and restart.
 
 The default snapshot holds at most 4096 records and 16 MiB of Markdown.
-`VEC_LARGE_CACHE=1` with events increases those bounds to 250000 and 256 MiB.
+`VEC_LARGE_CACHE=1` increases those bounds to 250000 and 256 MiB even without events.
+With `VEC_FS_EVENTS=0`, each opening still checks file signatures. Previously
+the higher ceiling only applied when events were enabled. Unset the flag
+to retain the smaller ceiling. `VEC_RECORD_CACHE=0` disables both sizes.
 Actual process memory can be many times larger. Each opening still allocates
 a mapping, and exact cosine still examines the whole embedding index.
 Use `VEC_TRACK_USAGE=0` to suppress access counter writes on reads. This also

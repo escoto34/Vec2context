@@ -25,7 +25,7 @@ REGISTRY: tuple[SettingSpec, ...] = (
     SettingSpec("VEC_TRACK_USAGE", "1", "storage", ("0", "1", "sidecar"), "Usage counter persistence mode"),
     SettingSpec("VEC_RECORD_CACHE", "1", "storage", ("0", "1"), "Bounded process-local validated note cache"),
     SettingSpec("VEC_FS_EVENTS", "0", "storage", ("0", "1"), "Linux inotify watcher for warm cache"),
-    SettingSpec("VEC_LARGE_CACHE", "0", "storage", ("0", "1"), "Raise cache ceiling when FS events are active"),
+    SettingSpec("VEC_LARGE_CACHE", "0", "storage", ("0", "1"), "Raise record cache ceiling with or without FS events"),
     SettingSpec("VEC_INDEX_MANIFEST", "0", "storage", ("0", "1"), "Persistent Markdown digest hints in SQLite manifest"),
     SettingSpec("VEC_DUPLICATE_INDEX", "1", "storage", ("0", "1"), "Exact candidate pruning index for duplicate checks"),
     SettingSpec("VEC_VECTOR_BACKEND", "exact", "retrieval", ("exact", "hnsw", "hnsw-int8"), "Vector similarity backend"),

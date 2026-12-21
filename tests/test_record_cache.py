@@ -275,3 +275,23 @@ def test_source_manifest_repairs_wrong_digest_or_missing_row(vault, monkeypatch)
         current.db.execute("DELETE FROM manifest WHERE id=?", (key,))
     with Vault().open() as current:
         assert current.db.execute("SELECT hash FROM manifest WHERE id=?", (key,)).fetchone()[0] == saved
+
+
+def test_large_cache_without_events_still_checks_external_edits(vault, monkeypatch):
+    monkeypatch.setenv("VEC_FS_EVENTS", "0")
+    monkeypatch.setenv("VEC_LARGE_CACHE", "1")
+    monkeypatch.setattr(store, "_CACHE_MAX_NOTES", 1)
+    with vault.open(index=False):
+        pass
+    assert len(store._snapshot[1]) == 3
+    assert store._snapshot[1].watch is None
+    path = vault.root / ("0" * 32 + ".md")
+    before = path.stat()
+    path.write_text(path.read_text().replace("marker0", "edited0"))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    with vault.open(index=False):
+        assert "edited0" in vault.docs["0" * 32].content
+    monkeypatch.setenv("VEC_LARGE_CACHE", "0")
+    with vault.open(index=False):
+        assert len(vault.docs) == 3
+    assert len(store._snapshot[1]) == 1

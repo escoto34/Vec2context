@@ -499,7 +499,7 @@ class Vault:
 
                 events = enabled and os.getenv("VEC_FS_EVENTS") == "1"
                 limits = (_CACHE_MAX_NOTES, _CACHE_MAX_BYTES)
-                if events and os.getenv("VEC_LARGE_CACHE") == "1":
+                if enabled and os.getenv("VEC_LARGE_CACHE") == "1":
                     limits = (_LARGE_CACHE_MAX_NOTES, _LARGE_CACHE_MAX_BYTES)
                 old_watch = previous.watch if previous.limits == limits else None
                 watch, changes = refresh(old_watch, scope) if events else (None, None)
