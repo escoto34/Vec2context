@@ -225,6 +225,11 @@ class _CachedNote:
     usage: tuple[tuple[int, ...], Record] | None = None
 
 
+def _open_note(path, flags):
+    # A directory entry can be replaced between the scan and the open.
+    return os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
+
+
 def _signature(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
@@ -322,6 +327,7 @@ class Vault:
         self.docs = _Documents()
         self._dirty: set[str] = set()
         self._cache = _Snapshot()
+        self._screened = None
         self._warm = False
         self._uncached_signatures = None
         self._source_hashes = None
@@ -337,7 +343,7 @@ class Vault:
     def verify(self, d):
         if (d.user, d.project) != (self.user, self.project):
             raise ValueError("Ámbito incorrecto")
-        screen(d.model_dump(), set() if d.history else None)
+        screen(d.model_dump(), set() if d.history else self._screened)
         return d
 
     @staticmethod
@@ -508,7 +514,13 @@ class Vault:
                                               if name.endswith(".deleted")}
                 self._cache.limits = limits
                 if changes is None:
-                    self._load_notes(previous, enabled)
+                    # Identical project, source and other metadata recur across notes.
+                    # Share only successful checks within this one locked scan.
+                    self._screened = set()
+                    try:
+                        self._load_notes(previous, enabled)
+                    finally:
+                        self._screened = None
                 else:
                     self._cache = previous
                     self.docs._data = previous.records.copy()
@@ -656,10 +668,12 @@ class Vault:
             if not hit:
                 if isinstance(entry, Path) and os.path.lexists(self.root / (key + ".deleted")):
                     return
-                path = entry if isinstance(entry, Path) else Path(entry.path)
-                text = path.read_text(encoding="utf8")
+                with open(entry, encoding="utf8", opener=_open_note) as stream:
+                    if signature != _signature(os.fstat(stream.fileno())):
+                        raise ValueError
+                    text = stream.read()
                 d = self._parse_note(key, text)
-                if signature != _signature(path.stat(follow_symlinks=False)):
+                if signature != _signature(os.stat(entry, follow_symlinks=False)):
                     raise ValueError
                 note = _CachedNote(signature, d)
                 if self._source_hashes is not None:
