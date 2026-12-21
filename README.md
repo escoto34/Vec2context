@@ -183,3 +183,5 @@ el formato. Para producción se conserva Core como recomendación.
 [Reparación de funciones con pruebas ocultas](AUDIT_HIDDEN_REPAIRS.md)
 
 [Reanudación y cambios de requisitos en dos módulos](AUDIT_RESUMED_MODULES.md)
+
+[Influencia del código anterior al reanudar](AUDIT_PRIOR_CODE.md)
