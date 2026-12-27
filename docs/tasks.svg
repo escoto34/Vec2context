@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 322" role="img">
+<title>Python tasks solved out of ten</title>
+<rect width="100%" height="100%" rx="14" fill="#101c30"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="24" y="36" fill="#f3f7fc" font-size="22" text-anchor="start">Python tasks solved out of ten</text>
+<text x="24" y="66" fill="#b1c3e3" font-size="17" text-anchor="start">■ Full history</text>
+<text x="184" y="66" fill="#50ecd1" font-size="17" text-anchor="start">■ Vec2context · experimental</text>
+<text x="345" y="106" fill="#f3f7fc" font-size="17" text-anchor="middle">MiniCPM5 2B</text>
+<text x="518" y="106" fill="#f3f7fc" font-size="17" text-anchor="middle">Qwen2.5 3B</text>
+<text x="691" y="106" fill="#f3f7fc" font-size="17" text-anchor="middle">Gemma 4 E4B</text>
+<text x="24" y="145" fill="#f3f7fc" font-size="17" text-anchor="start">11 notes · early facts</text>
+<text x="324" y="145" fill="#b1c3e3" font-size="18" text-anchor="end">4</text>
+<text x="345" y="145" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="366" y="145" fill="#50ecd1" font-size="18" text-anchor="start">6</text>
+<text x="497" y="145" fill="#b1c3e3" font-size="18" text-anchor="end">5</text>
+<text x="518" y="145" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="539" y="145" fill="#50ecd1" font-size="18" text-anchor="start">5</text>
+<text x="670" y="145" fill="#b1c3e3" font-size="18" text-anchor="end">9</text>
+<text x="691" y="145" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="712" y="145" fill="#50ecd1" font-size="18" text-anchor="start">7</text>
+<text x="24" y="183" fill="#f3f7fc" font-size="17" text-anchor="start">30 notes · middle</text>
+<text x="324" y="183" fill="#b1c3e3" font-size="18" text-anchor="end">5</text>
+<text x="345" y="183" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="366" y="183" fill="#50ecd1" font-size="18" text-anchor="start">5</text>
+<text x="497" y="183" fill="#b1c3e3" font-size="18" text-anchor="end">2</text>
+<text x="518" y="183" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="539" y="183" fill="#50ecd1" font-size="18" text-anchor="start">4</text>
+<text x="691" y="183" fill="#b1c3e3" font-size="15" text-anchor="middle">No run</text>
+<text x="24" y="221" fill="#f3f7fc" font-size="17" text-anchor="start">94 notes · near limit</text>
+<text x="324" y="221" fill="#b1c3e3" font-size="18" text-anchor="end">3</text>
+<text x="345" y="221" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="366" y="221" fill="#50ecd1" font-size="18" text-anchor="start">5</text>
+<text x="497" y="221" fill="#b1c3e3" font-size="18" text-anchor="end">3</text>
+<text x="518" y="221" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="539" y="221" fill="#50ecd1" font-size="18" text-anchor="start">4</text>
+<text x="670" y="221" fill="#b1c3e3" font-size="18" text-anchor="end">6</text>
+<text x="691" y="221" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="712" y="221" fill="#50ecd1" font-size="18" text-anchor="start">7</text>
+<text x="24" y="259" fill="#f3f7fc" font-size="17" text-anchor="start">142 notes · overflow</text>
+<text x="324" y="259" fill="#b1c3e3" font-size="18" text-anchor="end">HTTP</text>
+<text x="345" y="259" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="366" y="259" fill="#50ecd1" font-size="18" text-anchor="start">5</text>
+<text x="497" y="259" fill="#b1c3e3" font-size="18" text-anchor="end">0</text>
+<text x="518" y="259" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="539" y="259" fill="#50ecd1" font-size="18" text-anchor="start">4</text>
+<text x="670" y="259" fill="#b1c3e3" font-size="18" text-anchor="end">0</text>
+<text x="691" y="259" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="712" y="259" fill="#50ecd1" font-size="18" text-anchor="start">7</text>
+<text x="24" y="297" fill="#f3f7fc" font-size="17" text-anchor="start">22 notes · conflict</text>
+<text x="324" y="297" fill="#b1c3e3" font-size="18" text-anchor="end">1</text>
+<text x="345" y="297" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="366" y="297" fill="#50ecd1" font-size="18" text-anchor="start">5</text>
+<text x="497" y="297" fill="#b1c3e3" font-size="18" text-anchor="end">1</text>
+<text x="518" y="297" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="539" y="297" fill="#50ecd1" font-size="18" text-anchor="start">4</text>
+<text x="670" y="297" fill="#b1c3e3" font-size="18" text-anchor="end">8</text>
+<text x="691" y="297" fill="#8299b9" font-size="17" text-anchor="middle">→</text>
+<text x="712" y="297" fill="#50ecd1" font-size="18" text-anchor="start">7</text>
+</g></svg>

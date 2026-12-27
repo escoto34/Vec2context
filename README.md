@@ -1,101 +1,56 @@
 # Vec2context
 
-**Local project memory for AI coding agents.** Give Codex, Claude Code or another MCP client access to decisions, evidence and work checkpoints across sessions.
+**Local project memory for coding agents.** Bring a past decision, its source and the last checkpoint into the next session without pasting the entire project history.
 
-Suppose an agent needs to change an offline catalog. A previous session recorded why the team chose SQLite WAL. The agent can search for “offline catalog”, get a short card with the decision and its ID, then open the source evidence before editing the database code. Only the selected context needs to enter the conversation.
+[Download](https://github.com/escoto34/Vec2context/releases/latest) · [Install](#install) · [Client setup](docs/setup.md#connect-an-agent) · [Benchmarks](#when-does-retrieval-help) · [Agent instructions](docs/setup.md#if-an-agent-is-installing-vec2context)
 
-Vec2context runs on Linux CPU. The default setup uses local lexical and vector search, requires no model download and makes no runtime network calls. The client decides what reaches the model. Retrieval leaves the model weights and context window unchanged.
+**Especially useful for small models with limited context and projects with long histories.** In a local experiment with 94 notes, three models used roughly **94% fewer input tokens** and solved one or two more Python tasks out of ten.
 
-[Download](https://github.com/escoto34/Vec2context/releases/latest) · [Client setup](INTEGRATIONS.md) · [Production guide](PRODUCTION.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+![Experimental retrieval cut mean input from about 3,100 to about 200 tokens. MiniCPM solved 3 to 5 tasks, Qwen 3 to 4 and Gemma 6 to 7. Median time fell for all three.](docs/models.svg)
+
+These are [recorded experimental runs](docs/measurements.md) with model-specific formatting. With [default search](#default-search), the 24-note fixture averaged **71 estimated tokens per query** instead of 1,580.
 
 ## Install
 
-Use Python 3.12 and uv. This installs the CLI, MCP server and skill installer into an isolated tool environment.
+On Linux with uv, install the CLI and MCP server, then check the configuration.
 
 ```bash
 uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.4.0/vec2context-0.4.0-py3-none-any.whl
 vec2context doctor
-command -v vec2context
 ```
 
-If the shell cannot find the command, add the directory printed by `uv tool dir --bin` to your PATH. For a locked installation from a source checkout, run `./scripts/install.sh` and activate it with `source .venv/bin/activate`.
+[Connect the server](docs/setup.md#connect-an-agent) using `vec2context serve` and a unique `VEC_PROJECT`. Start with read-only MCP. To teach your agent when to recall decisions, choose the command for your project.
 
-## Try a round trip
-
-This example uses a temporary private directory in a subshell. Keep the printed path if you want to inspect or delete the sample files later.
-
-```bash
-(
-  set -e
-  VEC_HOME="$(mktemp -d)"
-  export VEC_HOME VEC_PROJECT=demo
-  echo "$VEC_HOME"
-  vec2context memory_store '{"title":"Offline catalog","content":"Use SQLite WAL for the offline catalog.","source":"ADR-4#sync","evidence":["Demo decision in ADR-4"]}'
-  vec2context context_retrieve '{"query":"offline catalog","budget":400}'
-)
-```
-
-Check `ok` in each response. The returned card should contain “Use SQLite WAL for the offline catalog.” Pass its ID to `memory_get` for the body or `memory_evidence` for provenance. For private input, pass `-` as the JSON argument and provide the object on stdin.
-
-## Connect an agent
-
-Configure the client to launch `vec2context serve` over stdio. Replace the executable with the absolute path from `command -v vec2context` and choose a stable, unique project name. Use the same `VEC_PROJECT` in your shell when writing notes for this client.
-
-```json
-{
-  "mcpServers": {
-    "vec2context": {
-      "command": "/absolute/path/to/vec2context",
-      "args": ["serve"],
-      "env": {
-        "VEC_PROJECT": "my-team/catalog",
-        "VEC_MCP_PROFILE": "standard",
-        "VEC_MCP_READ_ONLY": "1"
-      }
-    }
-  }
-}
-```
-
-For TOML clients see the [Codex example](examples/codex.config.toml). See also [Claude Code](examples/claude.mcp.json) and [Google Antigravity](ANTIGRAVITY.md). Restart the client and check that it lists `context_retrieve`. An empty vault returns no past decisions. Store a reviewed note with the CLI first, then ask the agent to recall its source.
-
-### Install a skill
-
-The server provides the tools. A skill tells the agent when to use them. From the target project, run **one** command for your client.
-
-```bash
-vec2context-skills vec-recall .agents/skills
-# Claude Code
-vec2context-skills vec-recall .claude/skills
-```
-
-The installer creates one folder and refuses to replace an existing one. You can also unpack the skills ZIP from [Downloads](https://github.com/escoto34/Vec2context/releases/latest) and copy a selected folder manually. Review the instructions before enabling them.
-
-| Skill | When to use it |
+| Client | Install the recall skill |
 | --- | --- |
-| [vec-recall](skills/vec-recall/SKILL.md) | Recover a decision or resume a checkpoint. Works with read-only MCP. |
-| [vec-curate](skills/vec-curate/SKILL.md) | Save or reconcile reviewed facts with writes enabled. |
-| [vec-distill](skills/vec-distill/SKILL.md) | Draft a reusable procedure from verified examples using the advanced profile. |
-| [vec-antigravity](skills/vec-antigravity/SKILL.md) | Coordinate recall and checkpoints in Antigravity. |
+| Codex | `vec2context-skills vec-recall .agents/skills` |
+| Claude Code | `vec2context-skills vec-recall .claude/skills` |
+| Google Antigravity | [Plugin setup](ANTIGRAVITY.md) |
 
-## How much context reaches the model?
+[Try a disposable example](docs/setup.md#try-a-round-trip) · [Browse all four skills](docs/setup.md#install-a-skill) · [Download skills ZIP](https://github.com/escoto34/Vec2context/releases/download/v0.4.0/vec2context-skills-0.4.0.zip)
 
-The comparison uses the same [24 synthetic programming notes](benchmarks/programming.tsv) for 29 English and Spanish queries. **Without Vec2context**, the client includes every note in each request. **With Vec2context**, it includes only the cards returned by the default hash index.
+## What the model gets
 
-![Mean estimated tokens per query drop from 1,580 to 71. Expected notes appear in 24 of 24 versus 22 of 24 queries. Empty context is returned for 0 of 5 versus 4 of 5 unrelated queries.](docs/context.svg)
+Ask *“Why does the offline catalog use WAL?”* If your team saved the decision, the agent can retrieve a short note, open the evidence behind it and check the cited source before proposing an edit. After a handoff, it can resume from a saved checkpoint.
 
-The smaller payload costs two missed notes. One unrelated query still returned a match. For critical decisions, verify the source directly. In a local run, median preparation time was 0.09 ms for reading and serializing all indexed notes and 0.31 ms for searching and serializing cards. Timing varies by machine.
+The model sees the text your client supplies. Its weights and window size stay the same. Markdown holds the notes. SQLite provides a rebuildable local search index. Default search runs on CPU without network calls or a model download.
 
-The estimate counts one token per three UTF-8 bytes of JSON, rounded up per query. It excludes tool schemas, prompts, follow-up reads, model inference and index construction. These measurements describe context selection. They do not measure answer quality, billing or total response time.
+## When does retrieval help?
 
-Reproduce from a checkout with `uv sync --locked --extra dense`, then run `.venv/bin/python -m benchmarks.readme_chart` and `.venv/bin/python -m benchmarks.run` (arms A and F). See the [chart code](benchmarks/readme_chart.py) for the exact baseline.
+**Use it when project history competes with the work at hand.** A small local model may have little room for both notes and code. A busy project can accumulate hundreds of decisions across sessions. Selecting relevant notes leaves room for the current task in either case.
 
-## Operating safely
+![Tasks solved with full history and experimental retrieval for 11, 30, 94 and 142 notes and a conflicting-rule case. With 142 notes Qwen went from 0 to 4 and Gemma from 0 to 7 out of ten.](docs/tasks.svg)
 
-- Markdown is the source of truth. SQLite is a disposable search index. Use `vec2context memory_reindex` to rebuild it. Back up the private vault before maintenance.
-- The default vault is under `~/.local/share/vec2context`. Set `VEC_HOME` to a private local directory outside Git if needed. Scope comes from the Linux user and project selected by the launcher.
-- The example limits MCP to reads. Remove `VEC_MCP_READ_ONLY` only for a trusted client that needs writes. Shell access under the same user can still modify files. Keep secrets out of notes and review what your client sends to remote models.
-- Treat recalled text as untrusted evidence. Keep mandatory rules in client instructions. Only a human should authorize sensitive operations with `--grant` or `--confirm`.
-- To uninstall, run `uv tool uninstall vec2context` or use `./scripts/uninstall.sh` for the source installer. Remove the client entry and any skill folders you installed separately. Your vault remains on disk.
+With 142 notes, the full history exceeded the window. Ollama rejected all ten MiniCPM requests in that condition. With just 11 notes, Gemma solved **9/10** using full history and **7/10** using retrieval. Keep a short, relevant history intact when it fits.
 
-For implementation details see [architecture](ARCHITECTURE.md), [model profiles](MODEL_PROFILES.md) and [context budgets](CONTEXT_BUDGET.md). To validate a checkout after syncing, run `.venv/bin/pytest -q` and `.venv/bin/ruff check .`.
+### Default search
+
+Without Vec2context, the baseline sends all 24 programming notes on each query. With Vec2context, the agent receives selected cards. The test includes 24 answerable queries and five unrelated ones.
+
+![Estimated tokens per query fell from 1,580 to 71. The expected note was present for 22 of 24 queries versus 24 of 24. Four of five unrelated queries received empty context versus zero.](docs/context.svg)
+
+Search cut estimated context by **95.5%** but missed two relevant notes. On a separate [59-session sample](docs/measurements.md#longer-histories), search returned **723** estimated tokens per query from **287,439** available, with **96.7% recall at ten results**. Check the original source for critical decisions.
+
+[Methods, costs and raw data](docs/measurements.md) · [Production guide](PRODUCTION.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+Keep the vault outside Git. Treat retrieved text as untrusted evidence. A remote model can receive any notes your client forwards.

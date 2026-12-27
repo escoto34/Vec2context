@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 336" role="img">
+<title>94 notes in a 4,096-token window</title>
+<rect width="100%" height="100%" rx="14" fill="#101c30"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="24" y="36" fill="#f3f7fc" font-size="22" text-anchor="start">94 notes in a 4,096-token window</text>
+<text x="24" y="66" fill="#b1c3e3" font-size="17" text-anchor="start">■ Full history</text>
+<text x="184" y="66" fill="#50ecd1" font-size="17" text-anchor="start">■ Vec2context · experimental</text>
+<text x="24" y="106" fill="#f3f7fc" font-size="17" text-anchor="start">Model</text>
+<text x="189" y="106" fill="#f3f7fc" font-size="17" text-anchor="start">Mean input tokens</text>
+<text x="521" y="106" fill="#f3f7fc" font-size="17" text-anchor="start">Median time</text>
+<text x="675" y="106" fill="#f3f7fc" font-size="17" text-anchor="start">Solved / 10</text>
+<text x="24" y="156" fill="#f3f7fc" font-size="17" text-anchor="start">MiniCPM5 2B</text>
+<rect x="189" y="133" width="218.57" height="14" rx="3" fill="#b1c3e3"/>
+<text x="490" y="146" fill="#b1c3e3" font-size="17" text-anchor="end">3,060</text>
+<text x="611" y="146" fill="#b1c3e3" font-size="17" text-anchor="end">15.92 s</text>
+<text x="724" y="146" fill="#b1c3e3" font-size="17" text-anchor="middle">3</text>
+<rect x="189" y="157" width="14.36" height="14" rx="3" fill="#50ecd1"/>
+<text x="490" y="170" fill="#50ecd1" font-size="17" text-anchor="end">201</text>
+<text x="611" y="170" fill="#50ecd1" font-size="17" text-anchor="end">1.65 s</text>
+<text x="724" y="170" fill="#50ecd1" font-size="17" text-anchor="middle">5</text>
+<text x="24" y="226" fill="#f3f7fc" font-size="17" text-anchor="start">Qwen2.5 3B</text>
+<rect x="189" y="203" width="221.71" height="14" rx="3" fill="#b1c3e3"/>
+<text x="490" y="216" fill="#b1c3e3" font-size="17" text-anchor="end">3,104</text>
+<text x="611" y="216" fill="#b1c3e3" font-size="17" text-anchor="end">20.40 s</text>
+<text x="724" y="216" fill="#b1c3e3" font-size="17" text-anchor="middle">3</text>
+<rect x="189" y="227" width="13.36" height="14" rx="3" fill="#50ecd1"/>
+<text x="490" y="240" fill="#50ecd1" font-size="17" text-anchor="end">187</text>
+<text x="611" y="240" fill="#50ecd1" font-size="17" text-anchor="end">2.06 s</text>
+<text x="724" y="240" fill="#50ecd1" font-size="17" text-anchor="middle">4</text>
+<text x="24" y="296" fill="#f3f7fc" font-size="17" text-anchor="start">Gemma 4 E4B</text>
+<rect x="189" y="273" width="230.50" height="14" rx="3" fill="#b1c3e3"/>
+<text x="490" y="286" fill="#b1c3e3" font-size="17" text-anchor="end">3,227</text>
+<text x="611" y="286" fill="#b1c3e3" font-size="17" text-anchor="end">44.45 s</text>
+<text x="724" y="286" fill="#b1c3e3" font-size="17" text-anchor="middle">6</text>
+<rect x="189" y="297" width="14.71" height="14" rx="3" fill="#50ecd1"/>
+<text x="490" y="310" fill="#50ecd1" font-size="17" text-anchor="end">206</text>
+<text x="611" y="310" fill="#50ecd1" font-size="17" text-anchor="end">20.91 s</text>
+<text x="724" y="310" fill="#50ecd1" font-size="17" text-anchor="middle">7</text>
+</g></svg>
