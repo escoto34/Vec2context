@@ -4,7 +4,7 @@ Comparación con `main` en `45c7f94`. Las diez fases anteriores quedan como lín
 
 ## Decisión de despliegue
 
-Usar [la configuración conservadora](PRODUCTION.md) con Markdown privado, búsqueda exacta y política Core explícita. Activar solo lectura si el agente no necesita escribir. Para una migración, detener todos los procesos antiguos, respaldar, comprobar la restauración en otro ámbito y evitar mezclar versiones. Resolver cualquier diario pendiente con 0.3 antes de volver a 0.2. Los controles de evidencia y las reservas de contexto dependen de datos que proporciona el operador. El perfil de herramientas se elige por separado.
+Usar [la configuración conservadora](../PRODUCTION.md) con Markdown privado, búsqueda exacta y política Core explícita. Activar solo lectura si el agente no necesita escribir. Para una migración, detener todos los procesos antiguos, respaldar, comprobar la restauración en otro ámbito y evitar mezclar versiones. Resolver cualquier diario pendiente con 0.3 antes de volver a 0.2. Los controles de evidencia y las reservas de contexto dependen de datos que proporciona el operador. El perfil de herramientas se elige por separado.
 
 | Componente | Decisión y motivo | Prueba necesaria para ampliar su uso |
 |---|---|---|
@@ -43,7 +43,7 @@ Cien consultas por operación con marcadores únicos, caché ampliada y eventos.
 
 El [WAL de SQLite](https://sqlite.org/wal.html) cubre la base de datos. Un rollback por copias de archivos exigiría retener las versiones anteriores y recuperar también las eliminaciones. Se eligió un diario de rehacer privado en el mismo directorio con sincronización, renombrado, comprobación completa y repetición idempotente. Una edición divergente bloquea la recuperación. El checksum detecta daños accidentales, cualquier actor con control del directorio puede sustituirlo. Las pruebas cubren importación interrumpida en otro proceso, errores de escritura, corrupción, conflicto externo, publicación y retirada. Las autorizaciones y registros auxiliares quedan fuera de la transacción. Un lector de Markdown ajeno al bloqueo puede observar estados intermedios.
 
-La cola de [inotify](https://man7.org/linux/man-pages/man7/inotify.7.html) se vacía bajo bloqueo. Desbordamiento, invalidación y reconciliación periódica fuerzan una nueva revisión. Las modificaciones mediante mmap, enlaces externos y almacenamiento de red limitan la garantía de detección. Evitar ediciones manuales concurrentes. Véanse [operación](PRODUCTION.md) y [seguridad](SECURITY.md).
+La cola de [inotify](https://man7.org/linux/man-pages/man7/inotify.7.html) se vacía bajo bloqueo. Desbordamiento, invalidación y reconciliación periódica fuerzan una nueva revisión. Las modificaciones mediante mmap, enlaces externos y almacenamiento de red limitan la garantía de detección. Evitar ediciones manuales concurrentes. Véanse [operación](../PRODUCTION.md) y [seguridad](../SECURITY.md).
 
 ## Recuperación, ablaciones y regresiones
 
@@ -78,7 +78,7 @@ Los perfiles compacto, estándar y avanzado expusieron 5, 12 y 22 herramientas y
 
 - [Codex App Server](https://developers.openai.com/codex/app-server/) 0.177.4, hilo efímero y MCP real. Con muestras sintéticas 1, 8.192, 15.800 y 16.384 se permitió recuperar en los dos primeros estados. Con Qwen local y motor de 4.096 la telemetría alcanzó 3.891/3.891 efectivos y suspendió la recuperación. En otra sesión exec la autorización del cliente impidió efectuar la llamada solicitada.
 - Claude Code 2.1.347 con MiniCPM local y MCP de solo lectura recuperó el puerto sintético 8261. El cliente informó 2.541 tokens nuevos, 2.422 de caché y 153 de salida. En otra sesión con Qwen, [StatusLine](https://code.claude.com/docs/en/statusline) informó 2.905 de 1.000.000 mientras Ollama ejecutaba una ventana de 4.096. Configurar `VEC_CONTEXT_CEILING=4096` en ese caso. Se probó el límite con telemetría simulada.
-- El host publica la muestra. MCP puede limitar sus propias respuestas. La compactación interna del cliente y la recuperación automática posterior en proyectos prolongados siguen sin validarse. Consultar [telemetría](CONTEXT_TELEMETRY.md) y [perfiles](MODEL_PROFILES.md).
+- El host publica la muestra. MCP puede limitar sus propias respuestas. La compactación interna del cliente y la recuperación automática posterior en proyectos prolongados siguen sin validarse. Consultar [telemetría](../CONTEXT_TELEMETRY.md) y [perfiles](../MODEL_PROFILES.md).
 
 ## Investigación y decisiones
 
@@ -93,7 +93,7 @@ Se revisaron publicaciones y fragmentos de implementaciones originales sin incor
 
 ## Reproducción
 
-Desde una copia limpia, ejecutar primero la [validación del paquete](PRODUCTION.md). Usar un directorio temporal nuevo para cada salida, incluidas las descargas explícitas descritas en [benchmarks](BENCHMARKS.md). Para repetir la línea base usar un checkout separado de `45c7f94` con su propio entorno. Los bancos añadidos después de esa revisión se pueden invocar por ruta absoluta contra el PYTHONPATH de la base si utilizan sus mismas interfaces.
+Desde una copia limpia, ejecutar primero la [validación del paquete](../PRODUCTION.md). Usar un directorio temporal nuevo para cada salida, incluidas las descargas explícitas descritas en [benchmarks](../BENCHMARKS.md). Para repetir la línea base usar un checkout separado de `45c7f94` con su propio entorno. Los bancos añadidos después de esa revisión se pueden invocar por ruta absoluta contra el PYTHONPATH de la base si utilizan sus mismas interfaces.
 
 ```bash
 umask 077
@@ -122,14 +122,14 @@ python benchmarks/workflow.py
 VEC_FS_EVENTS=1 VEC_LARGE_CACHE=1 python benchmarks/scale.py --notes 200000 --samples 100
 ```
 
-Para los pilotos locales seguir [Coding Lab](CODING_LAB.md). Preparar el piloto estándar y las variantes adicionales en directorios distintos, con un solo modelo, `--pilot --repeats 1` y semilla de diseño 2026. Verificar que el modelo exista localmente. Conservar artefactos, respuestas y evaluadores fuera de Git. No se incluyeron datos de sesiones en este informe.
+Para los pilotos locales seguir [Coding Lab](../CODING_LAB.md). Preparar el piloto estándar y las variantes adicionales en directorios distintos, con un solo modelo, `--pilot --repeats 1` y semilla de diseño 2026. Verificar que el modelo exista localmente. Conservar artefactos, respuestas y evaluadores fuera de Git. No se incluyeron datos de sesiones en este informe.
 
 ## Validación de distribución y seguimiento
 
 - `uv sync --locked --extra dense`, `.venv/bin/ruff check .`, `.venv/bin/pytest -q` y `uv build` correctos. Con dense, 256 pruebas pasaron y 13 quedaron omitidas. Con eventos, CatBoost y E5 pasaron las 269. Cobertura combinada de líneas y ramas del proceso principal 87,18 %. El [inventario estructural](FUNCTION_AUDIT.md) cubre 49 clases y 218 funciones del paquete. Sigue pendiente una revisión semántica individual actualizada de todas las rutas, incluidos scripts y subprocesos.
 - Wheel en entornos limpios de Python 3.11, 3.12, 3.13 y 3.14. Actualización de 0.2 a 0.3 con búsqueda de una nota sintética antes y después de reindexar, desinstalación del paquete e instalación y retirada por scripts en copia desechable. Las pruebas de recuperación usan copias sintéticas. La publicación de una versión etiquetada queda fuera de este ejercicio.
 - Ensayo local de seis procesos por configuración, cuatro escritores y dos lectores, 15 aperturas por proceso. Cada escritor confirmó tres notas por apertura. Se comprobó que el recuento fuese múltiplo de tres y coincidiera con manifest, tanto con eventos como sin ellos. Tras reconstruir quedaron 180 notas en cada caso y PRAGMA integrity_check devolvió ok. El ensayo no reproduce un corte eléctrico.
-- El [archivo de métricas](benchmarks/audit-0.3.json) conserva cifras por etapa. Las variantes de coding_lab se identifican por dos dígitos, primero intención y luego MMR. En workflow la escritura media pasó de 19,44 a 29,93 ms y la recuperación de 1,85 a 3,33. En réplicas intercaladas base, cambio, cambio, base con carga local, la recuperación dio 1,77, 1,39, 2,37 y 2,43. En ese mismo orden, las medianas con historiales distintos y seguimiento activo fueron 662,53, 685,00, 803,25 y 689,62. No se aisló el efecto causal de la carga.
+- El [archivo de métricas](../../benchmarks/audit-0.3.json) conserva cifras por etapa. Las variantes de coding_lab se identifican por dos dígitos, primero intención y luego MMR. En workflow la escritura media pasó de 19,44 a 29,93 ms y la recuperación de 1,85 a 3,33. En réplicas intercaladas base, cambio, cambio, base con carga local, la recuperación dio 1,77, 1,39, 2,37 y 2,43. En ese mismo orden, las medianas con historiales distintos y seguimiento activo fueron 662,53, 685,00, 803,25 y 689,62. No se aisló el efecto causal de la carga.
 
 ## Evaluación generativa local
 
@@ -137,7 +137,7 @@ Se probaron MiniCPM5-2B Q4_K_M (2,52 B, e680c6c9f903), Qwen2.5 Supercoder 3B Ins
 
 ### Código con endpoint compatible
 
-Qwen, perfil compacto, temperatura cero, máximo 192 tokens, Bubblewrap 0.13.1 y Python 3.14 del sistema. Docker no permitía acceder al socket y Podman no estaba disponible. Diez funciones de Python, una variante por familia y una repetición. El evaluador carga el oráculo después de generar y ejecuta las soluciones en un entorno aislado sin red. Las comprobaciones miden resultados funcionales y límites. No evalúan mantenibilidad. Los 80 ensayos originales, los 30 controles adicionales y los diez de host_only se ejecutaron en bloques separados. Las etiquetas de configuración se describen en [Coding Lab](CODING_LAB.md).
+Qwen, perfil compacto, temperatura cero, máximo 192 tokens, Bubblewrap 0.13.1 y Python 3.14 del sistema. Docker no permitía acceder al socket y Podman no estaba disponible. Diez funciones de Python, una variante por familia y una repetición. El evaluador carga el oráculo después de generar y ejecuta las soluciones en un entorno aislado sin red. Las comprobaciones miden resultados funcionales y límites. No evalúan mantenibilidad. Los 80 ensayos originales, los 30 controles adicionales y los diez de host_only se ejecutaron en bloques separados. Las etiquetas de configuración se describen en [Coding Lab](../CODING_LAB.md).
 
 Cada fila contiene tareas completas sobre diez, grupos de pruebas sobre treinta, tokens de entrada, salida y caché declarados por el proveedor y tiempos de generación en segundos por rango más próximo. Caché es un subconjunto de entrada. El límite de 192 indica posibles truncamientos. La última columna cuenta soluciones que Python 3.12 no pudo analizar después de extraer el código. Se excluye el tiempo de calificación. Con diez observaciones p95 y p99 son el máximo.
 
@@ -202,7 +202,7 @@ Las 90 solicitudes finalizaron sin errores del proveedor. En comparación paread
 
 | Pendiente | Límite observado y siguiente comprobación |
 |---|---|
-| Matriz completa de 80.000 ensayos | Se encontraron ocho etiquetas locales, entre ellas cuantizaciones del mismo modelo. Solo se validaron tres modelos principales y una variante por familia. Repetir el diseño de [Coding Lab](CODING_LAB.md) con diez modelos distintos, diez repeticiones y 100 tareas, conservando resultados individuales, uso y errores. |
+| Matriz completa de 80.000 ensayos | Se encontraron ocho etiquetas locales, entre ellas cuantizaciones del mismo modelo. Solo se validaron tres modelos principales y una variante por familia. Repetir el diseño de [Coding Lab](../CODING_LAB.md) con diez modelos distintos, diez repeticiones y 100 tareas, conservando resultados individuales, uso y errores. |
 | Sesiones reales prolongadas | Repetir con repositorios independientes, valores rotados, historia distractora, pruebas privadas y varias sesiones. Comparar por familia con intervalos de incertidumbre. Medir también coste por tarea resuelta y consumo de energía. |
 | Compactación nativa y alternativas | Las pruebas de los clientes se limitaron a telemetría, descubrimiento y recuperación. Pendientes una compactación nativa completa y comparaciones ejecutadas de Mem0, Letta y Claude-mem en entornos aislados con la misma política de privacidad. |
 | Recuperación adaptativa | Medir un selector de estrategias bajo presión de RAM, reranking semántico, resolución temporal de contradicciones y expansión multilingüe más allá de las reglas actuales. Mantener el ranking exacto como referencia. |

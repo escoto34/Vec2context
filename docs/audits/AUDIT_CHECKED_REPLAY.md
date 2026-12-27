@@ -1,6 +1,6 @@
 # ¿Cuándo sirve una implementación comprobada?
 
-[Uso y límites de confianza](CHECKED_REPLAY.md) · [Mediciones locales](benchmarks/audit-checked-replay.json)
+[Uso y límites de confianza](../CHECKED_REPLAY.md) · [Mediciones locales](../../benchmarks/audit-checked-replay.json)
 
 ## Diseño
 

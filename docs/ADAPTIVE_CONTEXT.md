@@ -74,7 +74,7 @@ Run the deterministic pressure sweep with `python -m benchmarks.adaptive_context
 - `VEC_PROGRESSIVE_RETRIEVAL=off|on|auto` (`vec2context.progressive`): multi-round retrieval with identifier extraction, relation expansion, temporal conflict detection, cycle guard, abstention, and pinned-constraint protection.
 - `VEC_SUCCESS_SELECTOR=rules|logistic|tree|gbdt|bandit|pareto` (`vec2context.success_orchestrator`): estimates per-strategy success probability, cost, and latency with Pareto filtering and automatic deterministic fallback when data is scarce or uncertainty is high.
 
-Evaluate deterministically with `python benchmarks/representation_eval.py` and `python benchmarks/progressive_eval.py`. See [AUDIT_ADAPTIVE.md](AUDIT_ADAPTIVE.md) for measured results across Gemma 4 E4B, Qwen2.5 Supercoder 3B, and MiniCPM5-2B.
+Evaluate deterministically with `python benchmarks/representation_eval.py` and `python benchmarks/progressive_eval.py`. See [AUDIT_ADAPTIVE.md](audits/AUDIT_ADAPTIVE.md) for measured results across Gemma 4 E4B, Qwen2.5 Supercoder 3B, and MiniCPM5-2B.
 
 ### Host success routing
 
@@ -159,7 +159,7 @@ export VEC_PROGRESSIVE_MARGINAL_STOP=on
 Cambia cualquiera a `off` para revertirla por separado. En Python los argumentos
 booleanos `coverage` y `marginal_stop` de `progressive_retrieve` tienen precedencia
 sobre el entorno. No hay herramientas MCP nuevas ni llamadas a modelos en el
-código de recuperación. Consulta [la evaluación](AUDIT_COVERAGE.md).
+código de recuperación. Consulta [la evaluación](audits/AUDIT_COVERAGE.md).
 
 ### Texto crítico y formatos compactos
 
@@ -188,4 +188,4 @@ selectiva habitual. El host debe incluir todo lo insertado en la próxima
 medición. El modo estricto sigue excluyendo historiales sin verificar.
 El selector experimental con `success_options` conserva su cálculo por bytes.
 Esta opción no está expuesta por MCP ni ejecuta inferencias por sí misma.
-[Evaluación y límites](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial).
+[Evaluación y límites](audits/AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial).

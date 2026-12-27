@@ -6,4 +6,4 @@ Preserve Markdown as the authority and keep SQLite reconstructible. Maintain sco
 
 Keep the CLI and MCP registry consistent. For ranking changes rerun benchmarks/run.py and report regressions as well as gains. For hook changes use synthetic events and examples/check_clients.py when both clients are available.
 
-After the remaining proposals in REVIEW_SYNTHESIS.md have been implemented or explicitly resolved, run the final Lab reevaluation in LAB_RECHECK.md before any pruning or promotion. Keep disabled experiments reproducible and register new ones there. Test them individually and in combination with later fixes that may remove an earlier weakness. Earlier pilot results do not replace this final pass.
+After the remaining proposals in docs/REVIEW_SYNTHESIS.md have been implemented or explicitly resolved, run the final Lab reevaluation in docs/LAB_RECHECK.md before any pruning or promotion. Keep disabled experiments reproducible and register new ones there. Test them individually and in combination with later fixes that may remove an earlier weakness. Earlier pilot results do not replace this final pass.

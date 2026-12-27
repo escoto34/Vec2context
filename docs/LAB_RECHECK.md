@@ -1,6 +1,6 @@
 # Reevaluación final de Lab
 
-**Ejecutado (alcance local `--extra dense`).** Resultados consolidados en [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md), [CORE_PROMOTION.md](CORE_PROMOTION.md) y [benchmarks/audit-lab-final.json](benchmarks/audit-lab-final.json). Las suites `manifest`/`validity` requieren `--extra events` y `ann` requiere `catboost==1.2.8` en entorno dedicado.
+**Ejecutado (alcance local `--extra dense`).** Resultados consolidados en [AUDIT_LAB_FINAL.md](audits/AUDIT_LAB_FINAL.md), [CORE_PROMOTION.md](CORE_PROMOTION.md) y [benchmarks/audit-lab-final.json](../benchmarks/audit-lab-final.json). Las suites `manifest`/`validity` requieren `--extra events` y `ann` requiere `catboost==1.2.8` en entorno dedicado.
 Una función desactivada por defecto conserva su prueba y su hipótesis.
 Registrar aquí cada nueva opción, su debilidad y el cambio que podría corregirla.
 El piloto de almacenamiento sirve para validar el método y debe repetirse entonces.
@@ -64,7 +64,7 @@ Revisar la lista de controles del código al finalizar para incluir opciones nue
 
 ## Segunda medición de las propuestas abiertas en 8922197
 
-La [reevaluación de 36 propuestas](AUDIT_RECHECK_36.md) incluye los 17 bancos
+La [reevaluación de 36 propuestas](audits/AUDIT_RECHECK_36.md) incluye los 17 bancos
 locales, eventos y ANN, 112 llamadas Qwen, 5000 notas con cambio de vigencia,
 código real con MMR y la reproducción del control léxico rechazado.
 Repetir `benchmarks.remaining` al cambiar la envoltura de respuestas.
@@ -76,13 +76,13 @@ reales con telemetría de cliente.
 ### Referencias de implementación verificadas por el host
 
 [Selección explícita](CHECKED_REPLAY.md) con y sin ejemplos del contrato actual.
-Repetir [el protocolo](AUDIT_CHECKED_REPLAY.md) con proyectos independientes,
+Repetir [el protocolo](audits/AUDIT_CHECKED_REPLAY.md) con proyectos independientes,
 candidatos reales y orden contrabalanceado. Cruzar eventos y caché ampliada con
 ediciones, vencimientos y borrados durante las pruebas. Exigir una mejora
 reproducible frente a la última versión y al contexto sin código, sin pérdidas
 de L0, aislamiento ni validez y con coste total por éxito aceptable. Conservar
 las variantes con límite de salida ampliado separadas del piloto inicial.
 
-La [evaluación de apertura y búsqueda](AUDIT_BOTTLENECKS.md) separa la caché
+La [evaluación de apertura y búsqueda](audits/AUDIT_BOTTLENECKS.md) separa la caché
 ampliada del uso de eventos. En futuras reevaluaciones conservar ambos casos
 y medir memoria y latencia con historiales grandes y cambios masivos.

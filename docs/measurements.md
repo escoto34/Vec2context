@@ -1,6 +1,6 @@
 # Reading the benchmarks
 
-[Back to Vec2context](../README.md) · [Experimental setup](../AUDIT_ADAPTIVE.md) · [Raw model aggregates](../benchmarks/audit-adaptive.json)
+[Back to Vec2context](../README.md) · [Experimental setup](audits/AUDIT_ADAPTIVE.md) · [Raw model aggregates](../benchmarks/audit-adaptive.json)
 
 ## Model runs
 
@@ -18,7 +18,7 @@ The first chart uses `near_limit` with the evidence in the middle of 94 notes. I
 
 ## When short history wins
 
-A separate [local pilot](../AUDIT_PRODUCTION.md) tested ten coding tasks per model with a 192-token output limit and no tool calls. The entire history fit in the window. Core retrieval used less input than full history, but solved fewer tasks. These runs used a different protocol from the model charts.
+A separate [local pilot](audits/AUDIT_PRODUCTION.md) tested ten coding tasks per model with a 192-token output limit and no tool calls. The entire history fit in the window. Core retrieval used less input than full history, but solved fewer tasks. These runs used a different protocol from the model charts.
 
 | Model | No history | Core retrieval | Full history | Input saved vs full |
 | --- | ---: | ---: | ---: | ---: |
@@ -42,7 +42,7 @@ Reproduce from a checkout with `uv sync --locked --extra dense`, then run `.venv
 
 ## Longer histories
 
-The [grouped LongMemEval oracle sample](../benchmarks/hash-oracle.json) uses 25 questions and 59 sessions pooled across questions. The all-session payload averaged 287,439 estimated tokens. Default hash search returned 723 on average, with 96.7% mean recall at ten results. Median preparation time rose from 6.03 to 42.09 ms. This curated sample measures retrieval only. Sending every session may exceed a real client's input limit. See [dataset and commands](../BENCHMARKS.md).
+The [grouped LongMemEval oracle sample](../benchmarks/hash-oracle.json) uses 25 questions and 59 sessions pooled across questions. The all-session payload averaged 287,439 estimated tokens. Default hash search returned 723 on average, with 96.7% mean recall at ten results. Median preparation time rose from 6.03 to 42.09 ms. This curated sample measures retrieval only. Sending every session may exceed a real client's input limit. See [dataset and commands](BENCHMARKS.md).
 
 ## Regenerate the figures
 

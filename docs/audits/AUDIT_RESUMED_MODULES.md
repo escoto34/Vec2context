@@ -1,6 +1,6 @@
 # Actualización coordinada de dos módulos tras una interrupción
 
-[Programa](benchmarks/resumed_modules.py) · [Mediciones](benchmarks/audit-resumed-modules.json)
+[Programa](../../benchmarks/resumed_modules.py) · [Mediciones](../../benchmarks/audit-resumed-modules.json)
 
 Tres tareas sintéticas requieren implementar `convert` en `core.py` y usarlo
 desde `render` en `app.py`. Cambian las dos operaciones a la vez. En las

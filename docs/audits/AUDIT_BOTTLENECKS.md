@@ -1,6 +1,6 @@
 # Cuellos de botella de Vec2context
 
-Base `641de5e`, cambios de código hasta `7589e84`. [Mediciones](benchmarks/audit-bottlenecks.json).
+Base `641de5e`, cambios de código hasta `7589e84`. [Mediciones](../../benchmarks/audit-bottlenecks.json).
 CachyOS, Python 3.12, CPU, SQLite-vec y vectores hash. No se usaron memorias
 personales, modelos generativos ni descargas de pesos.
 
@@ -65,7 +65,7 @@ el par ID y desplazamiento garantiza un único vector por nota. Ante cualquier
 excepción a esa condición se conserva la búsqueda agrupada. E5 y las búsquedas
 filtradas usan directamente la ruta original.
 
-[Comparación alternada](benchmarks/vector_scan.py) con 10000 notas en disco,
+[Comparación alternada](../../benchmarks/vector_scan.py) con 10000 notas en disco,
 cuatro calentamientos y 40 pares por caso. Se verificaron los vecinos completos,
 incluidos distancia, ID, desplazamiento y multiplicidad. La mediana con una
 ventana pasó de 20,68 a 18,29 ms. Con una ventana extra al final del índice,

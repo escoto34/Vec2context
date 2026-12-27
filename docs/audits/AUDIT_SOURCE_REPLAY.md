@@ -1,9 +1,9 @@
 # Inventarios de símbolos externos
 
 Se usaron las distribuciones instaladas por `uv sync --locked --extra dense`
-en Python 3.12. El [programa](benchmarks/source_replay.py) lee el AST de
+en Python 3.12. El [programa](../../benchmarks/source_replay.py) lee el AST de
 archivos Python sin ejecutar el código analizado. Conserva funciones y clases
-de nivel superior con nombre único por paquete. Los [datos](benchmarks/audit-source-replay.json)
+de nivel superior con nombre único por paquete. Los [datos](../../benchmarks/audit-source-replay.json)
 registran versiones, mediciones y puntuaciones, sin texto de respuestas.
 
 ## Recuperación

@@ -3,7 +3,7 @@
 Base limpia `20850e3` extraída con `git archive`, prototipo local heredado,
 versión revisada por defecto y revisión con `VEC_CODE_TERMS=1`. Se usaron el
 mismo entorno dense, backend hash, bóvedas desechables y los benchmarks
-originales. Los [resultados completos](benchmarks/audit-review-followup.json)
+originales. Los [resultados completos](../../benchmarks/audit-review-followup.json)
 incluyen las regresiones. Se evaluó recuperación sintética sin generación.
 
 ## Recuperación
@@ -56,7 +56,7 @@ las filas. Tras reclasificar quedan 15 parciales y 21 experimentales.
 - El diario cubre borrados, retirada de habilidades y restauración autorizada.
   Se comprobaron las 23 posiciones de fallo y conflicto y se añadieron pruebas
   de interrupción del borrado y la restauración. Las marcas son locales y
-  contienen únicamente el identificador en el nombre. Ver [seguridad](SECURITY.md).
+  contienen únicamente el identificador en el nombre. Ver [seguridad](../SECURITY.md).
 - Pruebas deterministas cubren ámbitos, afirmaciones, Unicode, JSON, TOML,
   Markdown y 100 mutaciones de bits del diario. La cobertura es acotada.
 - La validación de CI usa `lab_recheck.run_one` para ejecutar los dos

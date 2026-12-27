@@ -4,22 +4,22 @@ Base común `362fb98`. Se agruparon 102 entradas de seis informes por su decisi�
 
 ## Estado de las rondas de evaluación
 
-La [ronda posterior a la matriz](AUDIT_REVIEW_FOLLOWUP.md) compara identificadores, formato explícito del host, validación de regresiones, pruebas de parsers y borrado recuperable. El [inventario](REVIEW_IMPLEMENTATION_MATRIX.md) mantiene abiertas las dependencias de datos externos.
+La [ronda posterior a la matriz](audits/AUDIT_REVIEW_FOLLOWUP.md) compara identificadores, formato explícito del host, validación de regresiones, pruebas de parsers y borrado recuperable. El [inventario](REVIEW_IMPLEMENTATION_MATRIX.md) mantiene abiertas las dependencias de datos externos.
 
-Los grupos G y J tienen una [ablación de cuatro variantes](AUDIT_COVERAGE.md).
+Los grupos G y J tienen una [ablación de cuatro variantes](audits/AUDIT_COVERAGE.md).
 La parada léxica queda descartada para el host. D incluye ya la corrección del
 árbol descrita abajo. Sigue pendiente validar en repositorios independientes.
-La [segunda ronda](AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229e99) aborda la entrega de reglas, la confirmación de restauración y el bloqueo de telemetría de A, B y C. H incluye [pruebas de interrupción del diario](AUDIT_GENERALIZATION.md#recuperación-de-lotes-frente-a-f6e40b8). Quedan pendientes la revisión de anclas de evidencia y la vigencia de las afirmaciones. F tiene [mediciones de escritura y apertura](AUDIT_USAGE.md) y una opción experimental para contadores. El [manifiesto incremental](AUDIT_MANIFEST.md) está en Lab. La [reevaluación final](LAB_RECHECK.md) sigue pendiente hasta completar las propuestas restantes. E requiere calibración por cliente y K
+La [segunda ronda](audits/AUDIT_GENERALIZATION.md#integridad-del-contexto-frente-a-0229e99) aborda la entrega de reglas, la confirmación de restauración y el bloqueo de telemetría de A, B y C. H incluye [pruebas de interrupción del diario](audits/AUDIT_GENERALIZATION.md#recuperación-de-lotes-frente-a-f6e40b8). Quedan pendientes la revisión de anclas de evidencia y la vigencia de las afirmaciones. F tiene [mediciones de escritura y apertura](audits/AUDIT_USAGE.md) y una opción experimental para contadores. El [manifiesto incremental](audits/AUDIT_MANIFEST.md) está en Lab. La [reevaluación final](LAB_RECHECK.md) sigue pendiente hasta completar las propuestas restantes. E requiere calibración por cliente y K
 pruebas temporales. L sigue aplazado. La inclusión en el inventario no significa
 que se haya implementado cada propuesta.
 
-K cuenta con una [prueba de vigencia de habilidades](AUDIT_GENERALIZATION.md#respaldo-de-habilidades). Quedan abiertas la dependencia semántica y la evaluación con proyectos independientes.
+K cuenta con una [prueba de vigencia de habilidades](audits/AUDIT_GENERALIZATION.md#respaldo-de-habilidades). Quedan abiertas la dependencia semántica y la evaluación con proyectos independientes.
 
-I ya tiene [diagnóstico local](README.md#diagnóstico-local-lab) con pruebas de privacidad y configuración incompleta. Incluye la medición del catálogo solicitada en E. Siguen pendientes la calibración por cliente y la consolidación de las opciones dispersas.
+I ya tiene [diagnóstico local](../README.md#install) con pruebas de privacidad y configuración incompleta. Incluye la medición del catálogo solicitada en E. Siguen pendientes la calibración por cliente y la consolidación de las opciones dispersas.
 
-E incluye [93 mediciones locales y reproducción de conteos de historial](AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial). Queda validar el conteo previo con las plantillas y telemetría de clientes reales.
+E incluye [93 mediciones locales y reproducción de conteos de historial](audits/AUDIT_GENERALIZATION.md#calibración-por-modelo-y-conteo-del-historial). Queda validar el conteo previo con las plantillas y telemetría de clientes reales.
 
-K incluye [consolidación temporal](AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Los [intervalos de vigencia](AUDIT_GENERALIZATION.md#intervalos-de-vigencia) están en Lab. Las excepciones por ámbito (`vec2context/scope.py`, `tests/test_scope_exceptions.py`) y la consolidación semántica determinista con cola de revisión y protección anti-autoverificación (`vec2context/consolidation.py`, `vec2context review-queue`, `tests/test_consolidation.py`) ya están implementadas. La configuración tipada `VEC_*` (`vec2context/settings.py`) quedó integrada en `doctor.py`. La matriz completa de las 102 propuestas se mantiene en [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
+K incluye [consolidación temporal](audits/AUDIT_GENERALIZATION.md#consolidación-temporal) y pruebas de concurrencia. Los [intervalos de vigencia](audits/AUDIT_GENERALIZATION.md#intervalos-de-vigencia) están en Lab. Las excepciones por ámbito (`vec2context/scope.py`, `tests/test_scope_exceptions.py`) y la consolidación semántica determinista con cola de revisión y protección anti-autoverificación (`vec2context/consolidation.py`, `vec2context review-queue`, `tests/test_consolidation.py`) ya están implementadas. La configuración tipada `VEC_*` (`vec2context/settings.py`) quedó integrada en `doctor.py`. La matriz completa de las 102 propuestas se mantiene en [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
 
 ## Orden de trabajo y condiciones de aceptación
 
@@ -189,6 +189,6 @@ El grupo indica el experimento o decisión al que remitir cada idea. No implica 
 | copilot | EXP-002 | Parada por coste marginal | G |
 | copilot | EXP-003 | Context compiler mínimo suficiente | G |
 
-La [reevaluación de las 36 propuestas abiertas en 8922197](AUDIT_RECHECK_36.md)
+La [reevaluación de las 36 propuestas abiertas en 8922197](audits/AUDIT_RECHECK_36.md)
 separa las capacidades medidas de los objetivos aún parciales y actualiza
 la matriz sin cambiar los valores predeterminados.

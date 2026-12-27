@@ -2,7 +2,7 @@
 
 Este informe documenta la evaluación científica, el desarrollo experimental y la integración nativa con Google Antigravity realizados sobre Vec2context en CachyOS (`Linux 7.3.7-2-cachyos`, Intel Core i7-10850H 6C/12T, 30 GiB RAM, NVIDIA Quadro T1000 Mobile 4 GiB VRAM, Ollama local y Bubblewrap `0.13.1`).
 
-Las cifras estructuradas y verificables se encuentran en [benchmarks/audit-adaptive.json](benchmarks/audit-adaptive.json).
+Las cifras estructuradas y verificables se encuentran en [benchmarks/audit-adaptive.json](../../benchmarks/audit-adaptive.json).
 
 ---
 
@@ -10,9 +10,9 @@ Las cifras estructuradas y verificables se encuentran en [benchmarks/audit-adapt
 
 | Hito | Revisión Git | Qué incluye | Qué NO debe atribuírsele |
 |---|---|---|---|
-| **Línea base histórica (0.3.0)** | `a869644af65b8f92560c85a5d27ea0702054c03d852c574db6b7d35652c9bd6f` | [AUDIT_PRODUCTION.md](AUDIT_PRODUCTION.md) y [benchmarks/audit-0.3.json](benchmarks/audit-0.3.json): pilotos nativos de 192 tokens (`4/10` MiniCPM, `5/10` Qwen, `7/10` Gemma con historial completo; `2/10`, `2/10`, `5/10` con Core sin herramientas) y lectura LongMemEval/programming.tsv. | No mide el Adaptive Context Orchestrator (`orchestrator.py`), que aún no existía. |
-| **Adaptive Context Orchestrator inicial** | `9fb722759b389b412cbc8aa66dd1d7cb91c5221208b901e358c0dd220a17f3b8` | [vec2context/orchestrator.py](vec2context/orchestrator.py), [ADAPTIVE_CONTEXT.md](ADAPTIVE_CONTEXT.md) y el barrido determinista [benchmarks/adaptive_context.py](benchmarks/adaptive_context.py). | Hasta esta auditoría no existían mediciones generativas ni de presión/truncamiento del orquestador. |
-| **Esta auditoría (Adaptive Lab + Antigravity)** | `HEAD` posterior a `9fb7227` | Evaluación generativa del orquestador existente, módulos Lab ([representation.py](vec2context/representation.py), [progressive.py](vec2context/progressive.py), [success_orchestrator.py](vec2context/success_orchestrator.py)) e integración nativa con Antigravity ([ANTIGRAVITY.md](ANTIGRAVITY.md)). | Los resultados de esta auditoría corresponden a fixtures sintéticos controlados con `num_ctx=4096` y `think=False`, no a sesiones abiertas de repositorios reales. |
+| **Línea base histórica (0.3.0)** | `a869644af65b8f92560c85a5d27ea0702054c03d852c574db6b7d35652c9bd6f` | [AUDIT_PRODUCTION.md](AUDIT_PRODUCTION.md) y [benchmarks/audit-0.3.json](../../benchmarks/audit-0.3.json): pilotos nativos de 192 tokens (`4/10` MiniCPM, `5/10` Qwen, `7/10` Gemma con historial completo; `2/10`, `2/10`, `5/10` con Core sin herramientas) y lectura LongMemEval/programming.tsv. | No mide el Adaptive Context Orchestrator (`orchestrator.py`), que aún no existía. |
+| **Adaptive Context Orchestrator inicial** | `9fb722759b389b412cbc8aa66dd1d7cb91c5221208b901e358c0dd220a17f3b8` | [vec2context/orchestrator.py](../../vec2context/orchestrator.py), [ADAPTIVE_CONTEXT.md](../ADAPTIVE_CONTEXT.md) y el barrido determinista [benchmarks/adaptive_context.py](../../benchmarks/adaptive_context.py). | Hasta esta auditoría no existían mediciones generativas ni de presión/truncamiento del orquestador. |
+| **Esta auditoría (Adaptive Lab + Antigravity)** | `HEAD` posterior a `9fb7227` | Evaluación generativa del orquestador existente, módulos Lab ([representation.py](../../vec2context/representation.py), [progressive.py](../../vec2context/progressive.py), [success_orchestrator.py](../../vec2context/success_orchestrator.py)) e integración nativa con Antigravity ([ANTIGRAVITY.md](../ANTIGRAVITY.md)). | Los resultados de esta auditoría corresponden a fixtures sintéticos controlados con `num_ctx=4096` y `think=False`, no a sesiones abiertas de repositorios reales. |
 
 ---
 
@@ -52,7 +52,7 @@ Pasar de `192` a `512` tokens eliminó los truncamientos y errores sintácticos 
 
 ### 2.3 Evaluación bajo presión de ventana, posición, truncamiento y contradicción (`max_tokens=512`, `num_ctx=4096`)
 
-Se construyeron 5 regímenes experimentales en [benchmarks/adaptive_eval.py](benchmarks/adaptive_eval.py):
+Se construyeron 5 regímenes experimentales en [benchmarks/adaptive_eval.py](../../benchmarks/adaptive_eval.py):
 - `small_front`: 11 notas, evidencia en posiciones iniciales (`~410-430` tokens).
 - `medium_middle`: 30 notas, evidencia al centro (`~950` tokens reales).
 - `near_limit`: 94 notas, evidencia al centro (`~3,060-3,230` tokens reales, cercano a `num_ctx=4096`).
@@ -164,10 +164,10 @@ Evaluación estricta **Leave-One-Out fuera de muestra** (separando por `family` 
 ## 7. Integración nativa con Google Antigravity
 
 Se verificó la documentación oficial local de Antigravity (App 2.0, IDE y CLI) y se implementó soporte nativo sin alterar `codex` ni `claude`:
-- **Adaptador `antigravity`** en [vec2context/hooks.py](vec2context/hooks.py): `SessionStart`, `PreInvocation` (`[checkpoint]`, `[recall]`, preventiva con guarda `invocationNum <= 1`), `PostToolUse` (devuelve `{}` para no sobrescribir resultados vía `overwriteResult`) y `Stop` (verifica `continuationActive` y `terminationReason`).
-- **Aislamiento de subagentes:** soporte opt-in `VEC_SUBAGENT_ISOLATE=1` por `conversationId` y guía para `VEC_MCP_READ_ONLY=1` en [ANTIGRAVITY.md](ANTIGRAVITY.md).
+- **Adaptador `antigravity`** en [vec2context/hooks.py](../../vec2context/hooks.py): `SessionStart`, `PreInvocation` (`[checkpoint]`, `[recall]`, preventiva con guarda `invocationNum <= 1`), `PostToolUse` (devuelve `{}` para no sobrescribir resultados vía `overwriteResult`) y `Stop` (verifica `continuationActive` y `terminationReason`).
+- **Aislamiento de subagentes:** soporte opt-in `VEC_SUBAGENT_ISOLATE=1` por `conversationId` y guía para `VEC_MCP_READ_ONLY=1` en [ANTIGRAVITY.md](../ANTIGRAVITY.md).
 - **Limitaciones documentadas:** Antigravity no expone `PreCompact`/`PostCompact` ni telemetría de tokens tipo `statusLine` por `hooks.json`; el fallback usa checkpoints explícitos, `SessionStart` y presupuesto conservador por llamada (o `ContextSession` en el SDK de Python).
-- **Plantillas y skill:** [examples/antigravity.mcp_config.json](examples/antigravity.mcp_config.json), [examples/antigravity.hooks.json](examples/antigravity.hooks.json), [examples/antigravity-plugin](examples/antigravity-plugin/plugin.json) y [skills/vec-antigravity/SKILL.md](skills/vec-antigravity/SKILL.md).
+- **Plantillas y skill:** [examples/antigravity.mcp_config.json](../../examples/antigravity.mcp_config.json), [examples/antigravity.hooks.json](../../examples/antigravity.hooks.json), [examples/antigravity-plugin](../../examples/antigravity-plugin/plugin.json) y [skills/vec-antigravity/SKILL.md](../../skills/vec-antigravity/SKILL.md).
 - **Pruebas:** `tests/test_antigravity.py` + `tests/test_hooks.py` (`10 passed`), prueba real STDIO MCP con perfil `standard` (12 herramientas) y `examples/check_clients.py` verde contra `claude` y `codex`.
 
 ---
@@ -180,8 +180,8 @@ Se verificó la documentación oficial local de Antigravity (App 2.0, IDE y CLI)
 | **Mem0** (`arXiv:2504.19413`) | Extracción continua y actualización de hechos por entidad. | Vec2context exige procedencia explícita, evita captura automática y mantiene historial versionado en Markdown. |
 | **HippoRAG / GraphRAG / A-MEM** | Grafos + PPR / comunidades Leiden / notas enlazadas evolutivas. | Vec2context usa enlaces explícitos acotados (`relations.py`); en `lab_host` (`depth=2`) el envoltorio desbordó presupuestos `200`, por lo que las relaciones deben expandirse sin desplazar raíces ni cuerpos. |
 | **LongMemEval / Lost in the Middle** (`arXiv:2307.03172`) | Degradación en el centro de historiales largos. | Replicado en `medium_middle` y `near_limit`: `native` cayó en Qwen de `5/10` a `2/10`–`3/10` y en Gemma de `9/10` a `6/10`. |
-| **Self-RAG / Adaptive-RAG / FLARE / Stop-RAG / MBA-RAG** | Ruteo por complejidad, recuperación activa y parada en MDP/bandits. | Inspiran [progressive.py](vec2context/progressive.py) (detección de brechas, parada temprana, prevención de ciclos, abstención) y [success_orchestrator.py](vec2context/success_orchestrator.py) (`bandit` LinUCB, `gbdt`, `pareto`) sin modelo generativo auxiliar obligatorio. |
-| **LLMLingua / LongLLMLingua / RECOMP** | Compresión de prompts y reordenamiento dependiente de consulta. | En lugar de podar tokens con un segundo LLM, [representation.py](vec2context/representation.py) reduce ~45 % de tokens reales cambiando de JSON a `declarative` / `toon` sin perder procedencia. |
+| **Self-RAG / Adaptive-RAG / FLARE / Stop-RAG / MBA-RAG** | Ruteo por complejidad, recuperación activa y parada en MDP/bandits. | Inspiran [progressive.py](../../vec2context/progressive.py) (detección de brechas, parada temprana, prevención de ciclos, abstención) y [success_orchestrator.py](../../vec2context/success_orchestrator.py) (`bandit` LinUCB, `gbdt`, `pareto`) sin modelo generativo auxiliar obligatorio. |
+| **LLMLingua / LongLLMLingua / RECOMP** | Compresión de prompts y reordenamiento dependiente de consulta. | En lugar de podar tokens con un segundo LLM, [representation.py](../../vec2context/representation.py) reduce ~45 % de tokens reales cambiando de JSON a `declarative` / `toon` sin perder procedencia. |
 
 ---
 

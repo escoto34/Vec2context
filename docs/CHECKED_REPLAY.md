@@ -25,7 +25,7 @@ debe ser el booleano verdadero. Una excepción interrumpe el proceso. Ante
 un fallo de infraestructura el host debe continuar sin referencia o propagar
 el error. Nunca ejecute texto recuperado dentro del proceso del host. Use
 un entorno aislado con límites de recursos, sin red, secretos ni montajes
-del proyecto. El [piloto local](benchmarks/checked_replay.py) usa Bubblewrap
+del proyecto. El [piloto local](../benchmarks/checked_replay.py) usa Bubblewrap
 y compara las salidas con las respuestas esperadas fuera del proceso aislado.
 
 ## Límites de confianza
@@ -55,4 +55,4 @@ y compara las salidas con las respuestas esperadas fuera del proceso aislado.
 
 La ruta no busca automáticamente candidatos, no autoriza escribir archivos
 ni promueve respuestas generadas a hechos. Consulte la
-[evaluación y el coste de apertura](AUDIT_CHECKED_REPLAY.md) antes de usarla.
+[evaluación y el coste de apertura](audits/AUDIT_CHECKED_REPLAY.md) antes de usarla.

@@ -11,7 +11,7 @@ Estados utilizados:
 - **Descartada**: rechazada experimentalmente o conservada solo como control de laboratorio.
 - **Bloqueada externamente**: depende de telemetría/clientes reales o pesos/repositorios externos no disponibles en este entorno.
 
-[Reevaluación de las 36 propuestas abiertas en 8922197](AUDIT_RECHECK_36.md). La clasificación distingue cada propuesta completa de sus componentes ya utilizables.
+[Reevaluación de las 36 propuestas abiertas en 8922197](audits/AUDIT_RECHECK_36.md). La clasificación distingue cada propuesta completa de sus componentes ya utilizables.
 
 ## Resumen por estado
 

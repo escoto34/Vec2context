@@ -4,7 +4,7 @@
 presupuesto y el aislamiento son correcciones de integridad. La recuperación
 progresiva, el formato por familia, la expansión a dos saltos, los selectores
 aprendidos y la caché grande continúan en Lab. La calidad de las respuestas
-sigue siendo el criterio principal. [Mediciones estructuradas](benchmarks/audit-generalization.json).
+sigue siendo el criterio principal. [Mediciones estructuradas](../../benchmarks/audit-generalization.json).
 
 ## Procedencia y comparabilidad
 
@@ -24,7 +24,7 @@ línea de todo el repositorio.
 
 El [piloto 0.3](AUDIT_PRODUCTION.md) limitó las generaciones a 192 tokens.
 [Adaptive](AUDIT_ADAPTIVE.md) permitió 512. Recalculamos la suma de los
-regímenes del [JSON histórico](benchmarks/audit-adaptive.json), incluido el
+regímenes del [JSON histórico](../../benchmarks/audit-adaptive.json), incluido el
 ahorro de entrada de Qwen de 72.336 a 9.380 tokens (87,0 %). Los recuentos
 de los selectores suman 160 + 300 + 300 = 760. El repositorio aporta agregados,
 sin registros individuales suficientes para reconstruir las particiones,
@@ -233,13 +233,13 @@ de latencia al parche. No se midió calidad generativa. Progresiva sigue en Lab.
 
 ## Integridad del contexto frente a 0229e99
 
-[Mediciones locales](benchmarks/audit-integrity.json). Doce pruebas sobre
+[Mediciones locales](../../benchmarks/audit-integrity.json). Doce pruebas sobre
 entrega, formato y sincronización pasaron de 1/12 a 12/12. Una prueba
 adicional comprueba el alcance de los campos del catálogo. El cambio protege
 las reglas L0 elegibles y evita confirmar una restauración incompleta.
 Los clientes antiguos sin indicador positivo requieren actualización para
-restaurar automáticamente. Ver [recuperación](COMPACTION_RECOVERY.md) y
-[telemetría](CONTEXT_TELEMETRY.md).
+restaurar automáticamente. Ver [recuperación](../COMPACTION_RECOVERY.md) y
+[telemetría](../CONTEXT_TELEMETRY.md).
 
 - Las 100 tareas sintéticas de recuperación progresiva mantuvieron recall
   0,94, precisión 0,855, ambos hechos 0,88 y retención L0 20/20. Al ejecutar
@@ -274,7 +274,7 @@ coherentes tras apartar el borrador en una copia de revisión.
 | Error después de escribir | 8/8 | 8/8 |
 | Borrador externo durante la aplicación | 0/7 | 7/7 |
 
-[Resultados por posición](benchmarks/audit-journal.json). Ejecutar
+[Resultados por posición](../../benchmarks/audit-journal.json). Ejecutar
 `.venv/bin/python -m benchmarks.journal` y `.venv/bin/pytest -q tests/test_journal.py`.
 Las pruebas incluyen además terminación abrupta de procesos, repetición de
 publicaciones, retirada interrumpida, sustitución del diario, registros
@@ -285,7 +285,7 @@ comprueba cada destino nuevamente durante la aplicación.
 Las comprobaciones añaden lecturas de archivos. No se cuantificó su coste
 en importaciones masivas. El ensayo no simula un apagón físico ni garantiza
 exclusión frente a escritores que ignoren el bloqueo. Consultar
-[recuperación operativa](PRODUCTION.md#recovery-in-03).
+[recuperación operativa](../PRODUCTION.md#recovery-in-03).
 
 ## Respaldo de habilidades
 
@@ -339,7 +339,7 @@ Las nueve pruebas en `tests/test_doctor.py` incluyen muestras sintéticas con
 
 ## Calibración por modelo y conteo del historial
 
-Base `087afaa`. [Datos de 93 llamadas locales](benchmarks/audit-token-calibration.json)
+Base `087afaa`. [Datos de 93 llamadas locales](../../benchmarks/audit-token-calibration.json)
 con Ollama 0.40.21, ventana 4096, semilla 2026, temperatura cero, un mensaje de
 usuario, sin herramientas y generación limitada a un token. Para cada modelo
 se midió un punto como sonda (incluye la plantilla y el propio punto), doce

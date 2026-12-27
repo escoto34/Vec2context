@@ -30,5 +30,5 @@ vec2context-skills="vec2context.install_skills:main"
 "examples" = "vec2context/examples"
 
 [tool.hatch.build.targets.sdist]
-exclude = ["/AI_REVIEW.md", "/mi-review-*.md"]
+exclude = ["/AI_REVIEW.md", "/mi-review-*.md", "/docs/local-reviews"]
 include = ["/vec2context", "/skills", "/tests", "/benchmarks", "/examples", "/scripts", "/docs", "/*.md", "/uv.lock", "/.python-version", "/.gitignore"]

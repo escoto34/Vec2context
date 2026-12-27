@@ -4,7 +4,7 @@
 y los eventos siguen siendo preferibles para sesiones calientes en Linux.
 Los resultados justifican volver a probar el manifiesto tras las demás
 propuestas, sobre todo con índices grandes y clientes que abren un proceso
-por consulta. [Datos por ejecución](benchmarks/audit-manifest.json).
+por consulta. [Datos por ejecución](../../benchmarks/audit-manifest.json).
 
 ## Qué cambia
 
@@ -71,4 +71,4 @@ de las tres opciones no fue la más rápida. La apertura sin índice del
 
 Para reproducir en Linux, ejecutar `uv sync --locked --extra dense --extra events`
 y `.venv/bin/python -m benchmarks.manifest`. Para incluir además los ensayos
-de historiales y caché, seguir [la matriz de reevaluación](LAB_RECHECK.md).
+de historiales y caché, seguir [la matriz de reevaluación](../LAB_RECHECK.md).

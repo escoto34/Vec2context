@@ -25,7 +25,7 @@ vec2context doctor
 | --- | --- |
 | Codex | `vec2context-skills vec-recall .agents/skills` |
 | Claude Code | `vec2context-skills vec-recall .claude/skills` |
-| Google Antigravity | [Plugin setup](ANTIGRAVITY.md) |
+| Google Antigravity | [Plugin setup](docs/ANTIGRAVITY.md) |
 
 [Try a disposable example](docs/setup.md#try-a-round-trip) · [Browse all four skills](docs/setup.md#install-a-skill) · [Download skills ZIP](https://github.com/escoto34/Vec2context/releases/download/v0.4.0/vec2context-skills-0.4.0.zip)
 
@@ -51,6 +51,6 @@ Without Vec2context, the baseline sends all 24 programming notes on each query. 
 
 Search cut estimated context by **95.5%** but missed two relevant notes. On a separate [59-session sample](docs/measurements.md#longer-histories), search returned **723** estimated tokens per query from **287,439** available, with **96.7% recall at ten results**. Check the original source for critical decisions.
 
-[Methods, costs and raw data](docs/measurements.md) · [Production guide](PRODUCTION.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[Methods, costs and raw data](docs/measurements.md) · [Documentation](docs/README.md) · [Production guide](docs/PRODUCTION.md) · [Security](docs/SECURITY.md) · [MIT license](LICENSE)
 
 Keep the vault outside Git. Treat retrieved text as untrusted evidence. A remote model can receive any notes your client forwards.

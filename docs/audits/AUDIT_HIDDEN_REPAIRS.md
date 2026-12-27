@@ -9,7 +9,7 @@ dos funciones de Click 8.5.1, dos de HTTPX 0.29.0 y dos de Vec2context en
 
 Desde la raíz en CachyOS, con Python 3.12, Bubblewrap y los modelos ya instalados
 en Ollama, ejecutar los siguientes comandos. Cada llamada imprime JSON por línea.
-El [archivo de resultados](benchmarks/audit-hidden-repairs.json) conserva
+El [archivo de resultados](../../benchmarks/audit-hidden-repairs.json) conserva
 las puntuaciones y los contadores sin código generado ni conversaciones.
 
 ```bash

@@ -1,6 +1,6 @@
 # Decisiones de promoción Core vs Lab
 
-Basadas en [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md), [AUDIT_GENERALIZATION.md](AUDIT_GENERALIZATION.md), [AUDIT_COVERAGE.md](AUDIT_COVERAGE.md), [AUDIT_MANIFEST.md](AUDIT_MANIFEST.md), [AUDIT_USAGE.md](AUDIT_USAGE.md) y [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
+Basadas en [AUDIT_LAB_FINAL.md](audits/AUDIT_LAB_FINAL.md), [AUDIT_GENERALIZATION.md](audits/AUDIT_GENERALIZATION.md), [AUDIT_COVERAGE.md](audits/AUDIT_COVERAGE.md), [AUDIT_MANIFEST.md](audits/AUDIT_MANIFEST.md), [AUDIT_USAGE.md](audits/AUDIT_USAGE.md) y [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
 
 ## 1. Promovido / consolidado en Core (activo por defecto)
 
@@ -40,11 +40,11 @@ Basadas en [AUDIT_LAB_FINAL.md](AUDIT_LAB_FINAL.md), [AUDIT_GENERALIZATION.md](A
 
 | Componente | Evidencia |
 |---|---|
-| Parada léxica temprana (`coverage_eval --lexical`) | En 48 inferencias con Gemma bajó aciertos de 8/12 a 6/12 y excepciones de 2/4 a 0/4 ([AUDIT_COVERAGE.md](AUDIT_COVERAGE.md)). No se expone en el host. |
+| Parada léxica temprana (`coverage_eval --lexical`) | En 48 inferencias con Gemma bajó aciertos de 8/12 a 6/12 y excepciones de 2/4 a 0/4 ([AUDIT_COVERAGE.md](audits/AUDIT_COVERAGE.md)). No se expone en el host. |
 
 ## Reevaluación posterior a 8922197
 
-La [revisión de las 36 propuestas](AUDIT_RECHECK_36.md) ratifica el uso
+La [revisión de las 36 propuestas](audits/AUDIT_RECHECK_36.md) ratifica el uso
 opcional de eventos, contadores auxiliares y vigencia. Se añade el indicador
 de presupuesto por petición en perfiles estándar y avanzado. No cambia
 ningún valor predeterminado. Se mantienen en Lab el manifiesto, la caché

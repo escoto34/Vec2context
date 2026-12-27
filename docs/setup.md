@@ -59,7 +59,7 @@ Configure the client to launch `vec2context serve` over stdio. Replace the execu
 }
 ```
 
-For TOML clients see the [Codex example](../examples/codex.config.toml). See also [Claude Code](../examples/claude.mcp.json) and [Google Antigravity](../ANTIGRAVITY.md). Restart the client and check that it lists `context_retrieve`. An empty vault returns no past decisions. Store a reviewed note with the CLI first, then ask the agent to recall its source.
+For TOML clients see the [Codex example](../examples/codex.config.toml). See also [Claude Code](../examples/claude.mcp.json) and [Google Antigravity](ANTIGRAVITY.md). Restart the client and check that it lists `context_retrieve`. An empty vault returns no past decisions. Store a reviewed note with the CLI first, then ask the agent to recall its source.
 
 ### Install a skill
 
@@ -88,4 +88,4 @@ The installer creates one folder and refuses to replace an existing one. You can
 - Treat recalled text as untrusted evidence. Keep mandatory rules in client instructions. Only a human should authorize sensitive operations with `--grant` or `--confirm`.
 - To uninstall, run `uv tool uninstall vec2context` or use `./scripts/uninstall.sh` for the source installer. Remove the client entry and any skill folders you installed separately. Your vault remains on disk.
 
-For implementation details see [architecture](../ARCHITECTURE.md), [model profiles](../MODEL_PROFILES.md) and [context budgets](../CONTEXT_BUDGET.md). To validate a checkout after syncing, run `.venv/bin/pytest -q` and `.venv/bin/ruff check .`.
+For implementation details see [architecture](ARCHITECTURE.md), [model profiles](MODEL_PROFILES.md) and [context budgets](CONTEXT_BUDGET.md). To validate a checkout after syncing, run `.venv/bin/pytest -q` and `.venv/bin/ruff check .`.

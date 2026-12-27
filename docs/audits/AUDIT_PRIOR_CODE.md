@@ -1,6 +1,6 @@
 # Influencia del código anterior al reanudar
 
-[Programa](benchmarks/prior_code.py) · [Datos por intento](benchmarks/audit-prior-code.json)
+[Programa](../../benchmarks/prior_code.py) · [Datos por intento](../../benchmarks/audit-prior-code.json)
 
 ## Qué se compara
 

@@ -4,7 +4,7 @@
 concentra en una familia sintética. El piloto no mide sesiones de programación,
 ni demuestra que un modelo pequeño alcance a uno mayor.
 
-[Inventario de 102 propuestas](REVIEW_SYNTHESIS.md) · [Resultados](benchmarks/audit-coverage.json) · [Configuración](ADAPTIVE_CONTEXT.md#cobertura-y-parada-después-de-ampliar-evidencia-lab)
+[Inventario de 102 propuestas](../REVIEW_SYNTHESIS.md) · [Resultados](../../benchmarks/audit-coverage.json) · [Configuración](../ADAPTIVE_CONTEXT.md#cobertura-y-parada-después-de-ampliar-evidencia-lab)
 
 ## Qué se comparó
 

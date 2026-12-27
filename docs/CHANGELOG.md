@@ -6,7 +6,7 @@
 - Módulo experimental de representaciones (`vec2context.representation`, `VEC_CONTEXT_FORMAT`): `json`, `compact_markdown`, `natural_text`, `kv`, `toon`, `declarative` y `code_specialized` con ordenación por dependencias y preservación de procedencia.
 - Recuperación progresiva acotada (`vec2context.progressive`, `VEC_PROGRESSIVE_RETRIEVAL`): extracción de identificadores, expansión de relaciones/cuerpos sin expulsar restricciones L0, prevención de ciclos, resolución temporal y abstención.
 - Orquestador de probabilidad de éxito (`vec2context.success_orchestrator`, `VEC_SUCCESS_SELECTOR`): reglas deterministas, regresión logística, árbol de decisión, gradient boosting, contextual bandit (LinUCB) y frontera de Pareto multiobjetivo con fallback determinista por incertidumbre.
-- Auditoría experimental en [AUDIT_ADAPTIVE.md](AUDIT_ADAPTIVE.md) y métricas en [benchmarks/audit-adaptive.json](benchmarks/audit-adaptive.json).
+- Auditoría experimental en [AUDIT_ADAPTIVE.md](audits/AUDIT_ADAPTIVE.md) y métricas en [benchmarks/audit-adaptive.json](../benchmarks/audit-adaptive.json).
 
 ## 0.3.0
 
@@ -14,7 +14,7 @@
 - Copias bajo demanda, seguimiento de uso reversible y reconciliación opcional por eventos de Linux.
 - Anclas por commit local, reserva basada en salida y perfiles según el límite de herramientas del cliente.
 - Lab incorpora expansión de intención, MMR, fragmentación de código, rutas temáticas y medición INT4.
-- Pilotos locales reproducibles y medidas de escala en [la auditoría](AUDIT_PRODUCTION.md).
+- Pilotos locales reproducibles y medidas de escala en [la auditoría](audits/AUDIT_PRODUCTION.md).
 
 - Perfiles MCP con modo de sólo lectura del servidor y bloqueo de checkpoints en hooks.
 - Copias con límite de 64 MiB, validación de IDs únicos y autorización vinculada al contenido.

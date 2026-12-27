@@ -6,9 +6,9 @@ Los adaptadores son opcionales. Instala el paquete, sustituye `/absolute/path/.v
 
 | Cliente | MCP por STDIO | Hooks |
 |---|---|---|
-| Google Antigravity | [configuración](examples/antigravity.mcp_config.json) en `~/.gemini/config/mcp_config.json` | [eventos](examples/antigravity.hooks.json) en `.agents/hooks.json` ([guía](ANTIGRAVITY.md)) |
-| Codex CLI | [configuración](examples/codex.config.toml) en `.codex/config.toml` | [eventos](examples/codex.hooks.json) en `.codex/hooks.json` |
-| Claude Code | [configuración](examples/claude.mcp.json) en `.mcp.json` | [eventos](examples/claude.hooks.json) en `.claude/settings.local.json` |
+| Google Antigravity | [configuración](../examples/antigravity.mcp_config.json) en `~/.gemini/config/mcp_config.json` | [eventos](../examples/antigravity.hooks.json) en `.agents/hooks.json` ([guía](ANTIGRAVITY.md)) |
+| Codex CLI | [configuración](../examples/codex.config.toml) en `.codex/config.toml` | [eventos](../examples/codex.hooks.json) en `.codex/hooks.json` |
+| Claude Code | [configuración](../examples/claude.mcp.json) en `.mcp.json` | [eventos](../examples/claude.hooks.json) en `.claude/settings.local.json` |
 
 Si el evento no incluye un `cwd` absoluto dentro del proyecto configurado, el hook se omite. Con identificadores relativos se exige que coincida con el directorio de ejecución. Revisa los comandos y la confianza del proyecto en el cliente antes de aceptar la conexión. Reinicia y comprueba `/mcp` y `/hooks`. Para desactivar, retira únicamente esas entradas y reinicia. Evita añadir el mismo evento en varios niveles. Un registro global con ámbito fijo podría compartir datos entre repositorios. No es necesario instalar un plugin.
 

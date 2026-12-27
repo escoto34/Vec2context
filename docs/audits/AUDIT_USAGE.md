@@ -49,7 +49,7 @@ frías y sistemas de archivos diferentes antes de considerar otro valor por defe
 
 Tras `uv sync --locked --extra dense`, ejecutar `.venv/bin/python -m benchmarks.usage`
 con una configuración limpia. El ensayo usa directorios sintéticos temporales.
-[Resultados por tanda](benchmarks/audit-usage.json). Para el perfilado de
+[Resultados por tanda](../../benchmarks/audit-usage.json). Para el perfilado de
 referencia, ejecutar en la revisión base `python -m cProfile -m benchmarks.history`.
 
 Los contadores afectan al orden de los ejemplos en `skill_discover`. La prueba
@@ -57,4 +57,4 @@ de integración compara la misma recuperación antes y después de cambiar
 esas frecuencias. También se prueban reemplazo externo, pérdida de un contador,
 error de escritura antes de renombrar, concurrencia, salida abrupta después
 de lecturas completadas, exportación, edición, borrado y reconstrucción del
-índice. No se simuló un corte eléctrico. Consulta [operación y recuperación](PRODUCTION.md#optional-usage-metadata-lab).
+índice. No se simuló un corte eléctrico. Consulta [operación y recuperación](../PRODUCTION.md#optional-usage-metadata-lab).

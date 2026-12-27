@@ -1,9 +1,9 @@
 # Reevaluación de las 36 propuestas abiertas en 8922197
 
-Los números de fila corresponden a la [matriz de 102 propuestas](REVIEW_IMPLEMENTATION_MATRIX.md).
+Los números de fila corresponden a la [matriz de 102 propuestas](../REVIEW_IMPLEMENTATION_MATRIX.md).
 La revisión cubre las 15 parciales y las 21 experimentales que figuraban en
 esa revisión. Distinguimos la idea original de la parte que existe en código.
-Los [resultados locales](benchmarks/audit-recheck-36.json) incluyen mediciones
+Los [resultados locales](../../benchmarks/audit-recheck-36.json) incluyen mediciones
 con trabajos concurrentes. Las latencias son orientativas. Ningún resultado
 de estos corpus determina por sí solo una configuración universal.
 

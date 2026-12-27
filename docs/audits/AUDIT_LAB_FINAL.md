@@ -1,8 +1,8 @@
 # Auditoría final de Lab
 
-Ejecución consolidada de `benchmarks.lab_recheck` tras completar o resolver explícitamente las propuestas de [REVIEW_SYNTHESIS.md](REVIEW_SYNTHESIS.md) y registrar las 102 entradas en [REVIEW_IMPLEMENTATION_MATRIX.md](REVIEW_IMPLEMENTATION_MATRIX.md).
+Ejecución consolidada de `benchmarks.lab_recheck` tras completar o resolver explícitamente las propuestas de [REVIEW_SYNTHESIS.md](../REVIEW_SYNTHESIS.md) y registrar las 102 entradas en [REVIEW_IMPLEMENTATION_MATRIX.md](../REVIEW_IMPLEMENTATION_MATRIX.md).
 
-Datos brutos reproducibles: [benchmarks/audit-lab-final.json](benchmarks/audit-lab-final.json).
+Datos brutos reproducibles: [benchmarks/audit-lab-final.json](../../benchmarks/audit-lab-final.json).
 
 ## Entorno de medición
 

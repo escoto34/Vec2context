@@ -11,7 +11,7 @@ En Antigravity, los servidores MCP se declaran en:
 - **Global**: `~/.gemini/config/mcp_config.json`
 - **Plugin de proyecto**: `.agents/plugins/vec2context/mcp_config.json`
 
-Usa [antigravity.mcp_config.json](examples/antigravity.mcp_config.json) sustituyendo `/absolute/path` por la ruta absoluta de tu instalación de Vec2context y de tu proyecto:
+Usa [antigravity.mcp_config.json](../examples/antigravity.mcp_config.json) sustituyendo `/absolute/path` por la ruta absoluta de tu instalación de Vec2context y de tu proyecto:
 
 ```json
 {
@@ -52,7 +52,7 @@ mkdir -p .agents/skills
 cp -r skills/vec-recall skills/vec-curate skills/vec-distill .agents/skills/
 ```
 
-O instala la plantilla completa de plugin en `.agents/plugins/vec2context/` tomando como base [examples/antigravity-plugin](examples/antigravity-plugin/).
+O instala la plantilla completa de plugin en `.agents/plugins/vec2context/` tomando como base [examples/antigravity-plugin](../examples/antigravity-plugin/).
 
 ---
 
@@ -64,7 +64,7 @@ Antigravity utiliza un esquema `hooks.json` distinto al de Claude Code y Codex C
 - Cargas en **camelCase** (`hookEventName`, `conversationId`, `workspacePaths`, `lastUserInput`, `toolCall`, `invocationNum`, `continuationActive`).
 - Eventos soportados: `SessionStart`, `PreToolUse`, `PostToolUse`, `PreInvocation`, `PostInvocation`, `Stop`.
 
-Configura `.agents/hooks.json` usando [antigravity.hooks.json](examples/antigravity.hooks.json) con el cliente `antigravity`:
+Configura `.agents/hooks.json` usando [antigravity.hooks.json](../examples/antigravity.hooks.json) con el cliente `antigravity`:
 
 ```sh
 vec2context-hook antigravity
