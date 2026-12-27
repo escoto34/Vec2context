@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar (Adaptive Lab y Google Antigravity)
+## 0.4.0
 
 - Integración nativa con Google Antigravity: adaptador `antigravity` en `vec2context-hook` (`SessionStart`, `PreInvocation`, `PostToolUse`, `Stop`), detección de capacidades por cliente, aislamiento opcional por subagente (`VEC_SUBAGENT_ISOLATE=1`), plantillas de configuración y plugin en `examples/` y guía en [ANTIGRAVITY.md](ANTIGRAVITY.md).
 - Módulo experimental de representaciones (`vec2context.representation`, `VEC_CONTEXT_FORMAT`): `json`, `compact_markdown`, `natural_text`, `kv`, `toon`, `declarative` y `code_specialized` con ordenación por dependencias y preservación de procedencia.

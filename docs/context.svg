@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" role="img">
+<title>Full notes versus Vec2context on synthetic queries</title>
+<rect width="720" height="390" rx="12" fill="#101c30"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#f4f7fc">
+<text x="24" y="33" font-weight="bold">Estimated tokens per query · mean</text>
+<text x="24" y="67">All notes</text>
+<rect x="154" y="52" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="52" width="448.0" height="18" rx="4" fill="#96add4"/>
+<text x="693" y="67" text-anchor="end">1,580</text>
+<text x="24" y="100">Vec2context</text>
+<rect x="154" y="85" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="85" width="20.1" height="18" rx="4" fill="#45dec2"/>
+<text x="693" y="100" text-anchor="end">71</text>
+<text x="24" y="159" font-weight="bold">Queries with the expected note in context</text>
+<text x="24" y="193">All notes</text>
+<rect x="154" y="178" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="178" width="448.0" height="18" rx="4" fill="#96add4"/>
+<text x="693" y="193" text-anchor="end">24 / 24</text>
+<text x="24" y="226">Vec2context</text>
+<rect x="154" y="211" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="211" width="410.7" height="18" rx="4" fill="#45dec2"/>
+<text x="693" y="226" text-anchor="end">22 / 24</text>
+<text x="24" y="285" font-weight="bold">Unanswerable queries given empty context</text>
+<text x="24" y="319">All notes</text>
+<rect x="154" y="304" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="304" width="0.0" height="18" rx="4" fill="#96add4"/>
+<text x="693" y="319" text-anchor="end">0 / 5</text>
+<text x="24" y="352">Vec2context</text>
+<rect x="154" y="337" width="448" height="18" rx="4" fill="#283950"/>
+<rect x="154" y="337" width="358.4" height="18" rx="4" fill="#45dec2"/>
+<text x="693" y="352" text-anchor="end">4 / 5</text>
+</g></svg>
