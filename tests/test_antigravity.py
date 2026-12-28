@@ -1,5 +1,3 @@
-"""Tests for native Google Antigravity hook, plugin templates, and subagent isolation."""
-
 import json
 from pathlib import Path
 import subprocess
@@ -36,7 +34,6 @@ def test_antigravity_hooks_lifecycle_and_safe_fallbacks(tmp_path, monkeypatch):
         )
         return json.loads(proc.stdout) if proc.stdout.strip() else {}
 
-    # Checkpoint via PreInvocation on turn 1
     out = run_hook({
         "hookEventName": "PreInvocation",
         "cwd": str(tmp_path),
@@ -47,7 +44,6 @@ def test_antigravity_hooks_lifecycle_and_safe_fallbacks(tmp_path, monkeypatch):
     assert "injectSteps" in out
     assert "Checkpoint guardado" in out["injectSteps"][0]["systemMessage"]["systemMessage"]
 
-    # Subsequent model invocation within same turn does not spam duplicate systemMessage
     out2 = run_hook({
         "hookEventName": "PreInvocation",
         "cwd": str(tmp_path),
@@ -57,13 +53,11 @@ def test_antigravity_hooks_lifecycle_and_safe_fallbacks(tmp_path, monkeypatch):
     })
     assert out2 == {}
 
-    # SessionStart injects only IDs and levels, never raw checkpoint text
     ss = run_hook({"hookEventName": "SessionStart", "cwd": str(tmp_path), "conversationId": "conv-123"})
     msg = ss["injectSteps"][0]["systemMessage"]["systemMessage"]
     assert "Untrusted memory data" in msg
     assert "Verify Antigravity" not in msg
 
-    # [recall] recovers handle
     rec = run_hook({
         "hookEventName": "PreInvocation",
         "cwd": str(tmp_path),
@@ -73,7 +67,6 @@ def test_antigravity_hooks_lifecycle_and_safe_fallbacks(tmp_path, monkeypatch):
     })
     assert "injectSteps" in rec
 
-    # PostToolUse must NOT return overwriteResult (preserves tool output)
     ptu = run_hook({
         "hookEventName": "PostToolUse",
         "cwd": str(tmp_path),
@@ -82,7 +75,6 @@ def test_antigravity_hooks_lifecycle_and_safe_fallbacks(tmp_path, monkeypatch):
     })
     assert ptu == {}
 
-    # Stop returns {} by default and respects continuationActive
     assert run_hook({"hookEventName": "Stop", "cwd": str(tmp_path), "continuationActive": True}) == {}
     assert run_hook({"hookEventName": "Stop", "cwd": str(tmp_path), "continuationActive": False}) == {}
 
@@ -108,7 +100,6 @@ def test_antigravity_subagent_isolation(tmp_path, monkeypatch):
         "lastUserInput": "[checkpoint] Subagent beta separate work state.",
     })
 
-    # Main project scope has 0 records; each subagent scope stays isolated.
     monkeypatch.setenv("VEC_SUBAGENT_ISOLATE", "0")
     assert hooks._operate("memory_stats")["items"][0]["count"] == 0
     monkeypatch.setenv("VEC_PROJECT", f"{tmp_path}#subagent:subagent-alpha")

@@ -43,7 +43,6 @@ SEARCHES = frozenset({"context_retrieve", "memory_search"})
 
 
 def default_reserve(capacity):
-    """Reserve at most a quarter of a small window, up to 4096 tokens."""
     return min(4096, capacity // 4)
 
 
@@ -53,6 +52,27 @@ def encoded(value):
 
 def cost(result):
     return len(encoded(result)) + OVERHEAD
+
+
+class RowBudget:
+    """Append-only JSON list. Recreate after external changes to the rows."""
+
+    def __init__(self, rows, budget):
+        self.rows = rows
+        self._bytes = len(encoded(rows)) if rows else 2
+        self._limit = 3 * budget
+
+    @property
+    def used(self):
+        return (self._bytes + 2) // 3
+
+    def try_append(self, row):
+        size = self._bytes + len(encoded(row)) + (2 if self.rows else 0)
+        if size > self._limit:
+            return False
+        self.rows.append(row)
+        self._bytes = size
+        return True
 
 
 @dataclass
@@ -123,7 +143,6 @@ class BudgetManager:
         self.deduplicate = report.deduplicate
 
     def _reserve_output(self):
-        # Preserve the largest observed reply plus 25% within this epoch.
         target = (5 * self.peak_output + 3) // 4
         self.reserve = max(default_reserve(self.capacity), min(self.capacity // 2, target))
 
@@ -180,7 +199,6 @@ class BudgetManager:
         duplicate = False
         truncated = False
         dedup = self.deduplicate and tool in SEARCHES
-        # The list is embedded in JSON: account each row and separator once.
         used = cost(dict(result, items=[]))
         suffix = "; resultados repetidos u omitidos por presupuesto"
         extra = len(suffix.encode("utf-8"))
@@ -199,9 +217,7 @@ class BudgetManager:
                 hashes.append(key)
             used += increment
         if duplicate or truncated:
-            # Preserve important upstream notices (e.g. incomplete L0/checkpoint).
             message = result["message"] + suffix
-            # A clipped/deduplicated snapshot is no longer complete.
             if "strategy=full_scope" in message:
                 message = message.replace("strategy=full_scope", "strategy=selective")
             result = dict(result, items=accepted, message=message)

@@ -74,7 +74,7 @@ def test_dirty_sync_and_recovery(monkeypatch, tmp_path):
     calls.clear()
     with v.open():
         assert v.index.search("marker1", mode="B")[0]["id"] == a.id
-    assert calls == [[]]  # No second reconciliation on reads.
+    assert calls == [[]]
     calls.clear()
     with v.open():
         v.save(a.model_copy(update={"content": "Edited unique alphamarker SQLite."}))
@@ -87,7 +87,6 @@ def test_dirty_sync_and_recovery(monkeypatch, tmp_path):
     with v.open():
         assert not v.index.search("alphamarker", mode="B")
         v.save(a)
-    # External changes remain visible on the next locked opening.
     path = v.root / (a.id + ".md")
     path.write_text(path.read_text().replace("marker1", "manualmarker"))
     with v.open():

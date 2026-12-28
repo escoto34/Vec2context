@@ -1,5 +1,3 @@
-"""Tests for progressive multi-round retrieval, pinning, cycle guard, and abstention."""
-
 import pytest
 
 from vec2context import safe
@@ -105,7 +103,6 @@ def test_progressive_abstains_on_unrelated_query():
 
 def test_progressive_prevents_cycles_and_detects_gaps():
     assert "empty_results" in assess_sufficiency("Implement session_valid(age)", [])
-    # Repeated identical reformulations must not exceed max_rounds.
     calls = []
 
     def fake_invoke(name, args):

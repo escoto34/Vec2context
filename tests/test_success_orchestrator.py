@@ -1,5 +1,3 @@
-"""Tests for Adaptive Success Orchestrator selectors, Pareto frontier, and LOFO CV."""
-
 import pytest
 
 from vec2context.success_orchestrator import (
@@ -14,9 +12,6 @@ from vec2context.success_orchestrator import (
 
 def _synthetic_records():
     records = []
-    # Two regimes across 4 families:
-    # - Small clean history -> full_history succeeds cheaply.
-    # - Over-window / contradictory history -> progressive succeeds, full_history fails.
     families = ["auth", "retry", "page", "release"]
     for fam_idx, fam in enumerate(families):
         for variant in range(4):

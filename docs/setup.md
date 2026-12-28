@@ -15,7 +15,7 @@
 Use Python 3.12 and uv. This installs the CLI, MCP server and skill installer into an isolated tool environment.
 
 ```bash
-uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.4.0/vec2context-0.4.0-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.5.0/vec2context-0.5.0-py3-none-any.whl
 vec2context doctor
 command -v vec2context
 ```

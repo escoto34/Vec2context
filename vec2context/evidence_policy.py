@@ -345,7 +345,6 @@ class Review:
 
 
 def skill_groups(vault, ids=None, *, review=None):
-    """Discover by tag or revalidate the entire requested set of dependencies."""
     notes = vault._records() if ids is None else (vault._read(k) for k in ids if k in vault.docs)
     buckets = {}
     for note in notes:

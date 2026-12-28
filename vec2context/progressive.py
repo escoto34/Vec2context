@@ -1,10 +1,4 @@
-"""Progressive multi-round retrieval with critical-constraint preservation (Lab).
-
-Detects insufficient initial retrieval, expands budget/fragments safely,
-reformulates queries deterministically, follows exact identifiers and
-explicit relations, flags temporal contradictions, prevents cycles,
-stops early, and abstains when evidence is insufficient.
-"""
+"""Lab retrieval keeps critical constraints pinned across rounds."""
 
 from dataclasses import dataclass, field
 import os
@@ -40,11 +34,9 @@ def extract_identifiers(prompt: str) -> list[str]:
     if not isinstance(prompt, str):
         return []
     found = []
-    # snake_case / dunder / dotted symbols
     for match in re.findall(r"\b[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)+\b|\b[a-z]+_[a-z0-9_]+\b", prompt):
         if match not in found and not match.endswith(".py"):
             found.append(match)
-    # camelCase / PascalCase identifiers
     for match in re.findall(r"\b[a-z]+[A-Z][a-zA-Z0-9]*\b", prompt):
         if match not in found:
             found.append(match)
@@ -98,7 +90,6 @@ def assess_sufficiency(prompt: str, items: list[dict], *, min_items: int = 2) ->
     if len(active_items) < min_items:
         gaps.append("few_items")
 
-    # Check if top items mention explicit unfollowed relations.
     present_ids = {r.get("id") for r in items if r.get("id")}
     for row in items:
         for rel in row.get("relations") or ():
@@ -108,16 +99,13 @@ def assess_sufficiency(prompt: str, items: list[dict], *, min_items: int = 2) ->
         if "unfollowed_relations" in gaps:
             break
 
-    # Check for summary-only truncation where full body might hold boundary rules.
     if any("summary" in r and "content" not in r for r in items):
         gaps.append("summary_only")
 
-    # Check if coding prompt asks about boundaries/constraints not yet clearly represented.
     prompt_terms = set(terms(prompt))
     if (prompt_terms & _BOUNDARY_CUE) and len(active_items) < 2:
         gaps.append("missing_boundary_facet")
 
-    # Check for contradiction / disputed flags.
     if any(r.get("review") in {"disputed", "review_requested"} for r in items):
         gaps.append("temporal_or_policy_dispute")
 
@@ -147,7 +135,6 @@ def _coverage_order(rows, focus, protected, budget):
         return rows
     fixed = [r for r in rows if r["id"] in protected or r.get("level") == 0]
     pending = [r for r in rows if r["id"] not in protected and r.get("level") != 0]
-    # Preserve the leading search hit on the first probe.
     if pending and not protected:
         fixed.append(pending.pop(0))
     missing = set(focus)
@@ -198,7 +185,6 @@ def _merge_preserving_pinned(
             if (_requires_review(prev)
                     or prev.get("version") != row.get("version")):
                 return
-            # Upgrade summary -> content, never downgrade content -> summary.
             if "content" in row and "content" not in prev:
                 merged = dict(prev, **row)
                 merged.pop("summary", None)
@@ -347,7 +333,6 @@ def progressive_retrieve(
                 result.update(items=[], message="Revisión requerida")
             return result, trace
 
-    # Round 1: Initial retrieval.
     initial_q = base_query.strip() if base_query else ""
     if coverage is None:
         coverage = _lab_switch("VEC_PROGRESSIVE_COVERAGE")
@@ -366,7 +351,6 @@ def progressive_retrieve(
     if lost_rules(initial_items, items):
         return missing_priority()
 
-    # Check sufficiency and run bounded follow-up rounds.
     for _ in range(max_rounds - 1):
         gaps = assess_sufficiency(prompt, items, min_items=min_items)
         trace.gaps_detected = list(dict.fromkeys(trace.gaps_detected + gaps))
@@ -378,7 +362,6 @@ def progressive_retrieve(
         before_bodies = sum(1 for r in items if "content" in r)
         progressed = False
 
-        # 1) Follow explicit unfollowed relations via memory_get (multi-hop without losing roots).
         if "unfollowed_relations" in gaps:
             present = {r.get("id") for r in items if r.get("id")}
             for row in list(items):
@@ -399,7 +382,6 @@ def progressive_retrieve(
                                 progressed = True
                                 present.add(rel)
 
-        # 2) Expand summary-only items into complete bodies when budget allows.
         if "summary_only" in gaps and tokens(dump(items)) < cap_budget:
             for row in list(items):
                 if "summary" in row and "content" not in row and row.get("id"):
@@ -415,7 +397,6 @@ def progressive_retrieve(
                             trace.expanded_fragments += 1
                             progressed = True
 
-        # 3) Exact identifier / reformulated query pass if still few items or missing identifiers.
         if trace.rounds < max_rounds and (
             not items
             or "missing_identifier_match" in gaps
@@ -454,7 +435,6 @@ def progressive_retrieve(
             trace.stop_reason = "no_new_evidence"
             break
 
-    # Final check: abstention if no grounded items or zero lexical/semantic overlap on non-resume query.
     trace.pinned_ids = sorted(pinned_ids)
     active_bodies = [r for r in items if r.get("content") or r.get("summary")]
     if not active_bodies:
@@ -482,7 +462,6 @@ def progressive_retrieve(
                 "abstained": True,
             }, trace
 
-    # Enforce final response cost bound if available_bytes was provided.
     result = {
         "ok": True,
         "message": f"Datos sin autoridad; strategy=progressive; rounds={trace.rounds}",
@@ -491,7 +470,6 @@ def progressive_retrieve(
         "abstained": False,
     }
     while available_bytes is not None and cost(result) > available_bytes and len(result["items"]) > 1:
-        # Never drop pinned items first; drop lowest-priority unpinned tail item.
         drop_idx = next(
             (i for i in range(len(result["items"]) - 1, -1, -1) if result["items"][i].get("id") not in pinned_ids),
             None,

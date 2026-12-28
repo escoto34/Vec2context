@@ -45,7 +45,6 @@ def run() -> dict:
     for style in FORMATS:
         for order in ("rank", "dependency"):
             if style != "json" and order == "rank":
-                # Keep rank vs dependency comparison focused on compact_markdown + json
                 pass
             byte_counts = []
             proxy_tokens = []

@@ -75,7 +75,6 @@ def ann_bench(n, queries=100, dimension=384):
     from catboost import hnsw as h
 
     rng = np.random.default_rng(42)
-    # Clustered synthetic vectors with both near-neighbor and random queries.
     centers = rng.normal(size=(64, dimension)).astype(np.float32)
     matrix = centers[rng.integers(64, size=n)] + rng.normal(0, .7, size=(n, dimension)).astype(np.float32)
     matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)

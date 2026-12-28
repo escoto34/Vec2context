@@ -1,0 +1,218 @@
+{
+  "scale_1000_default": {
+    "notes": 1000,
+    "samples": 100,
+    "cold_seconds": 0.2253738169999906,
+    "watching": false,
+    "peak_KiB": 59196,
+    "cpu_seconds": 2.64020939,
+    "bytes": 5154180,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 7.978008999998565,
+      "p95_ms": 12.481266000008873,
+      "p99_ms": 14.891521999970792
+    },
+    "memory_search": {
+      "p50_ms": 11.885994000010669,
+      "p95_ms": 17.297842000004948,
+      "p99_ms": 19.450745000028746
+    }
+  },
+  "scale_1000_events": {
+    "notes": 1000,
+    "samples": 100,
+    "cold_seconds": 0.2457033670000328,
+    "watching": true,
+    "peak_KiB": 59664,
+    "cpu_seconds": 1.211841387,
+    "bytes": 5154180,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 0.7106040000053326,
+      "p95_ms": 1.060101999996732,
+      "p99_ms": 1.1860150000302383
+    },
+    "memory_search": {
+      "p50_ms": 5.9043480000013915,
+      "p95_ms": 8.933572999978878,
+      "p99_ms": 10.70190199999388
+    }
+  },
+  "scale_1000_large": {
+    "notes": 1000,
+    "samples": 100,
+    "cold_seconds": 0.22749232799998254,
+    "watching": true,
+    "peak_KiB": 59704,
+    "cpu_seconds": 1.126620708,
+    "bytes": 5154180,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 0.7237749999831067,
+      "p95_ms": 1.3204599999880884,
+      "p99_ms": 1.6503599999850849
+    },
+    "memory_search": {
+      "p50_ms": 4.886703000011039,
+      "p95_ms": 7.864593000022069,
+      "p99_ms": 9.399583000003986
+    }
+  },
+  "scale_10000_default": {
+    "notes": 10000,
+    "samples": 100,
+    "cold_seconds": 2.5437853430000246,
+    "watching": false,
+    "peak_KiB": 107188,
+    "cpu_seconds": 136.758826936,
+    "bytes": 51352884,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 716.8526460000066,
+      "p95_ms": 857.59342099999,
+      "p99_ms": 888.2349109999836
+    },
+    "memory_search": {
+      "p50_ms": 605.4347990000224,
+      "p95_ms": 661.6666099999975,
+      "p99_ms": 697.2636810000381
+    }
+  },
+  "scale_10000_events": {
+    "notes": 10000,
+    "samples": 100,
+    "cold_seconds": 2.1069936630000257,
+    "watching": false,
+    "peak_KiB": 107384,
+    "cpu_seconds": 133.033286011,
+    "bytes": 51352884,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 635.6703080000443,
+      "p95_ms": 705.091308999954,
+      "p99_ms": 731.1352560000159
+    },
+    "memory_search": {
+      "p50_ms": 672.8748610000821,
+      "p95_ms": 748.8270430000057,
+      "p99_ms": 772.1979290000718
+    }
+  },
+  "scale_10000_large": {
+    "notes": 10000,
+    "samples": 100,
+    "cold_seconds": 1.8682783189999554,
+    "watching": true,
+    "peak_KiB": 110640,
+    "cpu_seconds": 4.538397759,
+    "bytes": 51352884,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 0.6269099999371974,
+      "p95_ms": 0.661016999970343,
+      "p99_ms": 0.6793940000306975
+    },
+    "memory_search": {
+      "p50_ms": 18.95816899991587,
+      "p95_ms": 19.70805999997083,
+      "p99_ms": 25.035203000015827
+    }
+  },
+  "scale_5000_default": {
+    "notes": 5000,
+    "samples": 40,
+    "cold_seconds": 1.0494025169999759,
+    "watching": false,
+    "peak_KiB": 82180,
+    "cpu_seconds": 11.586128318,
+    "bytes": 25697860,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 111.82476199999769,
+      "p95_ms": 136.79595799999333,
+      "p99_ms": 165.50632600001336
+    },
+    "memory_search": {
+      "p50_ms": 126.22318000001087,
+      "p95_ms": 157.0027239999945,
+      "p99_ms": 158.23151699999016
+    }
+  },
+  "scale_5000_events": {
+    "notes": 5000,
+    "samples": 40,
+    "cold_seconds": 1.127549375000001,
+    "watching": false,
+    "peak_KiB": 82108,
+    "cpu_seconds": 11.484535308,
+    "bytes": 25697860,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 112.68175099999667,
+      "p95_ms": 139.58393900000488,
+      "p99_ms": 173.24666600001137
+    },
+    "memory_search": {
+      "p50_ms": 124.37339899997824,
+      "p95_ms": 147.53658500001166,
+      "p99_ms": 152.79039999998645
+    }
+  },
+  "scale_5000_large": {
+    "notes": 5000,
+    "samples": 40,
+    "cold_seconds": 1.188334886000007,
+    "watching": true,
+    "peak_KiB": 82580,
+    "cpu_seconds": 2.210221109,
+    "bytes": 25697860,
+    "plans": [
+      "SEARCH manifest USING INDEX sqlite_autoindex_manifest_1 (id=?)",
+      "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "memory_stats": {
+      "p50_ms": 0.7076649999930851,
+      "p95_ms": 0.9641890000011699,
+      "p99_ms": 1.076326999992716
+    },
+    "memory_search": {
+      "p50_ms": 11.988970999993853,
+      "p95_ms": 13.34081300001344,
+      "p99_ms": 15.047608000003265
+    }
+  }
+}

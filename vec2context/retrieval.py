@@ -10,7 +10,7 @@ import unicodedata
 from bisect import bisect_right
 from collections import Counter
 from functools import lru_cache
-from itertools import islice
+from itertools import filterfalse, islice
 from pathlib import Path
 from typing import Protocol
 
@@ -56,12 +56,16 @@ we what when where which why with y you hola hello gracias thanks""".split()
 _CAMEL_SPLIT = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
+_MULTI_SOURCE = {"compare", "both", "between", "total", "across", "combined",
+                 "compara", "comparar", "ambos", "entre", "cuantos", "cuantas"}
+
+
 def terms(text: str) -> list[str]:
-    text = unicodedata.normalize("NFKD", text.casefold())
-    words = re.findall(
-        r"[^\W_]+", "".join(c for c in text if not unicodedata.combining(c))
-    )
-    return [word for word in words if word not in _STOP]
+    text = text.casefold()
+    if not text.isascii():
+        decomposed = unicodedata.normalize("NFKD", text)
+        text = "".join(filterfalse(unicodedata.combining, decomposed))
+    return [word for word in re.findall(r"[^\W_]+", text) if word not in _STOP]
 
 
 def _identifier_parts(text):
@@ -90,7 +94,14 @@ def _normalized_match_start(body, words):
     return offsets[match.start()] if match else 0
 
 
+def _supported(card, words):
+    _, title, body, _, _, _, _, tags = card
+    return len(set(words).intersection(terms(f"{title} {tags} {body}"))) >= 2
+
+
 def _near_duplicate(left, right):
+    if min(len(left), len(right)) < 0.9 * max(len(left), len(right)):
+        return False
     shared = len(left & right)
     return shared >= 0.9 * max(1, len(left) + len(right) - shared)
 
@@ -159,7 +170,6 @@ def _load(directory):
 
 
 def _window_ranges(offsets, text, start, stop, adaptive=False):
-    # Character boundaries converted to token positions; retain 32-token overlap.
     boundaries = []
     if adaptive:
         starts = [span[0] for span in offsets[start:stop]]
@@ -454,6 +464,11 @@ class Index:
         ranks = Counter()
         pool = max(limit * 3, 30)
         lexical = set()
+        rescue = set()
+        adaptive = (
+            mode == "F" and os.getenv("VEC_ADAPTIVE_CUTOFF") == "1"
+            and (len(words) >= 6 or not _MULTI_SOURCE.isdisjoint(words))
+        )
         anchors = {}
         segmented = set()
         if mode != "C":
@@ -469,6 +484,8 @@ class Index:
                 ranks[key] += 1 / (60 + rank)
                 if rank <= limit:
                     lexical.add(key)
+                    if adaptive and rank <= 3:
+                        rescue.add(key)
         if mode != "B" and self.db.execute(
             "SELECT 1 FROM cards WHERE (? IS NULL OR level=?) LIMIT 1", (level, level)
         ).fetchone():
@@ -520,6 +537,7 @@ class Index:
                 for key in order
                 if ranks[key] >= 0.55 * ranks[best]
                 or (key in lexical and key in segmented)
+                or (key in rescue and _supported(cards[key], words))
             ]
             if os.getenv("VEC_MMR") == "1":
                 order = _mmr(order, ranks, cards)
@@ -536,9 +554,11 @@ class Index:
             if (result_bytes + 2) // 3 + 16 > budget:
                 break
             _, title, body, tier, *_ = cards[key]
-            if mode == "F":
-                features = set(terms(body))
-                if any(_near_duplicate(features, old) for old in seen):
+            if mode == "F" and results and body == cards[results[0]["id"]][2]:
+                # Equal bodies with no indexed terms have empty Jaccard sets.
+                if not seen:
+                    seen.append(set(terms(body)))
+                if seen[0]:
                     continue
             match = pattern.search(body)
             start = match.start() if match else 0
@@ -560,9 +580,15 @@ class Index:
             size += 2 if results else 0
             if (size + 2) // 3 > budget:
                 continue
-            results.append(result)
-            if mode == "F":
+            # Only tokenize bodies when two candidates can actually fit.
+            if mode == "F" and results:
+                if not seen:
+                    seen.append(set(terms(cards[results[0]["id"]][2])))
+                features = set(terms(body))
+                if any(_near_duplicate(features, old) for old in seen):
+                    continue
                 seen.append(features)
+            results.append(result)
             result_bytes = size
             if len(results) >= limit:
                 break

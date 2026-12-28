@@ -16,7 +16,7 @@ import time
 from vec2context.retrieval import Index, tokens
 
 
-def inputs():
+def inputs(oracle=None):
     docs, cases = {}, []
 
     def add(title, content, level):
@@ -35,9 +35,9 @@ def inputs():
         )
         return key
 
-    if len(sys.argv) > 1:
+    if oracle is not None:
         ids = {}
-        for row in json.loads(Path(sys.argv[1]).read_text())[:25]:
+        for row in json.loads(Path(oracle).read_text())[:25]:
             for key, session in zip(
                 row["haystack_session_ids"], row["haystack_sessions"], strict=True
             ):
@@ -122,8 +122,8 @@ def evaluate(mode, index, cases):
     )
 
 
-def bench(path):
-    docs, cases = inputs()
+def bench(path, oracle=None):
+    docs, cases = inputs(oracle)
     start = time.perf_counter()
     with closing(sqlite3.connect(path)) as db, db:
         i = Index(db)
@@ -146,4 +146,5 @@ def bench(path):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        print(json.dumps(bench(Path(tmp) / "index.sqlite"), indent=2))
+        oracle = sys.argv[1] if len(sys.argv) > 1 else None
+        print(json.dumps(bench(Path(tmp) / "index.sqlite", oracle), indent=2))

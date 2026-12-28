@@ -1,5 +1,3 @@
-"""Deterministic fuzz and property checks for parsers, scopes, and recovery."""
-
 import random
 import string
 

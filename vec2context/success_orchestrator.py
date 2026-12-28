@@ -1,10 +1,4 @@
-"""Adaptive Success Orchestrator (Lab).
-
-Selects context assembly strategies by estimating task success probability,
-token cost, and latency under multi-objective constraints, with safe
-deterministic fallback when training data is scarce or uncertainty is high.
-Zero external ML dependencies and zero mandatory second generative model.
-"""
+"""Lab strategy selection falls back deterministically under high uncertainty."""
 
 from dataclasses import asdict, dataclass
 import math
@@ -85,7 +79,6 @@ def extract_features(
     max_tokens: int = 512,
     contradiction_detected: bool = False,
 ) -> ContextFeatures:
-    """Compute bounded, verifiable decision-time features."""
     hist_bytes = sum(len(b.encode("utf-8")) for b in (history or ()))
     hist_present = 1.0 if (history_complete and history) else 0.0
     hist_fits = 1.0 if (hist_present and 0 < hist_bytes + 256 <= available) else 0.0
@@ -119,7 +112,6 @@ def extract_features(
     disputed = contradiction_detected or any(
         r.get("review") in {"disputed", "review_requested"} for r in items
     )
-    # Position / dilution risk grows when raw history exceeds ~2.2 KB or >20 entries.
     pos_risk = 1.0 if (hist_present and (hist_bytes > 2200 or len(history or ()) > 20)) else 0.0
 
     return ContextFeatures(
@@ -160,7 +152,6 @@ def deterministic_rule_select(features: ContextFeatures, available: int) -> tupl
         return "progressive", "review_required"
     if features.history_present and not features.history_fits:
         return "progressive", "history_overflow"
-    # Prefer complete history ONLY when small, non-contradictory, and low dilution risk.
     if (
         features.history_fits >= 0.5
         and features.contradiction_risk < 0.5
@@ -346,7 +337,6 @@ class DecisionTreeModel:
         if self.root is None:
             return 0.5, 1.0
         p, cnt = _eval_tree(self.root, x)
-        # Binomial standard error sqrt(p(1-p)/n).
         std = math.sqrt(max(1e-6, p * (1.0 - p)) / max(1, cnt))
         return p, std
 
@@ -411,7 +401,7 @@ class LinearRegressor:
         self.n_samples = len(xs)
         if not xs:
             return
-        d = len(xs[0]) + 1  # +1 for bias
+        d = len(xs[0]) + 1
         a = [[self.l2 if i == j else 0.0 for j in range(d)] for i in range(d)]
         b = [0.0] * d
         for x_raw, y in zip(xs, ys, strict=True):
@@ -637,7 +627,6 @@ class AdaptiveSuccessOrchestrator:
                 features=asdict(features),
             )
 
-        # Compute non-dominated Pareto frontier on (maximize p_success, minimize cost, minimize latency).
         frontier_names = []
         for a in preds:
             dominated = False
@@ -698,7 +687,6 @@ def evaluate_lofo_selectors(
     success, total_tokens, duration_seconds). Returns realized success, cost, latency,
     and oracle regret for every selector compared to oracle-best and fixed baselines.
     """
-    # Group observations by decision instance (case_id).
     by_case: dict[str, dict[str, dict]] = {}
     case_group: dict[str, str] = {}
     for r in records:
@@ -712,7 +700,6 @@ def evaluate_lofo_selectors(
     oracle_rows = []
 
     for cid, strat_map in by_case.items():
-        # Compute per-case oracle (highest utility among realized arms).
         best_r = max(
             strat_map.values(),
             key=lambda r: (

@@ -1,5 +1,3 @@
-"""Behavioral contracts for the independent Lab ablations."""
-
 import pytest
 
 from benchmarks.coverage_eval import ARMS, replay

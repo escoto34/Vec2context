@@ -1,4 +1,3 @@
-"""Regression coverage for launcher permissions and backup integrity."""
 import json
 import os
 import time

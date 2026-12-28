@@ -181,7 +181,6 @@ def select(plan, invoke, *, profile, available, history=None, history_complete=F
         if not isinstance(result, dict) or cost(result) > available:
             return None
         return result
-    # Use additional room when it is measured; retain a strict item bound.
     limit = min(25, max(plan.limit, budget // 100))
     result = invoke("context_retrieve", dict(query=plan.query, budget=budget,
                                             limit=limit, detail="evidence"))
@@ -194,7 +193,6 @@ def select(plan, invoke, *, profile, available, history=None, history_complete=F
 
 
 def format_selection(selection, *, style=None, order="dependency", detail="preserve"):
-    """Format a select() result using vec2context.representation (Lab opt-in)."""
     if not isinstance(selection, dict) or not selection.get("ok") or selection.get("abstained"):
         return ""
     if selection.get("priority_complete") is False:
@@ -249,7 +247,6 @@ def select_success(
         return None
     limit = min(25, max(plan.limit, budget // 100))
 
-    # Stage-1 compact probe to inspect constraint coverage, disputes, and vault fit.
     probe = invoke("context_retrieve", dict(query=plan.query, budget=min(budget, 480),
                                            limit=limit, detail="evidence"))
     if not isinstance(probe, dict) or not probe.get("ok"):

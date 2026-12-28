@@ -1,0 +1,5501 @@
+{
+  "code_identifiers": {
+    "cases": 6,
+    "off": {
+      "B_literal": 6,
+      "B_parts": 1,
+      "F_literal": 6,
+      "F_parts": 1
+    },
+    "on": {
+      "B_literal": 6,
+      "B_parts": 6,
+      "F_literal": 6,
+      "F_parts": 6
+    }
+  },
+  "generalization_controls": {
+    "auth-00": {
+      "both": true,
+      "estimated_tokens": 178
+    },
+    "retry-00": {
+      "both": true,
+      "estimated_tokens": 196
+    },
+    "page-00": {
+      "both": true,
+      "estimated_tokens": 183
+    },
+    "retention-00": {
+      "both": true,
+      "estimated_tokens": 197
+    },
+    "batch-00": {
+      "both": true,
+      "estimated_tokens": 200
+    },
+    "latency-00": {
+      "both": true,
+      "estimated_tokens": 191
+    },
+    "release-00": {
+      "both": true,
+      "estimated_tokens": 191
+    },
+    "validation-00": {
+      "both": true,
+      "estimated_tokens": 182
+    },
+    "cache-00": {
+      "both": true,
+      "estimated_tokens": 188
+    },
+    "test-00": {
+      "both": true,
+      "estimated_tokens": 199
+    }
+  },
+  "history": [
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": true,
+      "size": 1117273,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5586365,
+      "replacements": 5,
+      "median_ms": 40.51582900001449,
+      "peak_bytes": 5027337
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": false,
+      "size": 1117241,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.9305280000262428,
+      "peak_bytes": 14499
+    },
+    {
+      "versions": 250,
+      "distinct": false,
+      "tracking": "sidecar",
+      "size": 1117241,
+      "sidecar_replacements": 5,
+      "payload_bytes": 515,
+      "replacements": 0,
+      "median_ms": 1.8173039999851426,
+      "peak_bytes": 27771
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": true,
+      "size": 1118163,
+      "sidecar_replacements": 0,
+      "payload_bytes": 5590815,
+      "replacements": 5,
+      "median_ms": 762.3691139999664,
+      "peak_bytes": 5030704
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": false,
+      "size": 1118131,
+      "sidecar_replacements": 0,
+      "payload_bytes": 0,
+      "replacements": 0,
+      "median_ms": 0.9645239999827027,
+      "peak_bytes": 14389
+    },
+    {
+      "versions": 250,
+      "distinct": true,
+      "tracking": "sidecar",
+      "size": 1118131,
+      "sidecar_replacements": 5,
+      "payload_bytes": 515,
+      "replacements": 0,
+      "median_ms": 1.6609789999506575,
+      "peak_bytes": 27417
+    }
+  ],
+  "optimization": {
+    "python": "3.12.13",
+    "sqlite": "3.53.1",
+    "duplicate_1000": {
+      "incoming_5_terms_ms": 4.074,
+      "incoming_50_terms_ms": 26.584
+    },
+    "vault_500": {
+      "read_ms": 5.974,
+      "usage_write_ms": 7.21
+    },
+    "retrieval_200": {
+      "bm25_search_ms": 6.545,
+      "items": 25
+    }
+  },
+  "remaining": {
+    "catalog_bytes": {
+      "compact": 6115,
+      "standard": 55920,
+      "advanced": 98338
+    },
+    "samples": [
+      {
+        "tool": "context_retrieve",
+        "used": 0,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 519,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 547,
+          "estimate": 6656
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 4096,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 519,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 547,
+          "estimate": 2557
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 6000,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 519,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 546,
+          "estimate": 652
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 6500,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 514,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": null,
+          "cost": 541,
+          "estimate": 158
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 6750,
+        "base": {
+          "ok": true,
+          "levels": [],
+          "complete": false,
+          "cost": 320,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [],
+          "complete": false,
+          "cost": 347,
+          "estimate": 103
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 7100,
+        "base": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        },
+        "extra": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        }
+      },
+      {
+        "tool": "context_retrieve",
+        "used": 8192,
+        "base": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        },
+        "extra": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 0,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 628,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 656,
+          "estimate": 6547
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 4096,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 628,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 656,
+          "estimate": 2448
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 6000,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 628,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": true,
+          "cost": 655,
+          "estimate": 543
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 6500,
+        "base": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": false,
+          "cost": 556,
+          "estimate": null
+        },
+        "extra": {
+          "ok": true,
+          "levels": [
+            0,
+            1
+          ],
+          "complete": false,
+          "cost": 583,
+          "estimate": 116
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 6750,
+        "base": {
+          "ok": false,
+          "levels": [],
+          "complete": false,
+          "cost": 240,
+          "estimate": null
+        },
+        "extra": {
+          "ok": false,
+          "levels": [],
+          "complete": false,
+          "cost": 240,
+          "estimate": null
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 7100,
+        "base": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        },
+        "extra": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        }
+      },
+      {
+        "tool": "context_resume",
+        "used": 8192,
+        "base": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        },
+        "extra": {
+          "ok": false,
+          "levels": [],
+          "complete": null,
+          "cost": 224,
+          "estimate": null
+        }
+      }
+    ]
+  },
+  "replay_cost": [
+    {
+      "notes": 10,
+      "passing": false,
+      "median_ms": 0.893,
+      "samples_ms": [
+        0.911,
+        0.873,
+        0.995,
+        0.896,
+        0.869,
+        0.893,
+        0.958,
+        0.87,
+        0.973,
+        0.873,
+        0.867
+      ]
+    },
+    {
+      "notes": 10,
+      "passing": true,
+      "median_ms": 1.17,
+      "samples_ms": [
+        1.17,
+        1.16,
+        1.161,
+        1.127,
+        1.242,
+        1.535,
+        1.306,
+        1.16,
+        1.139,
+        1.283,
+        1.342
+      ]
+    },
+    {
+      "notes": 1000,
+      "passing": false,
+      "median_ms": 5.274,
+      "samples_ms": [
+        5.152,
+        5.652,
+        6.366,
+        4.901,
+        4.683,
+        4.747,
+        4.603,
+        5.304,
+        5.274,
+        5.628,
+        5.379
+      ]
+    },
+    {
+      "notes": 1000,
+      "passing": true,
+      "median_ms": 8.757,
+      "samples_ms": [
+        9.765,
+        9.414,
+        8.747,
+        8.024,
+        8.314,
+        8.5,
+        9.936,
+        9.686,
+        8.586,
+        8.757,
+        10.196
+      ]
+    },
+    {
+      "notes": 5000,
+      "passing": false,
+      "median_ms": 105.125,
+      "samples_ms": [
+        105.125,
+        151.295,
+        99.788,
+        102.262,
+        111.362,
+        111.77,
+        111.845,
+        105.27,
+        99.017,
+        95.479,
+        94.076
+      ]
+    },
+    {
+      "notes": 5000,
+      "passing": true,
+      "median_ms": 208.05,
+      "samples_ms": [
+        226.075,
+        244.981,
+        205.537,
+        214.626,
+        182.42,
+        198.074,
+        196.06,
+        242.115,
+        193.878,
+        208.05,
+        214.253
+      ]
+    }
+  ],
+  "replay_coverage": [
+    {
+      "task": "url",
+      "pairs": false,
+      "inputs": 3,
+      "selected_mutant": true,
+      "held_out": false,
+      "selection_ms": 45.89
+    },
+    {
+      "task": "url",
+      "pairs": true,
+      "inputs": 124,
+      "selected_mutant": false,
+      "held_out": true,
+      "selection_ms": 82.33
+    },
+    {
+      "task": "html",
+      "pairs": false,
+      "inputs": 3,
+      "selected_mutant": true,
+      "held_out": false,
+      "selection_ms": 33.78
+    },
+    {
+      "task": "html",
+      "pairs": true,
+      "inputs": 124,
+      "selected_mutant": false,
+      "held_out": true,
+      "selection_ms": 96.82
+    },
+    {
+      "task": "path",
+      "pairs": false,
+      "inputs": 3,
+      "selected_mutant": true,
+      "held_out": false,
+      "selection_ms": 29.23
+    },
+    {
+      "task": "path",
+      "pairs": true,
+      "inputs": 124,
+      "selected_mutant": false,
+      "held_out": true,
+      "selection_ms": 209.97
+    },
+    {
+      "task": "lines",
+      "pairs": false,
+      "inputs": 3,
+      "selected_mutant": true,
+      "held_out": false,
+      "selection_ms": 30.12
+    },
+    {
+      "task": "lines",
+      "pairs": true,
+      "inputs": 123,
+      "selected_mutant": false,
+      "held_out": true,
+      "selection_ms": 56.18
+    }
+  ],
+  "repo_identifiers": {
+    "revision": "892219703570978df4e73e6c8d9f0ed4bc864ec5a80cff2110361612be9ef1c0",
+    "definitions": 240,
+    "arms": [
+      {
+        "code": "0",
+        "mmr": "0",
+        "literal": {
+          "n": 228,
+          "first": 135,
+          "found": 176,
+          "mrr": 0.6714181286549707
+        },
+        "snake": {
+          "n": 97,
+          "first": 62,
+          "found": 81,
+          "mrr": 0.7242268041237113
+        },
+        "mixed": {
+          "n": 35,
+          "first": 5,
+          "found": 12,
+          "mrr": 0.21666666666666667
+        }
+      },
+      {
+        "code": "0",
+        "mmr": "1",
+        "literal": {
+          "n": 228,
+          "first": 135,
+          "found": 171,
+          "mrr": 0.6633771929824561
+        },
+        "snake": {
+          "n": 97,
+          "first": 62,
+          "found": 79,
+          "mrr": 0.7121993127147767
+        },
+        "mixed": {
+          "n": 35,
+          "first": 5,
+          "found": 11,
+          "mrr": 0.20952380952380953
+        }
+      },
+      {
+        "code": "1",
+        "mmr": "0",
+        "literal": {
+          "n": 228,
+          "first": 128,
+          "found": 173,
+          "mrr": 0.6516812865497076
+        },
+        "snake": {
+          "n": 97,
+          "first": 59,
+          "found": 78,
+          "mrr": 0.6950171821305842
+        },
+        "mixed": {
+          "n": 35,
+          "first": 20,
+          "found": 30,
+          "mrr": 0.7047619047619048
+        }
+      },
+      {
+        "code": "1",
+        "mmr": "1",
+        "literal": {
+          "n": 228,
+          "first": 128,
+          "found": 170,
+          "mrr": 0.6407163742690059
+        },
+        "snake": {
+          "n": 97,
+          "first": 59,
+          "found": 76,
+          "mrr": 0.6838487972508591
+        },
+        "mixed": {
+          "n": 35,
+          "first": 20,
+          "found": 30,
+          "mrr": 0.6761904761904762
+        }
+      }
+    ]
+  },
+  "vector_scan": [
+    {
+      "notes": 10000,
+      "multi": false,
+      "hint": true,
+      "samples": 40,
+      "plans": [
+        [
+          "SCALAR SUBQUERY 1",
+          "SCAN embeddings USING COVERING INDEX sqlite_autoindex_embeddings_1",
+          "SCAN embeddings",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 27.012620000050447,
+      "current_ms": 24.14778299996101
+    },
+    {
+      "notes": 10000,
+      "multi": true,
+      "hint": true,
+      "samples": 40,
+      "plans": [
+        [
+          "SCALAR SUBQUERY 1",
+          "SCAN embeddings USING COVERING INDEX sqlite_autoindex_embeddings_1",
+          "SCAN embeddings",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        [
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 25.997771500016142,
+      "current_ms": 26.668025500015347
+    },
+    {
+      "notes": 10000,
+      "multi": true,
+      "hint": false,
+      "samples": 40,
+      "plans": [
+        [
+          "SCAN embeddings USING INDEX sqlite_autoindex_embeddings_1",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      ],
+      "grouped_ms": 27.244480500002055,
+      "current_ms": 27.41486049998798
+    }
+  ],
+  "expiry_wave": {
+    "notes": 5000,
+    "arms": [
+      {
+        "events": "0",
+        "manifest": "0",
+        "large_cache": "0",
+        "seed_ms": 980.987,
+        "idle_ms": 143.716,
+        "watch": false,
+        "transition_ms": 622.204,
+        "after_ms": 194.204,
+        "rollback_ms": 582.977,
+        "rebuild_ms": 1010.833
+      },
+      {
+        "events": "0",
+        "manifest": "1",
+        "large_cache": "0",
+        "seed_ms": 1064.131,
+        "idle_ms": 148.242,
+        "watch": false,
+        "transition_ms": 560.405,
+        "after_ms": 134.347,
+        "rollback_ms": 670.305,
+        "rebuild_ms": 1042.784
+      },
+      {
+        "events": "1",
+        "manifest": "0",
+        "large_cache": "0",
+        "seed_ms": 991.277,
+        "idle_ms": 147.866,
+        "watch": false,
+        "transition_ms": 612.85,
+        "after_ms": 137.146,
+        "rollback_ms": 552.023,
+        "rebuild_ms": 928.293
+      },
+      {
+        "events": "1",
+        "manifest": "0",
+        "large_cache": "1",
+        "seed_ms": 1062.784,
+        "idle_ms": 8.08,
+        "watch": true,
+        "transition_ms": 766.122,
+        "after_ms": 12.784,
+        "rollback_ms": 650.33,
+        "rebuild_ms": 1055.855
+      },
+      {
+        "events": "1",
+        "manifest": "1",
+        "large_cache": "1",
+        "seed_ms": 1032.461,
+        "idle_ms": 7.674,
+        "watch": true,
+        "transition_ms": 682.779,
+        "after_ms": 12.193,
+        "rollback_ms": 799.184,
+        "rebuild_ms": 1065.795
+      }
+    ]
+  },
+  "equivalence": {
+    "comparisons": 6670,
+    "metrics_identical": {
+      "B": {
+        "recall": 0.9166666666666666,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "abstention": 0.8,
+        "tokens": 117.17241379310344,
+        "extract": 0.9166666666666666
+      },
+      "C": {
+        "recall": 0.8333333333333334,
+        "mrr": 0.8125,
+        "ndcg": 0.8179554063988107,
+        "abstention": 1,
+        "tokens": 59.58620689655172,
+        "extract": 0.7916666666666666
+      },
+      "D": {
+        "recall": 0.9166666666666666,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "abstention": 0.8,
+        "tokens": 117.17241379310344,
+        "extract": 0.9166666666666666
+      },
+      "E": {
+        "recall": 0.9166666666666666,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "abstention": 0.8,
+        "tokens": 117.17241379310344,
+        "extract": 0.9166666666666666
+      },
+      "F": {
+        "recall": 0.9166666666666666,
+        "mrr": 0.9166666666666666,
+        "ndcg": 0.9166666666666666,
+        "abstention": 0.8,
+        "tokens": 70.89655172413794,
+        "extract": 0.9166666666666666
+      }
+    }
+  },
+  "lexical": {
+    "model": null,
+    "lexical": true,
+    "replay": {
+      "standalone": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.131511,
+          "p95_ms": 0.366143,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "no_new_evidence": 4
+          },
+          "p50_ms": 0.112403,
+          "p95_ms": 2.289017,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "lexical_stop": 4
+          },
+          "p50_ms": 0.07180349999999999,
+          "p95_ms": 0.091568,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "lexical_stop": 4
+          },
+          "p50_ms": 0.070954,
+          "p95_ms": 0.074095,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0
+        }
+      },
+      "split": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.1304175,
+          "p95_ms": 0.158512,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.149422,
+          "p95_ms": 0.246314,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.116855,
+          "p95_ms": 0.128669,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 41.25,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.159416,
+          "p95_ms": 0.168164,
+          "complete": 1,
+          "recall": 1.0,
+          "precision": 1.0,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 40.25,
+          "abstained": 0
+        }
+      },
+      "exception": {
+        "baseline": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.1490115,
+          "p95_ms": 0.155483,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        },
+        "coverage": {
+          "cases": 4,
+          "reasons": {
+            "sufficient": 4
+          },
+          "p50_ms": 0.163295,
+          "p95_ms": 0.171826,
+          "complete": 0.5,
+          "recall": 0.75,
+          "precision": 0.75,
+          "rounds": 2,
+          "calls": 2,
+          "tokens": 54,
+          "abstained": 0
+        },
+        "stop": {
+          "cases": 4,
+          "reasons": {
+            "lexical_stop": 4
+          },
+          "p50_ms": 0.0446025,
+          "p95_ms": 0.058735,
+          "complete": 0,
+          "recall": 0.5,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0
+        },
+        "both": {
+          "cases": 4,
+          "reasons": {
+            "lexical_stop": 4
+          },
+          "p50_ms": 0.0465035,
+          "p95_ms": 0.061972,
+          "complete": 0,
+          "recall": 0.5,
+          "precision": 1.0,
+          "rounds": 1,
+          "calls": 1,
+          "tokens": 27,
+          "abstained": 0
+        }
+      }
+    }
+  },
+  "coding": {
+    "scope": "Synthetic retrieval, 10 families x 10 variants; not LLM accuracy",
+    "cases": 100,
+    "arms": {
+      "raw": {
+        "recall": 0.46,
+        "both_facts": 0.4,
+        "precision": 0.47333333333333333,
+        "mean_estimated_item_tokens": 71.36,
+        "median_ms": 1.4741765,
+        "rows": [
+          {
+            "case": "auth-00",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.476621
+          },
+          {
+            "case": "auth-01",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 2.260282
+          },
+          {
+            "case": "auth-02",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 198,
+            "ms": 1.722197
+          },
+          {
+            "case": "auth-03",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.389337
+          },
+          {
+            "case": "auth-04",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.361054
+          },
+          {
+            "case": "auth-05",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.297595
+          },
+          {
+            "case": "auth-06",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.755391
+          },
+          {
+            "case": "auth-07",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.304895
+          },
+          {
+            "case": "auth-08",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 134,
+            "ms": 1.331662
+          },
+          {
+            "case": "auth-09",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.156499
+          },
+          {
+            "case": "retry-00",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 119,
+            "ms": 1.254223
+          },
+          {
+            "case": "retry-01",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.164469
+          },
+          {
+            "case": "retry-02",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.497277
+          },
+          {
+            "case": "retry-03",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.331332
+          },
+          {
+            "case": "retry-04",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.601875
+          },
+          {
+            "case": "retry-05",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.424495
+          },
+          {
+            "case": "retry-06",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.36242
+          },
+          {
+            "case": "retry-07",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.243482
+          },
+          {
+            "case": "retry-08",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 200,
+            "ms": 1.397482
+          },
+          {
+            "case": "retry-09",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.212755
+          },
+          {
+            "case": "page-00",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.27089
+          },
+          {
+            "case": "page-01",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.19753
+          },
+          {
+            "case": "page-02",
+            "family": "page",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 59,
+            "ms": 1.402973
+          },
+          {
+            "case": "page-03",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.306326
+          },
+          {
+            "case": "page-04",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.52726
+          },
+          {
+            "case": "page-05",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 2.073523
+          },
+          {
+            "case": "page-06",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.581184
+          },
+          {
+            "case": "page-07",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.183392
+          },
+          {
+            "case": "page-08",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 186,
+            "ms": 2.273546
+          },
+          {
+            "case": "page-09",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.486366
+          },
+          {
+            "case": "retention-00",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.689213
+          },
+          {
+            "case": "retention-01",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.369587
+          },
+          {
+            "case": "retention-02",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 2.330848
+          },
+          {
+            "case": "retention-03",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.502663
+          },
+          {
+            "case": "retention-04",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.226775
+          },
+          {
+            "case": "retention-05",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 2.151926
+          },
+          {
+            "case": "retention-06",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.233004
+          },
+          {
+            "case": "retention-07",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.331764
+          },
+          {
+            "case": "retention-08",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 80,
+            "ms": 1.617787
+          },
+          {
+            "case": "retention-09",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.4215
+          },
+          {
+            "case": "batch-00",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.530595
+          },
+          {
+            "case": "batch-01",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.302606
+          },
+          {
+            "case": "batch-02",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 176,
+            "ms": 1.593639
+          },
+          {
+            "case": "batch-03",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.446329
+          },
+          {
+            "case": "batch-04",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 2.048327
+          },
+          {
+            "case": "batch-05",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.429822
+          },
+          {
+            "case": "batch-06",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.475693
+          },
+          {
+            "case": "batch-07",
+            "family": "batch",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 2.765735
+          },
+          {
+            "case": "batch-08",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 184,
+            "ms": 1.515692
+          },
+          {
+            "case": "batch-09",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.245664
+          },
+          {
+            "case": "latency-00",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.592151
+          },
+          {
+            "case": "latency-01",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.24106
+          },
+          {
+            "case": "latency-02",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 186,
+            "ms": 1.478207
+          },
+          {
+            "case": "latency-03",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.587464
+          },
+          {
+            "case": "latency-04",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.743969
+          },
+          {
+            "case": "latency-05",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.57007
+          },
+          {
+            "case": "latency-06",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.68002
+          },
+          {
+            "case": "latency-07",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.451554
+          },
+          {
+            "case": "latency-08",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.470271
+          },
+          {
+            "case": "latency-09",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.288153
+          },
+          {
+            "case": "release-00",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.17298
+          },
+          {
+            "case": "release-01",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.527287
+          },
+          {
+            "case": "release-02",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.959266
+          },
+          {
+            "case": "release-03",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.367868
+          },
+          {
+            "case": "release-04",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.498397
+          },
+          {
+            "case": "release-05",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.776639
+          },
+          {
+            "case": "release-06",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.230865
+          },
+          {
+            "case": "release-07",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.267251
+          },
+          {
+            "case": "release-08",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 80,
+            "ms": 1.392195
+          },
+          {
+            "case": "release-09",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.368868
+          },
+          {
+            "case": "validation-00",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.508392
+          },
+          {
+            "case": "validation-01",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.318439
+          },
+          {
+            "case": "validation-02",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.517723
+          },
+          {
+            "case": "validation-03",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.309881
+          },
+          {
+            "case": "validation-04",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.479805
+          },
+          {
+            "case": "validation-05",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.455478
+          },
+          {
+            "case": "validation-06",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.6338
+          },
+          {
+            "case": "validation-07",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.291726
+          },
+          {
+            "case": "validation-08",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.580176
+          },
+          {
+            "case": "validation-09",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.446366
+          },
+          {
+            "case": "cache-00",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.930688
+          },
+          {
+            "case": "cache-01",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.543933
+          },
+          {
+            "case": "cache-02",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.492741
+          },
+          {
+            "case": "cache-03",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.620642
+          },
+          {
+            "case": "cache-04",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.721324
+          },
+          {
+            "case": "cache-05",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 180,
+            "ms": 1.778855
+          },
+          {
+            "case": "cache-06",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.417987
+          },
+          {
+            "case": "cache-07",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.577695
+          },
+          {
+            "case": "cache-08",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 112,
+            "ms": 1.441968
+          },
+          {
+            "case": "cache-09",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 112,
+            "ms": 1.448785
+          },
+          {
+            "case": "test-00",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.88732
+          },
+          {
+            "case": "test-01",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.570641
+          },
+          {
+            "case": "test-02",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 175,
+            "ms": 1.670119
+          },
+          {
+            "case": "test-03",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.350404
+          },
+          {
+            "case": "test-04",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.519001
+          },
+          {
+            "case": "test-05",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 125,
+            "ms": 1.950642
+          },
+          {
+            "case": "test-06",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.521765
+          },
+          {
+            "case": "test-07",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.392666
+          },
+          {
+            "case": "test-08",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 184,
+            "ms": 1.47266
+          },
+          {
+            "case": "test-09",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.46629
+          }
+        ]
+      },
+      "raw_graph": {
+        "recall": 0.46,
+        "both_facts": 0.4,
+        "precision": 0.47333333333333333,
+        "mean_estimated_item_tokens": 80.33,
+        "median_ms": 1.3833609999999998,
+        "rows": [
+          {
+            "case": "auth-00",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.412499
+          },
+          {
+            "case": "auth-01",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.189385
+          },
+          {
+            "case": "auth-02",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 198,
+            "ms": 1.489601
+          },
+          {
+            "case": "auth-03",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.072699
+          },
+          {
+            "case": "auth-04",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.294642
+          },
+          {
+            "case": "auth-05",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.308315
+          },
+          {
+            "case": "auth-06",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.599751
+          },
+          {
+            "case": "auth-07",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.02649
+          },
+          {
+            "case": "auth-08",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 134,
+            "ms": 1.292265
+          },
+          {
+            "case": "auth-09",
+            "family": "auth",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.07691
+          },
+          {
+            "case": "retry-00",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.394003
+          },
+          {
+            "case": "retry-01",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.322466
+          },
+          {
+            "case": "retry-02",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.743532
+          },
+          {
+            "case": "retry-03",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.197276
+          },
+          {
+            "case": "retry-04",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.383764
+          },
+          {
+            "case": "retry-05",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.243054
+          },
+          {
+            "case": "retry-06",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.278213
+          },
+          {
+            "case": "retry-07",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.087946
+          },
+          {
+            "case": "retry-08",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 222,
+            "ms": 1.41612
+          },
+          {
+            "case": "retry-09",
+            "family": "retry",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.508484
+          },
+          {
+            "case": "page-00",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.290665
+          },
+          {
+            "case": "page-01",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.206964
+          },
+          {
+            "case": "page-02",
+            "family": "page",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 59,
+            "ms": 1.528139
+          },
+          {
+            "case": "page-03",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.379758
+          },
+          {
+            "case": "page-04",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.434982
+          },
+          {
+            "case": "page-05",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.417713
+          },
+          {
+            "case": "page-06",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.323767
+          },
+          {
+            "case": "page-07",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.698085
+          },
+          {
+            "case": "page-08",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 209,
+            "ms": 1.776233
+          },
+          {
+            "case": "page-09",
+            "family": "page",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.850025
+          },
+          {
+            "case": "retention-00",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.231017
+          },
+          {
+            "case": "retention-01",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.74326
+          },
+          {
+            "case": "retention-02",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.554593
+          },
+          {
+            "case": "retention-03",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.716111
+          },
+          {
+            "case": "retention-04",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.17378
+          },
+          {
+            "case": "retention-05",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 2.601687
+          },
+          {
+            "case": "retention-06",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.281398
+          },
+          {
+            "case": "retention-07",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.207915
+          },
+          {
+            "case": "retention-08",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 80,
+            "ms": 1.334931
+          },
+          {
+            "case": "retention-09",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.295948
+          },
+          {
+            "case": "batch-00",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.35303
+          },
+          {
+            "case": "batch-01",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.323084
+          },
+          {
+            "case": "batch-02",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 198,
+            "ms": 1.788055
+          },
+          {
+            "case": "batch-03",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.3017
+          },
+          {
+            "case": "batch-04",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.338699
+          },
+          {
+            "case": "batch-05",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.301989
+          },
+          {
+            "case": "batch-06",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.512797
+          },
+          {
+            "case": "batch-07",
+            "family": "batch",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 2.518703
+          },
+          {
+            "case": "batch-08",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 207,
+            "ms": 1.504424
+          },
+          {
+            "case": "batch-09",
+            "family": "batch",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.141458
+          },
+          {
+            "case": "latency-00",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 136,
+            "ms": 1.639353
+          },
+          {
+            "case": "latency-01",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.31063
+          },
+          {
+            "case": "latency-02",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 208,
+            "ms": 1.724773
+          },
+          {
+            "case": "latency-03",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.207541
+          },
+          {
+            "case": "latency-04",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.652168
+          },
+          {
+            "case": "latency-05",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.567079
+          },
+          {
+            "case": "latency-06",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.439052
+          },
+          {
+            "case": "latency-07",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.135052
+          },
+          {
+            "case": "latency-08",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.47366
+          },
+          {
+            "case": "latency-09",
+            "family": "latency",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.165679
+          },
+          {
+            "case": "release-00",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.247715
+          },
+          {
+            "case": "release-01",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.308259
+          },
+          {
+            "case": "release-02",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.377763
+          },
+          {
+            "case": "release-03",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.186245
+          },
+          {
+            "case": "release-04",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.091482
+          },
+          {
+            "case": "release-05",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 1.345751
+          },
+          {
+            "case": "release-06",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.145438
+          },
+          {
+            "case": "release-07",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.207313
+          },
+          {
+            "case": "release-08",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 80,
+            "ms": 1.531538
+          },
+          {
+            "case": "release-09",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.253688
+          },
+          {
+            "case": "validation-00",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.779356
+          },
+          {
+            "case": "validation-01",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.148851
+          },
+          {
+            "case": "validation-02",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.587259
+          },
+          {
+            "case": "validation-03",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.228034
+          },
+          {
+            "case": "validation-04",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.492181
+          },
+          {
+            "case": "validation-05",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 69,
+            "ms": 2.018157
+          },
+          {
+            "case": "validation-06",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.572822
+          },
+          {
+            "case": "validation-07",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.142844
+          },
+          {
+            "case": "validation-08",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.563502
+          },
+          {
+            "case": "validation-09",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.476509
+          },
+          {
+            "case": "cache-00",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 133,
+            "ms": 1.479089
+          },
+          {
+            "case": "cache-01",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 133,
+            "ms": 1.526663
+          },
+          {
+            "case": "cache-02",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 133,
+            "ms": 1.790141
+          },
+          {
+            "case": "cache-03",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 2.167332
+          },
+          {
+            "case": "cache-04",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 1.446664
+          },
+          {
+            "case": "cache-05",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 203,
+            "ms": 1.487711
+          },
+          {
+            "case": "cache-06",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 1.329856
+          },
+          {
+            "case": "cache-07",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 1.949603
+          },
+          {
+            "case": "cache-08",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 1.418827
+          },
+          {
+            "case": "cache-09",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 2.240971
+          },
+          {
+            "case": "test-00",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 1.354326
+          },
+          {
+            "case": "test-01",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.260478
+          },
+          {
+            "case": "test-02",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 198,
+            "ms": 1.438055
+          },
+          {
+            "case": "test-03",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.428986
+          },
+          {
+            "case": "test-04",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 2.016127
+          },
+          {
+            "case": "test-05",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 125,
+            "ms": 1.353964
+          },
+          {
+            "case": "test-06",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 1.417782
+          },
+          {
+            "case": "test-07",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.382958
+          },
+          {
+            "case": "test-08",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 206,
+            "ms": 1.524631
+          },
+          {
+            "case": "test-09",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.366865
+          }
+        ]
+      },
+      "preventive": {
+        "recall": 0.81,
+        "both_facts": 0.73,
+        "precision": 0.805,
+        "mean_estimated_item_tokens": 111.36,
+        "median_ms": 1.720674,
+        "rows": [
+          {
+            "case": "auth-00",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.360566
+          },
+          {
+            "case": "auth-01",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 100,
+            "ms": 1.670976
+          },
+          {
+            "case": "auth-02",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 198,
+            "ms": 1.469687
+          },
+          {
+            "case": "auth-03",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 100,
+            "ms": 1.755748
+          },
+          {
+            "case": "auth-04",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.640423
+          },
+          {
+            "case": "auth-05",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 100,
+            "ms": 2.566079
+          },
+          {
+            "case": "auth-06",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.384305
+          },
+          {
+            "case": "auth-07",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 100,
+            "ms": 1.591714
+          },
+          {
+            "case": "auth-08",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.465736
+          },
+          {
+            "case": "auth-09",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 100,
+            "ms": 2.022208
+          },
+          {
+            "case": "retry-00",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 119,
+            "ms": 1.686768
+          },
+          {
+            "case": "retry-01",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 119,
+            "ms": 1.598912
+          },
+          {
+            "case": "retry-02",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 119,
+            "ms": 1.622495
+          },
+          {
+            "case": "retry-03",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.545145
+          },
+          {
+            "case": "retry-04",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.954363
+          },
+          {
+            "case": "retry-05",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.639337
+          },
+          {
+            "case": "retry-06",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.62213
+          },
+          {
+            "case": "retry-07",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.884941
+          },
+          {
+            "case": "retry-08",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.90209
+          },
+          {
+            "case": "retry-09",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 120,
+            "ms": 1.534879
+          },
+          {
+            "case": "page-00",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.672685
+          },
+          {
+            "case": "page-01",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.924812
+          },
+          {
+            "case": "page-02",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.713816
+          },
+          {
+            "case": "page-03",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.528747
+          },
+          {
+            "case": "page-04",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.565526
+          },
+          {
+            "case": "page-05",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 175,
+            "ms": 1.54747
+          },
+          {
+            "case": "page-06",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.824026
+          },
+          {
+            "case": "page-07",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.950202
+          },
+          {
+            "case": "page-08",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 107,
+            "ms": 2.589275
+          },
+          {
+            "case": "page-09",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 107,
+            "ms": 1.675272
+          },
+          {
+            "case": "retention-00",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.753378
+          },
+          {
+            "case": "retention-01",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 1.820499
+          },
+          {
+            "case": "retention-02",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.976665
+          },
+          {
+            "case": "retention-03",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 1.938145
+          },
+          {
+            "case": "retention-04",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.394587
+          },
+          {
+            "case": "retention-05",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 1.545597
+          },
+          {
+            "case": "retention-06",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.551225
+          },
+          {
+            "case": "retention-07",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 1.855978
+          },
+          {
+            "case": "retention-08",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.241327
+          },
+          {
+            "case": "retention-09",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 102,
+            "ms": 1.517211
+          },
+          {
+            "case": "batch-00",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.65999
+          },
+          {
+            "case": "batch-01",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.91765
+          },
+          {
+            "case": "batch-02",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.911368
+          },
+          {
+            "case": "batch-03",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.6703
+          },
+          {
+            "case": "batch-04",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.656519
+          },
+          {
+            "case": "batch-05",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.739459
+          },
+          {
+            "case": "batch-06",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 2.121994
+          },
+          {
+            "case": "batch-07",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 2.738941
+          },
+          {
+            "case": "batch-08",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 3.979888
+          },
+          {
+            "case": "batch-09",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.807368
+          },
+          {
+            "case": "latency-00",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.536837
+          },
+          {
+            "case": "latency-01",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.721468
+          },
+          {
+            "case": "latency-02",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.851447
+          },
+          {
+            "case": "latency-03",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.701153
+          },
+          {
+            "case": "latency-04",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.595353
+          },
+          {
+            "case": "latency-05",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.661832
+          },
+          {
+            "case": "latency-06",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.513114
+          },
+          {
+            "case": "latency-07",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.747856
+          },
+          {
+            "case": "latency-08",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.749253
+          },
+          {
+            "case": "latency-09",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 114,
+            "ms": 1.828232
+          },
+          {
+            "case": "release-00",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.450281
+          },
+          {
+            "case": "release-01",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 2.002531
+          },
+          {
+            "case": "release-02",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.523495
+          },
+          {
+            "case": "release-03",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 2.211612
+          },
+          {
+            "case": "release-04",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.271027
+          },
+          {
+            "case": "release-05",
+            "family": "release",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 194,
+            "ms": 2.027546
+          },
+          {
+            "case": "release-06",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.407974
+          },
+          {
+            "case": "release-07",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 2.189816
+          },
+          {
+            "case": "release-08",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.278579
+          },
+          {
+            "case": "release-09",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 115,
+            "ms": 1.924529
+          },
+          {
+            "case": "validation-00",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.616129
+          },
+          {
+            "case": "validation-01",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.835302
+          },
+          {
+            "case": "validation-02",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.851021
+          },
+          {
+            "case": "validation-03",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.937344
+          },
+          {
+            "case": "validation-04",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.86779
+          },
+          {
+            "case": "validation-05",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 88,
+            "ms": 2.165744
+          },
+          {
+            "case": "validation-06",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 105,
+            "ms": 1.59932
+          },
+          {
+            "case": "validation-07",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.562787
+          },
+          {
+            "case": "validation-08",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 106,
+            "ms": 1.886288
+          },
+          {
+            "case": "validation-09",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.777585
+          },
+          {
+            "case": "cache-00",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 190,
+            "ms": 1.961504
+          },
+          {
+            "case": "cache-01",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.948044
+          },
+          {
+            "case": "cache-02",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.715923
+          },
+          {
+            "case": "cache-03",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.710472
+          },
+          {
+            "case": "cache-04",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.752531
+          },
+          {
+            "case": "cache-05",
+            "family": "cache",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 212,
+            "ms": 2.302259
+          },
+          {
+            "case": "cache-06",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 111,
+            "ms": 1.573006
+          },
+          {
+            "case": "cache-07",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.863376
+          },
+          {
+            "case": "cache-08",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.693553
+          },
+          {
+            "case": "cache-09",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 191,
+            "ms": 1.802199
+          },
+          {
+            "case": "test-00",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.54499
+          },
+          {
+            "case": "test-01",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.567491
+          },
+          {
+            "case": "test-02",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 175,
+            "ms": 1.827722
+          },
+          {
+            "case": "test-03",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 2.396781
+          },
+          {
+            "case": "test-04",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.807329
+          },
+          {
+            "case": "test-05",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 125,
+            "ms": 1.544639
+          },
+          {
+            "case": "test-06",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.71988
+          },
+          {
+            "case": "test-07",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.873359
+          },
+          {
+            "case": "test-08",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 104,
+            "ms": 1.77767
+          },
+          {
+            "case": "test-09",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.536781
+          }
+        ]
+      },
+      "preventive_graph": {
+        "recall": 0.815,
+        "both_facts": 0.74,
+        "precision": 0.8083333333333333,
+        "mean_estimated_item_tokens": 127.03,
+        "median_ms": 1.6552965,
+        "rows": [
+          {
+            "case": "auth-00",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.288644
+          },
+          {
+            "case": "auth-01",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 122,
+            "ms": 2.435877
+          },
+          {
+            "case": "auth-02",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 198,
+            "ms": 1.728376
+          },
+          {
+            "case": "auth-03",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 122,
+            "ms": 1.874735
+          },
+          {
+            "case": "auth-04",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.481023
+          },
+          {
+            "case": "auth-05",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 122,
+            "ms": 1.484813
+          },
+          {
+            "case": "auth-06",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.499481
+          },
+          {
+            "case": "auth-07",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 122,
+            "ms": 1.720246
+          },
+          {
+            "case": "auth-08",
+            "family": "auth",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 55,
+            "ms": 1.611622
+          },
+          {
+            "case": "auth-09",
+            "family": "auth",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 122,
+            "ms": 2.198331
+          },
+          {
+            "case": "retry-00",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.593139
+          },
+          {
+            "case": "retry-01",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.505738
+          },
+          {
+            "case": "retry-02",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.586741
+          },
+          {
+            "case": "retry-03",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.59113
+          },
+          {
+            "case": "retry-04",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.720307
+          },
+          {
+            "case": "retry-05",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.664668
+          },
+          {
+            "case": "retry-06",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.656188
+          },
+          {
+            "case": "retry-07",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.491787
+          },
+          {
+            "case": "retry-08",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.551091
+          },
+          {
+            "case": "retry-09",
+            "family": "retry",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 142,
+            "ms": 1.488642
+          },
+          {
+            "case": "page-00",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.654405
+          },
+          {
+            "case": "page-01",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.475984
+          },
+          {
+            "case": "page-02",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.508359
+          },
+          {
+            "case": "page-03",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.456465
+          },
+          {
+            "case": "page-04",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.575311
+          },
+          {
+            "case": "page-05",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 198,
+            "ms": 1.647612
+          },
+          {
+            "case": "page-06",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.632366
+          },
+          {
+            "case": "page-07",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 2.068932
+          },
+          {
+            "case": "page-08",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.741016
+          },
+          {
+            "case": "page-09",
+            "family": "page",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 129,
+            "ms": 1.680036
+          },
+          {
+            "case": "retention-00",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.792704
+          },
+          {
+            "case": "retention-01",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 1.708093
+          },
+          {
+            "case": "retention-02",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 2.182877
+          },
+          {
+            "case": "retention-03",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 1.881127
+          },
+          {
+            "case": "retention-04",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.512851
+          },
+          {
+            "case": "retention-05",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 1.382104
+          },
+          {
+            "case": "retention-06",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.162467
+          },
+          {
+            "case": "retention-07",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 1.503318
+          },
+          {
+            "case": "retention-08",
+            "family": "retention",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.258186
+          },
+          {
+            "case": "retention-09",
+            "family": "retention",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 124,
+            "ms": 1.59594
+          },
+          {
+            "case": "batch-00",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.847593
+          },
+          {
+            "case": "batch-01",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.947904
+          },
+          {
+            "case": "batch-02",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 2.005724
+          },
+          {
+            "case": "batch-03",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.82938
+          },
+          {
+            "case": "batch-04",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 2.218419
+          },
+          {
+            "case": "batch-05",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.789502
+          },
+          {
+            "case": "batch-06",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.538335
+          },
+          {
+            "case": "batch-07",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 2.204649
+          },
+          {
+            "case": "batch-08",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.807044
+          },
+          {
+            "case": "batch-09",
+            "family": "batch",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.747157
+          },
+          {
+            "case": "latency-00",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 136,
+            "ms": 1.403156
+          },
+          {
+            "case": "latency-01",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 136,
+            "ms": 1.599204
+          },
+          {
+            "case": "latency-02",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 136,
+            "ms": 1.466155
+          },
+          {
+            "case": "latency-03",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.679526
+          },
+          {
+            "case": "latency-04",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.67869
+          },
+          {
+            "case": "latency-05",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.725803
+          },
+          {
+            "case": "latency-06",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.561541
+          },
+          {
+            "case": "latency-07",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.841879
+          },
+          {
+            "case": "latency-08",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.929602
+          },
+          {
+            "case": "latency-09",
+            "family": "latency",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.673688
+          },
+          {
+            "case": "release-00",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.175395
+          },
+          {
+            "case": "release-01",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 1.729633
+          },
+          {
+            "case": "release-02",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 223,
+            "ms": 1.794473
+          },
+          {
+            "case": "release-03",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 1.938207
+          },
+          {
+            "case": "release-04",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.262608
+          },
+          {
+            "case": "release-05",
+            "family": "release",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.3333333333333333,
+            "tokens": 194,
+            "ms": 2.195517
+          },
+          {
+            "case": "release-06",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.192047
+          },
+          {
+            "case": "release-07",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 182,
+            "ms": 1.699517
+          },
+          {
+            "case": "release-08",
+            "family": "release",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 1,
+            "ms": 1.12878
+          },
+          {
+            "case": "release-09",
+            "family": "release",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 137,
+            "ms": 1.891276
+          },
+          {
+            "case": "validation-00",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.672464
+          },
+          {
+            "case": "validation-01",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.617437
+          },
+          {
+            "case": "validation-02",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.627881
+          },
+          {
+            "case": "validation-03",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 2.041485
+          },
+          {
+            "case": "validation-04",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.576657
+          },
+          {
+            "case": "validation-05",
+            "family": "validation",
+            "recall": 0.0,
+            "complete": false,
+            "precision": 0.0,
+            "tokens": 88,
+            "ms": 1.744133
+          },
+          {
+            "case": "validation-06",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 1.873212
+          },
+          {
+            "case": "validation-07",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 1.784295
+          },
+          {
+            "case": "validation-08",
+            "family": "validation",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 128,
+            "ms": 4.395543
+          },
+          {
+            "case": "validation-09",
+            "family": "validation",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 140,
+            "ms": 2.357852
+          },
+          {
+            "case": "cache-00",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.924729
+          },
+          {
+            "case": "cache-01",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.606714
+          },
+          {
+            "case": "cache-02",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 133,
+            "ms": 1.604395
+          },
+          {
+            "case": "cache-03",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.841431
+          },
+          {
+            "case": "cache-04",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.841196
+          },
+          {
+            "case": "cache-05",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.62006
+          },
+          {
+            "case": "cache-06",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 134,
+            "ms": 1.917275
+          },
+          {
+            "case": "cache-07",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 213,
+            "ms": 1.558426
+          },
+          {
+            "case": "cache-08",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 214,
+            "ms": 1.574754
+          },
+          {
+            "case": "cache-09",
+            "family": "cache",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 214,
+            "ms": 1.645163
+          },
+          {
+            "case": "test-00",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 1.592413
+          },
+          {
+            "case": "test-01",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.870692
+          },
+          {
+            "case": "test-02",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 0.6666666666666666,
+            "tokens": 198,
+            "ms": 1.582663
+          },
+          {
+            "case": "test-03",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.41314
+          },
+          {
+            "case": "test-04",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 1.602049
+          },
+          {
+            "case": "test-05",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 0.5,
+            "tokens": 125,
+            "ms": 1.72632
+          },
+          {
+            "case": "test-06",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 126,
+            "ms": 1.787887
+          },
+          {
+            "case": "test-07",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.546609
+          },
+          {
+            "case": "test-08",
+            "family": "test",
+            "recall": 1.0,
+            "complete": true,
+            "precision": 1.0,
+            "tokens": 127,
+            "ms": 1.591052
+          },
+          {
+            "case": "test-09",
+            "family": "test",
+            "recall": 0.5,
+            "complete": false,
+            "precision": 1.0,
+            "tokens": 56,
+            "ms": 1.445925
+          }
+        ]
+      }
+    }
+  },
+  "risks": {
+    "scope": "Synthetic deterministic policy checks, not LLM behavior",
+    "stale": {
+      "off": {
+        "unchanged_allowed": 10,
+        "changed_allowed": 10,
+        "changed_flagged": 0,
+        "cases": 10
+      },
+      "warn": {
+        "unchanged_allowed": 10,
+        "changed_allowed": 10,
+        "changed_flagged": 10,
+        "cases": 10
+      },
+      "strict": {
+        "unchanged_allowed": 10,
+        "changed_allowed": 0,
+        "changed_flagged": 0,
+        "cases": 10
+      }
+    },
+    "writes": {
+      "declared": {
+        "self_verified": 10,
+        "cases": 10
+      },
+      "inference": {
+        "self_verified": 0,
+        "cases": 10
+      }
+    }
+  },
+  "controls": [
+    {
+      "task": "_posixify",
+      "cases": 6,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": true,
+        "edge": false
+      }
+    },
+    {
+      "task": "_split_opt",
+      "cases": 8,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": true,
+        "edge": false
+      }
+    },
+    {
+      "task": "primitive_value_to_str",
+      "cases": 9,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": true,
+        "edge": false
+      }
+    },
+    {
+      "task": "unquote",
+      "cases": 8,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": true,
+        "edge": false
+      }
+    },
+    {
+      "task": "_clean_inline",
+      "cases": 7,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": true,
+        "edge": false
+      }
+    },
+    {
+      "task": "default_reserve",
+      "cases": 7,
+      "reference": {
+        "basic": true,
+        "edge": true
+      },
+      "mutation": {
+        "basic": false,
+        "edge": false
+      }
+    }
+  ],
+  "hidden": [
+    {
+      "task": "_posixify",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_split_opt",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "primitive_value_to_str",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "unquote",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_clean_inline",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "default_reserve",
+      "seed": 17,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_posixify",
+      "seed": 17,
+      "query": "request",
+      "hit": false
+    },
+    {
+      "task": "_split_opt",
+      "seed": 17,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "primitive_value_to_str",
+      "seed": 17,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "unquote",
+      "seed": 17,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "_clean_inline",
+      "seed": 17,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "default_reserve",
+      "seed": 17,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "_posixify",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_split_opt",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "primitive_value_to_str",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "unquote",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_clean_inline",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "default_reserve",
+      "seed": 83,
+      "query": "symbol",
+      "hit": true
+    },
+    {
+      "task": "_posixify",
+      "seed": 83,
+      "query": "request",
+      "hit": false
+    },
+    {
+      "task": "_split_opt",
+      "seed": 83,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "primitive_value_to_str",
+      "seed": 83,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "unquote",
+      "seed": 83,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "_clean_inline",
+      "seed": 83,
+      "query": "request",
+      "hit": true
+    },
+    {
+      "task": "default_reserve",
+      "seed": 83,
+      "query": "request",
+      "hit": true
+    }
+  ],
+  "source": [
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "0",
+      "mode": "B",
+      "query": "literal",
+      "n": 195,
+      "first": 188,
+      "found": 195,
+      "mrr": 0.9803418803418803
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "0",
+      "mode": "B",
+      "query": "split",
+      "n": 160,
+      "first": 93,
+      "found": 99,
+      "mrr": 0.5965625
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "0",
+      "mode": "F",
+      "query": "literal",
+      "n": 195,
+      "first": 188,
+      "found": 188,
+      "mrr": 0.9641025641025641
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "0",
+      "mode": "F",
+      "query": "split",
+      "n": 160,
+      "first": 96,
+      "found": 100,
+      "mrr": 0.6109375
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "1",
+      "mode": "B",
+      "query": "literal",
+      "n": 195,
+      "first": 177,
+      "found": 191,
+      "mrr": 0.9352991452991453
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "1",
+      "mode": "B",
+      "query": "split",
+      "n": 160,
+      "first": 153,
+      "found": 159,
+      "mrr": 0.9731249999999999
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "1",
+      "mode": "F",
+      "query": "literal",
+      "n": 195,
+      "first": 178,
+      "found": 188,
+      "mrr": 0.9358974358974359
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "1",
+      "mode": "F",
+      "query": "split",
+      "n": 160,
+      "first": 153,
+      "found": 157,
+      "mrr": 0.9666666666666666
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "literal",
+      "n": 195,
+      "first": 195,
+      "found": 195,
+      "mrr": 1.0
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "split",
+      "n": 160,
+      "first": 153,
+      "found": 159,
+      "mrr": 0.9731249999999999
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "literal",
+      "n": 195,
+      "first": 195,
+      "found": 195,
+      "mrr": 1.0
+    },
+    {
+      "package": "click",
+      "version": "8.5.1",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "split",
+      "n": 160,
+      "first": 153,
+      "found": 157,
+      "mrr": 0.9666666666666666
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "0",
+      "mode": "B",
+      "query": "literal",
+      "n": 152,
+      "first": 151,
+      "found": 152,
+      "mrr": 0.9967105263157895
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "0",
+      "mode": "B",
+      "query": "split",
+      "n": 126,
+      "first": 55,
+      "found": 65,
+      "mrr": 0.4671957671957672
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "0",
+      "mode": "F",
+      "query": "literal",
+      "n": 152,
+      "first": 151,
+      "found": 151,
+      "mrr": 0.993421052631579
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "0",
+      "mode": "F",
+      "query": "split",
+      "n": 126,
+      "first": 59,
+      "found": 75,
+      "mrr": 0.5251322751322751
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "1",
+      "mode": "B",
+      "query": "literal",
+      "n": 152,
+      "first": 144,
+      "found": 150,
+      "mrr": 0.9612938596491228
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "1",
+      "mode": "B",
+      "query": "split",
+      "n": 126,
+      "first": 124,
+      "found": 126,
+      "mrr": 0.9920634920634921
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "1",
+      "mode": "F",
+      "query": "literal",
+      "n": 152,
+      "first": 145,
+      "found": 150,
+      "mrr": 0.9692982456140351
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "1",
+      "mode": "F",
+      "query": "split",
+      "n": 126,
+      "first": 124,
+      "found": 126,
+      "mrr": 0.9920634920634921
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "literal",
+      "n": 152,
+      "first": 152,
+      "found": 152,
+      "mrr": 1.0
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "split",
+      "n": 126,
+      "first": 124,
+      "found": 126,
+      "mrr": 0.9920634920634921
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "literal",
+      "n": 152,
+      "first": 152,
+      "found": 152,
+      "mrr": 1.0
+    },
+    {
+      "package": "httpx",
+      "version": "0.29.0",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "split",
+      "n": 126,
+      "first": 124,
+      "found": 126,
+      "mrr": 0.9920634920634921
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "0",
+      "mode": "B",
+      "query": "literal",
+      "n": 418,
+      "first": 407,
+      "found": 413,
+      "mrr": 0.9802631578947368
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "0",
+      "mode": "B",
+      "query": "split",
+      "n": 393,
+      "first": 124,
+      "found": 155,
+      "mrr": 0.34486853265479217
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "0",
+      "mode": "F",
+      "query": "literal",
+      "n": 418,
+      "first": 407,
+      "found": 411,
+      "mrr": 0.9780701754385964
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "0",
+      "mode": "F",
+      "query": "split",
+      "n": 393,
+      "first": 134,
+      "found": 170,
+      "mrr": 0.3771840542832909
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "1",
+      "mode": "B",
+      "query": "literal",
+      "n": 418,
+      "first": 396,
+      "found": 409,
+      "mrr": 0.9610047846889952
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "1",
+      "mode": "B",
+      "query": "split",
+      "n": 393,
+      "first": 374,
+      "found": 391,
+      "mrr": 0.9720101781170484
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "1",
+      "mode": "F",
+      "query": "literal",
+      "n": 418,
+      "first": 396,
+      "found": 409,
+      "mrr": 0.9619218500797447
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "1",
+      "mode": "F",
+      "query": "split",
+      "n": 393,
+      "first": 378,
+      "found": 393,
+      "mrr": 0.9798558100084818
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "literal",
+      "n": 418,
+      "first": 418,
+      "found": 418,
+      "mrr": 1.0
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "split",
+      "n": 393,
+      "first": 374,
+      "found": 391,
+      "mrr": 0.9720101781170484
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "literal",
+      "n": 418,
+      "first": 418,
+      "found": 418,
+      "mrr": 1.0
+    },
+    {
+      "package": "mcp",
+      "version": "1.26.0",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "split",
+      "n": 393,
+      "first": 378,
+      "found": 393,
+      "mrr": 0.9798558100084818
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "0",
+      "mode": "B",
+      "query": "literal",
+      "n": 683,
+      "first": 659,
+      "found": 680,
+      "mrr": 0.9796242069302099
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "0",
+      "mode": "B",
+      "query": "split",
+      "n": 661,
+      "first": 371,
+      "found": 410,
+      "mrr": 0.585552193645991
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "0",
+      "mode": "F",
+      "query": "literal",
+      "n": 683,
+      "first": 661,
+      "found": 675,
+      "mrr": 0.9775500244021473
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "0",
+      "mode": "F",
+      "query": "split",
+      "n": 661,
+      "first": 378,
+      "found": 412,
+      "mrr": 0.5950579929399898
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "1",
+      "mode": "B",
+      "query": "literal",
+      "n": 683,
+      "first": 636,
+      "found": 679,
+      "mrr": 0.9591752074182528
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "1",
+      "mode": "B",
+      "query": "split",
+      "n": 661,
+      "first": 606,
+      "found": 651,
+      "mrr": 0.9463439233484618
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "1",
+      "mode": "F",
+      "query": "literal",
+      "n": 683,
+      "first": 650,
+      "found": 671,
+      "mrr": 0.9668130795510006
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "1",
+      "mode": "F",
+      "query": "split",
+      "n": 661,
+      "first": 620,
+      "found": 652,
+      "mrr": 0.958119011598588
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "literal",
+      "n": 683,
+      "first": 683,
+      "found": 683,
+      "mrr": 1.0
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "exact_then_split",
+      "mode": "B",
+      "query": "split",
+      "n": 661,
+      "first": 606,
+      "found": 651,
+      "mrr": 0.9463439233484618
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "literal",
+      "n": 683,
+      "first": 683,
+      "found": 683,
+      "mrr": 1.0
+    },
+    {
+      "package": "pydantic",
+      "version": "2.12.5",
+      "code": "exact_then_split",
+      "mode": "F",
+      "query": "split",
+      "n": 661,
+      "first": 620,
+      "found": 652,
+      "mrr": 0.958119011598588
+    }
+  ]
+}

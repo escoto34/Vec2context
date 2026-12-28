@@ -8,7 +8,6 @@ import unicodedata
 from .store import screen
 from .policy_config import option
 
-# These are broad dependencies rather than answers or hard-coded project facts.
 _DOMAINS = (
     ("auth authentication authorization autenticacion autorizacion login signin oauth jwt session sessions sesion sesiones passwords permisos access", "authentication autenticacion authorization permisos session oauth jwt"),
     ("database databases db sql sqlite postgres postgresql mysql mariadb migration migrations migracion migraciones schema esquema persistencia storage", "database base datos migration migracion schema persistencia"),
@@ -47,7 +46,7 @@ def plan_recall(prompt, *, mode="conservative", profile="advanced"):
     if mode not in {"conservative", "all"}:
         raise ValueError("Unknown preventive recall mode")
     if prompt.lstrip().startswith("["):
-        return None  # explicit hook commands keep precedence
+        return None
     try:
         screen(prompt)
     except ValueError:

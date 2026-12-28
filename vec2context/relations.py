@@ -2,8 +2,8 @@
 
 from collections import deque
 
-from .retrieval import tokens
-from .store import in_force, dump
+from .budget import RowBudget
+from .store import in_force
 
 
 def expand(docs, rows, *, depth, limit, budget, level=None):
@@ -15,6 +15,7 @@ def expand(docs, rows, *, depth, limit, budget, level=None):
     if not depth or len(rows) >= limit or not rows:
         return rows
     out = list(rows)
+    meter = RowBudget(out, budget)
     seen = {row["id"] for row in rows}
     queue = deque((row["id"], 0) for row in rows)
     examined = 0
@@ -35,11 +36,10 @@ def expand(docs, rows, *, depth, limit, budget, level=None):
                 continue
             row = dict(id=target, title=note.title, summary=" ".join(note.content[:180].split()),
                        level=note.level, version=note.version, hop=hop + 1, via=key)
-            if tokens(dump(out + [row])) > budget:
+            if not meter.try_append(row):
                 # Do not traverse through a hidden intermediary: the reader
                 # would not have the evidence chain for the next edge.
                 continue
-            out.append(row)
             queue.append((target, hop + 1))
             if len(out) >= limit:
                 break

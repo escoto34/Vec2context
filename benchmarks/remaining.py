@@ -1,4 +1,3 @@
-"""Compare opt-in remaining estimates on synthetic retrieval and resume calls."""
 import json
 import os
 from tempfile import TemporaryDirectory

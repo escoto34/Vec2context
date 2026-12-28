@@ -25,7 +25,6 @@ def main():
         os.environ.pop("VEC_E5_DIR", None)
         os.environ.pop("VEC_TELEMETRY_FILE", None)
         os.environ.pop("VEC_TELEMETRY_SESSION", None)
-        # Fast-path comparison: no vault, no vector engine, no external services.
         payload = {"query": "sqlite", "budget": 0}
         baseline = measure(lambda: call("memory_search", payload))
         file = root / "usage.json"

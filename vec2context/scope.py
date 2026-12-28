@@ -31,7 +31,6 @@ _VALUE_ALIASES = {
 
 
 def parse_scope(value: str | None) -> dict[str, str]:
-    """Parse canonical or raw semantic scope pairs into a dict."""
     if value is None:
         return {}
     if not isinstance(value, str):
@@ -60,7 +59,6 @@ def parse_scope(value: str | None) -> dict[str, str]:
 
 
 def normalize_scope(value: str | None) -> str | None:
-    """Return canonical comma-separated sorted scope string, or None."""
     if value is None:
         return None
     parsed = parse_scope(value)
@@ -84,14 +82,12 @@ def scopes_conflict(left: str | None, right: str | None) -> bool:
 
 
 def is_exception(general: str | None, specific: str | None) -> bool:
-    """True when `general` is a strict subset of `specific`."""
     a = parse_scope(general)
     b = parse_scope(specific)
     return len(a) < len(b) and all(b.get(k) == v for k, v in a.items())
 
 
 def effective_scope_str(note_scope: str | None, env: str = "") -> str:
-    """Combine explicit Draft.scope with an inferred environment when absent."""
     parsed = parse_scope(note_scope)
     if env and "env" not in parsed:
         parsed["env"] = _VALUE_ALIASES["env"].get(env.casefold(), env.casefold())

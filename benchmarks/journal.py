@@ -51,7 +51,6 @@ def trial(size, position, mode):
         if mode == "external":
             if target.read_text(encoding="utf8") != "external draft":
                 return False
-            # Simulate the operator preserving the draft and restoring absence.
             target.rename(vault.root / "reviewed-draft")
         for _ in range(2):
             with Vault().open(index=False) as recovered:

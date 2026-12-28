@@ -146,7 +146,7 @@ def generate(trial,fixture,config,request):
                     try:
                         response=request(payload)
                     except Exception:
-                        totals={k:None for k in FIELDS}  # unknown usage for failed request
+                        totals={k:None for k in FIELDS}
                         raise
                     totals=merge_usage(totals,usage(response))
                     msg=response['choices'][0]['message']

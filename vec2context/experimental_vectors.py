@@ -185,7 +185,6 @@ def pack_int4(matrix):
 
 
 def int4_scores(packed, scale, query):
-    """Blockwise approximate dot products for candidate selection."""
     import numpy as np
 
     scores = np.empty(len(packed), dtype=np.float32)

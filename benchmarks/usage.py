@@ -1,4 +1,3 @@
-"""Measure both per-read savings and the cost of scanning many counter files."""
 import json
 import os
 from statistics import median

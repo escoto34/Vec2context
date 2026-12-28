@@ -39,7 +39,6 @@ def run():
                         serialized = json.dumps(result, ensure_ascii=False) if result else ""
                         wanted = {ids["main"], ids["boundary"]}
                         if strategy == "full_history":
-                            # Full ordered history must contain both bodies verbatim.
                             found = {ids[n["key"]] for n in fixture["notes"]
                                      if n["key"] in {"main", "boundary"}
                                      and n["content"] in result["history"]}

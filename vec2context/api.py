@@ -35,7 +35,7 @@ from .retrieval import tokens, terms, estimate
 from .conflicts import claim
 from .scope import effective_scope_str, scopes_conflict
 from .dedup import CandidateIndex, Features, normalized, prefix
-from .budget import BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
+from .budget import RowBudget, BudgetManager, BudgetReport, BudgetState, READS, SEARCHES, cost
 from . import telemetry, evidence_policy, orchestrator
 from .relations import expand
 from .journal import commit, skill_path, skill_text
@@ -240,7 +240,6 @@ def _title_conflict(left_note, left_policy, right_note, right_policy):
 
 
 class _DuplicateMatcher:
-    """Prepare the incoming note once for all comparisons in memory_store."""
 
     def __init__(self, note):
         self.content = normalized(note.content)
@@ -322,7 +321,6 @@ def check_skill(v, d):
 
 
 def save_checkpoint(v, a):
-    # Scope-specific, deterministic identity. Never replace an existing record.
     key = digest(dump(["checkpoint-v1", v.user, v.project, a.operation]))[:32]
     if os.path.lexists(v.root / (key + ".deleted")):
         raise ValueError("Checkpoint eliminado; use otra operación")
@@ -336,7 +334,6 @@ def save_checkpoint(v, a):
     else:
         note = create(v, Draft.model_validate(fields), key)
         message = "Checkpoint guardado"
-    # Persist the rename as well as file contents before acknowledging the save.
     fd = os.open(v.root, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.fsync(fd)
@@ -633,6 +630,7 @@ def execute(v, t, a, confirmed):
                 rows, message = full
                 return reply(message, rows)
         items = []
+        meter = RowBudget(items, a.budget)
         shortened = omitted = 0
         critical = set()
         if t == "context_retrieve":
@@ -653,20 +651,16 @@ def execute(v, t, a, confirmed):
                 if len(items) >= a.limit:
                     omitted += 1
                     continue
-                if tokens(dump(items + [row])) > a.budget:
-                    # Preserve a handle before omitting a critical note entirely.
+                if not meter.try_append(row):
                     row = dict(id=d.id, level=d.level, version=d.version, status=d.status)
-                    if tokens(dump(items + [row])) > a.budget:
+                    if not meter.try_append(row):
                         omitted += 1
                         continue
                     shortened += 1
-                items.append(row)
-        # Retrieve the ordinary ranked pool once. Reserve graph slots only
-        # temporarily, then restore unused slots from the ranked candidates.
         depth = relation_depth() if a.depth is None else a.depth
         root_limit = max(1, a.limit - depth * 2) if depth and adaptive == "off" else a.limit
         overflow = []
-        if a.query and len(items) < a.limit and tokens(dump(items)) < a.budget:
+        if a.query and len(items) < a.limit and meter.used < a.budget:
             options = dict(budget=a.budget, limit=a.limit, level=a.level)
             route = os.getenv("VEC_TOPIC_ROUTING", "off")
             if route not in ("off", "auto", "topic"):
@@ -680,18 +674,20 @@ def execute(v, t, a, confirmed):
             for row in ranked:
                 if any(r["id"] == row["id"] for r in items):
                     continue
-                if len(items) < root_limit and tokens(dump(items + [row])) <= a.budget:
-                    items.append(row)
-                elif depth:
+                if len(items) < root_limit and meter.try_append(row):
+                    continue
+                if depth:
                     overflow.append(row)
         if a.query and depth:
             items = expand(v.docs, items, depth=depth, limit=a.limit,
                            budget=a.budget, level=a.level)
+            if overflow:
+                meter = RowBudget(items, a.budget)
             for row in overflow:
                 if len(items) >= a.limit:
                     break
-                if all(r["id"] != row["id"] for r in items) and tokens(dump(items + [row])) <= a.budget:
-                    items.append(row)
+                if all(r["id"] != row["id"] for r in items):
+                    meter.try_append(row)
         # Reserve review and graph provenance before optional source enrichment.
         items, suffix, _ = evidence_policy.review_rows(v, items, a.budget, evidence_policy.mode())
         missing_source = 0
@@ -743,7 +739,6 @@ def execute(v, t, a, confirmed):
             merged["evidence"] = list(
                 dict.fromkeys([*merged["evidence"], x.source, y.source])
             )
-            # Validate both drafts before the first atomic rename.
             Draft.model_validate(merged)
             links = list(dict.fromkeys([x.id, *y.relations]))
             Draft.model_validate(
@@ -902,7 +897,6 @@ def _call(tool, args, confirmed=False, grant=False):
                           "skill_list", "skill_discover", "skill_validate"}
     index_free |= tool == "memory_consolidate" and not any(
         (a.primary, a.secondary, a.secondary_version))
-    # Pending grants retain their original validation and consumption path.
     if index_free and not grant and not (vault.root / "grant").exists():
         with vault.open(index=False) as v:
             return execute(v, tool, a, confirmed)
@@ -1012,7 +1006,6 @@ def call(tool, args, confirmed=False, grant=False):
                     result = reply("Presupuesto estimado; no controla el cliente")
                 if not manager.active:
                     return result
-                # Report the revision after charging this control response.
                 result["budget_state"] = manager.state()
                 # Reserve a little extra for changed digit widths in the state.
                 manager.accounted += cost(result) + 64

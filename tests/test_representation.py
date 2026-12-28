@@ -1,5 +1,3 @@
-"""Tests for Lab context representations, ordering, provenance, and safety framing."""
-
 import pytest
 
 from vec2context.representation import FORMATS, format_context, format_mode, order_items
@@ -49,7 +47,6 @@ def _sample_items():
 def test_dependency_and_grouped_ordering():
     items = _sample_items()
     dep = order_items(items, order="dependency")
-    # L0 critical item comes first, then parent 'a'*32 immediately followed by 'b'*32.
     assert [r["id"] for r in dep] == ["c" * 32, "a" * 32, "b" * 32]
 
     grp = order_items(items, order="grouped")

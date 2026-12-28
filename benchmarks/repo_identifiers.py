@@ -1,4 +1,3 @@
-"""Probe real Python definitions using generated literal and split queries."""
 import ast
 from collections import Counter
 from contextlib import closing

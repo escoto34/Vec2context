@@ -1,5 +1,3 @@
-"""Cost of explicitly saving a candidate and retrieving after reopening SQLite."""
-
 import json
 import os
 from pathlib import Path

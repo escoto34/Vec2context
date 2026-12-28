@@ -4,7 +4,7 @@
 
 ## Evidence obtained locally
 
-100 synthetic coding cases (ten task families with ten related variants), each with two target memories and nine distractors. Four retrieval arms, 400 searches. This is not an LLM benchmark. Graph relations are authored by the fixture; production-quality graph extraction is not tested. The four searches were warm-index queries on fresh per-arm scopes using FTS5 and a test-only NumPy substitute for sqlite-vec. The corpus is a development set, not an independent real repository dataset.
+The [local controls](../benchmarks/results/controls.json) cover 100 synthetic coding cases in ten families. Each case has two target memories and nine distractors. Four retrieval conditions give 400 warm-index searches using the local API and fixture-authored graph relations. These tests measure retrieval on development examples. [Model-generated code](BENCHMARKS.md#coding-with-local-models) has a separate evaluation.
 
 | arm | recall | both facts | precision | mean estimated item tokens |
 |---|---:|---:|---:|---:|

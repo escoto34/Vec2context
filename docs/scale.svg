@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 355" role="img">
+<title>Search latency as project history grows</title>
+<rect x="0" y="0" width="850.00" height="355" rx="16" fill="#101c30"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="27" y="39" fill="#f4f8ff" font-size="23" text-anchor="start" font-weight="700">Search latency as project history grows</text>
+<rect x="28" y="59" width="12.00" height="12" rx="3" fill="#bbccea"/>
+<text x="49" y="71" fill="#bbccea" font-size="16" text-anchor="start" font-weight="400">Default search</text>
+<rect x="238" y="59" width="12.00" height="12" rx="3" fill="#51e6cb"/>
+<text x="259" y="71" fill="#51e6cb" font-size="16" text-anchor="start" font-weight="400">Linux events + large cache</text>
+<text x="28" y="111" fill="#b3c5dc" font-size="16" text-anchor="start" font-weight="400">Notes</text>
+<text x="196" y="111" fill="#b3c5dc" font-size="16" text-anchor="start" font-weight="400">Median per search</text>
+<text x="604" y="111" fill="#b3c5dc" font-size="16" text-anchor="start" font-weight="400">p50</text>
+<text x="744" y="111" fill="#b3c5dc" font-size="16" text-anchor="start" font-weight="400">p95</text>
+<text x="28" y="161" fill="#f4f8ff" font-size="19" text-anchor="start" font-weight="700">1,000</text>
+<rect x="196" y="136" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="136" width="6.01" height="14" rx="3" fill="#bbccea"/>
+<text x="664" y="149" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">11.89 ms</text>
+<text x="810" y="149" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">17.30 ms</text>
+<rect x="196" y="162" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="162" width="2.47" height="14" rx="3" fill="#51e6cb"/>
+<text x="664" y="175" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">4.89 ms</text>
+<text x="810" y="175" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">7.86 ms</text>
+<text x="28" y="234" fill="#f4f8ff" font-size="19" text-anchor="start" font-weight="700">5,000</text>
+<rect x="196" y="209" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="209" width="63.78" height="14" rx="3" fill="#bbccea"/>
+<text x="664" y="222" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">126.22 ms</text>
+<text x="810" y="222" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">157.00 ms</text>
+<rect x="196" y="235" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="235" width="6.06" height="14" rx="3" fill="#51e6cb"/>
+<text x="664" y="248" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">11.99 ms</text>
+<text x="810" y="248" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">13.34 ms</text>
+<text x="28" y="307" fill="#f4f8ff" font-size="19" text-anchor="start" font-weight="700">10,000</text>
+<rect x="196" y="282" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="282" width="305.92" height="14" rx="3" fill="#bbccea"/>
+<text x="664" y="295" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">605.43 ms</text>
+<text x="810" y="295" fill="#bbccea" font-size="16" text-anchor="end" font-weight="400">661.67 ms</text>
+<rect x="196" y="308" width="340.00" height="14" rx="3" fill="#273852"/>
+<rect x="196" y="308" width="9.58" height="14" rx="3" fill="#51e6cb"/>
+<text x="664" y="321" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">18.96 ms</text>
+<text x="810" y="321" fill="#51e6cb" font-size="16" text-anchor="end" font-weight="400">19.71 ms</text>
+</g></svg>

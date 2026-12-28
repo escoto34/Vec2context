@@ -157,7 +157,6 @@ def client_capabilities(client: str) -> dict:
 
 
 def detect_client(payload=None) -> str | None:
-    """Detect client from hook payload shape or explicit launcher marker."""
     explicit = os.getenv("VEC_CLIENT")
     if explicit in CLIENT_CAPABILITIES:
         return explicit
@@ -192,7 +191,6 @@ def _antigravity_handles(items):
 
 
 def antigravity(payload):
-    """Antigravity hooks.json adapter (camelCase payloads, safe fallbacks)."""
     event = payload.get("hookEventName")
     profile = os.getenv("VEC_MCP_PROFILE", "advanced")
     if profile == "auto":

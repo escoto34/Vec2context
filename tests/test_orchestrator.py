@@ -1,5 +1,3 @@
-"""Adaptive selection must preserve budget, scope, evidence and existing behavior."""
-
 import json
 
 import pytest
@@ -233,7 +231,6 @@ def test_select_success_routing_and_fallback():
     assert res is not None and res["strategy"] == "full_history"
     assert res["selector_decision"] == "rules"
 
-    # Under diluted/long history (position_risk=1), rules avoid full_history and retrieve cleanly.
     long_hist = ["Distractor policy item " * 8 for _ in range(25)]
     res2 = select_success(
         plan, safe, profile="compact", available=2400,

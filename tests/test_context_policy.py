@@ -98,7 +98,6 @@ def test_source_change_and_strict_read(scope, monkeypatch):
     assert result["items"][0]["review"] == "source_changed"
     assert "summary" not in result["items"][0]
     assert tokens(dump(result["items"])) <= 320
-    # Explicit historical evidence still exists for review.
     assert call("memory_evidence", {"id": key})["items"][0]["content"]
     monkeypatch.setenv("VEC_EVIDENCE_POLICY", "warn")
     assert call("memory_get", {"id": key})["items"][0]["review"] == "source_changed"

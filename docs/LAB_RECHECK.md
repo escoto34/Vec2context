@@ -1,6 +1,9 @@
 # Reevaluación final de Lab
 
-**Ejecutado (alcance local `--extra dense`).** Resultados consolidados en [AUDIT_LAB_FINAL.md](audits/AUDIT_LAB_FINAL.md), [CORE_PROMOTION.md](CORE_PROMOTION.md) y [benchmarks/audit-lab-final.json](../benchmarks/audit-lab-final.json). Las suites `manifest`/`validity` requieren `--extra events` y `ann` requiere `catboost==1.2.8` en entorno dedicado.
+La [evaluación local](BENCHMARKS.md) cubre almacenamiento con eventos, recuperación hash y E5, contexto, ANN con CatBoost, escala y pruebas con modelos locales. El [informe de Lab](audits/AUDIT_LAB_FINAL.md) enlaza los datos. El [plan externo](CODING_LAB.md) queda separado.
+
+Se registran los ensayos de retirada individual y combinada de componentes en [ablación](ablation.md), la comparación de listas y el rescate léxico en [selección de evidencia](retrieval-recheck.md). El rescate puede añadir distractores y gastar más tokens. Antes de activarlo, repetir con proyectos independientes, medir respuestas correctas y coste, y cruzarlo con deduplicación y presupuestos de 320 y 800 tokens.
+
 Una función desactivada por defecto conserva su prueba y su hipótesis.
 Registrar aquí cada nueva opción, su debilidad y el cambio que podría corregirla.
 El piloto de almacenamiento sirve para validar el método y debe repetirse entonces.
@@ -70,7 +73,7 @@ código real con MMR y la reproducción del control léxico rechazado.
 Repetir `benchmarks.remaining` al cambiar la envoltura de respuestas.
 Repetir `benchmarks.expiry_wave` para cambios en el índice, los contadores
 y las cachés. El ensayo `benchmarks.repo_identifiers` requiere el commit
-base completo. Quedan pendientes E5 local, proyectos reservados y sesiones
+base completo. La [prueba de búsqueda con E5](BENCHMARKS.md#retrieval) se ejecutó localmente. Quedan pendientes proyectos reservados y sesiones
 reales con telemetría de cliente.
 
 ### Referencias de implementación verificadas por el host
@@ -86,3 +89,26 @@ las variantes con límite de salida ampliado separadas del piloto inicial.
 La [evaluación de apertura y búsqueda](audits/AUDIT_BOTTLENECKS.md) separa la caché
 ampliada del uso de eventos. En futuras reevaluaciones conservar ambos casos
 y medir memoria y latencia con historiales grandes y cambios masivos.
+
+## Ablación de recuperación y caché
+
+[Protocolo, resultados y reproducción](ablation.md). Conservar las variantes en
+`benchmarks/ablation.py`, `ablation_api.py` y `ablation_holdout.py`. Antes de
+cambiar el ranking, repetir con y sin vectores, corte relativo y deduplicación
+por separado y combinados. Verificar los presupuestos de 320 y 800, falsos
+positivos, evidencia repetida, notas largas, E5 y latencia de la API. Repetir
+con confianza e importancia heterogéneas y tareas de generación independientes.
+Mantener la caché bajo prueba con edición externa y aperturas frías. Resolver
+las propuestas de REVIEW_SYNTHESIS.md antes de promover o retirar variantes.
+
+## Corte adaptativo y deduplicación diferida
+
+[Resultados y comandos](retrieval-recheck.md). Las propuestas F, G, J y L de
+[la síntesis](REVIEW_SYNTHESIS.md) requieren separar equivalencia, cobertura,
+coste y éxito de generación. Se conserva el ranking base. La opción
+`VEC_ADAPTIVE_CUTOFF=1` queda en Lab. El control amplio `broad` se reproduce
+en `benchmarks.cutoff_recheck` y con `benchmarks.adaptive_reader --broad`.
+Repetir las variantes aisladas y combinadas con pesos, vectores y deduplicación
+antes de promoción. Incluir consultas largas de una sola fuente, negativos,
+coincidencias parciales, corpus externos independientes y más modelos pequeños.
+La coincidencia de dos términos puede seguir capturando distractores frecuentes.

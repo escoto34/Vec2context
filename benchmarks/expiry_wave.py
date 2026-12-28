@@ -1,4 +1,3 @@
-"""Synthetic simultaneous policy changes across warm, reconstructed and event indexes."""
 import json
 import os
 from tempfile import TemporaryDirectory

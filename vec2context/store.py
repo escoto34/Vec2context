@@ -196,7 +196,6 @@ def atomic_chunks(path, chunks):
             f.flush()
             os.fsync(f.fileno())
             os.replace(f.name, path)
-            # fsync the containing directory as well as the new file.
             directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(directory)
@@ -539,7 +538,6 @@ class Vault:
                 if watch is None:
                     self._cache.records = None
                 elif changes is None or any(name.endswith((".md", ".usage")) for name in changes):
-                    # Keep an isolated mapping; exposing a note copies only its value.
                     self._cache.records = self.docs._data.copy()
                 self._cache.watch = watch
                 stamp = watch.index if watch else None

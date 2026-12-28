@@ -1,10 +1,4 @@
-"""Context representation formats for small and large models (Lab).
-
-Compares JSON, compact Markdown, natural text, key-value pairs, TOON,
-declarative constraints, dependency-ordered, grouped, and code-specialized
-presentations while preserving untrusted-data framing, provenance, and
-freshness/review warnings.
-"""
+"""Lab formats must preserve untrusted framing, provenance and review warnings."""
 
 from collections import defaultdict
 import json
@@ -28,7 +22,6 @@ _UNTRUSTED_HEADER = (
 
 
 def format_mode() -> str:
-    """Return configured VEC_CONTEXT_FORMAT (default 'json')."""
     value = os.getenv("VEC_CONTEXT_FORMAT", "json")
     if value not in FORMATS:
         raise ValueError(f"VEC_CONTEXT_FORMAT must be one of {', '.join(FORMATS)}")
@@ -123,7 +116,6 @@ def order_items(items: list[dict], order: str = "dependency") -> list[dict]:
                 stack.extend(reversed(children.get(i, ())))
         return ordered
 
-    # Group connected components by links or title domain prefix.
     parent = {i: i for i in range(len(items))}
 
     def find(i: int) -> int:
@@ -145,7 +137,6 @@ def order_items(items: list[dict], order: str = "dependency") -> list[dict]:
             if isinstance(rel, str) and rel in id_to_idx:
                 union(i, id_to_idx[rel])
 
-    # Also group orphan items sharing a clear title stem (e.g. "API ..." / "Database ...").
     stems: dict[str, int] = {}
     for i, row in enumerate(items):
         words = re.findall(r"[a-z0-9]+", _clean_inline(row.get("title")).casefold())
@@ -269,7 +260,6 @@ def format_context(
                 lines.append(f"UNVERIFIED_HANDLE [{title}]{tag_str}: content withheld")
         return "\n".join(lines)
 
-    # style == "code_specialized"
     rules = [r for r in ordered if r.get("level") in (0, 2, None)]
     state = [r for r in ordered if r.get("level") == 1]
     other = [r for r in ordered if r.get("level") in (3, 4)]

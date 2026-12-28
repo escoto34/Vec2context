@@ -1,5 +1,3 @@
-"""Profile metadata reads on synthetic histories with repeated or distinct bodies."""
-
 import json
 import os
 from statistics import median

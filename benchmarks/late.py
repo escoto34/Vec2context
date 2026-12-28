@@ -1,5 +1,3 @@
-"""Calibrate thresholds on synthetic late facts with unrelated queries."""
-
 import json
 import os
 import sqlite3

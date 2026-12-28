@@ -1,4 +1,3 @@
-"""Compare forced manifest lookups against interval transitions on Linux."""
 import json
 import os
 import sqlite3

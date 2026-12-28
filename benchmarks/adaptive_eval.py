@@ -79,7 +79,6 @@ def _synthetic_distractors(seed_idx: int, count: int, excluded_family: str, a: i
 
 
 def build_regime_cases(regime: str, *, seed: int = 2026) -> tuple[list[dict], dict, dict]:
-    """Build 10-family coding cases under controlled pressure/position/contradiction regimes."""
     base_cases, base_fixtures, base_oracle = build_coding_lab()
     if regime == "small_front":
         cases = [c for c in base_cases if c["id"].endswith("-00")]
@@ -159,7 +158,6 @@ def build_regime_cases(regime: str, *, seed: int = 2026) -> tuple[list[dict], di
 
 
 def populate_scope(root: Path, scope_name: str, fixture: dict, settings: dict):
-    """Context manager populating a disposable vault scope (including superseded notes if present)."""
     from contextlib import contextmanager
     from unittest.mock import patch
     from vec2context.store import Record, Vault, stamp
@@ -216,7 +214,6 @@ def ollama_chat(
     seed: int = 2026,
     timeout: int = 120,
 ) -> dict:
-    """Native Ollama /api/chat call with deterministic seed and thinking disabled."""
     if "cloud" in model.casefold():
         raise ValueError("Refusing remote/cloud tag")
     payload = {

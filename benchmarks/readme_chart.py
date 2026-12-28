@@ -48,23 +48,23 @@ def compare():
 def render(full, selected, positives, negatives):
     parts = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" role="img">',
-        "<title>Full notes versus Vec2context on synthetic queries</title>",
+        "<title>Default search on 29 synthetic programming queries</title>",
         '<rect width="720" height="390" rx="12" fill="#101c30"/>',
-        '<g font-family="system-ui,sans-serif" font-size="16" fill="#f4f7fc">',
+        '<g font-family="DejaVu Sans,sans-serif" font-size="16" fill="#f4f7fc">',
     ]
     for i, (title, maximum) in enumerate(
         [
             ("Estimated tokens per query · mean", max(full[0], selected[0])),
             ("Queries with the expected note in context", positives),
-            ("Unanswerable queries given empty context", negatives),
+            ("Unrelated queries with empty context", negatives),
         ]
     ):
         top = 33 + i * 126
         parts.append(f'<text x="24" y="{top}" font-weight="bold">{title}</text>')
         for n, (name, color, value) in enumerate(
             [
-                ("All notes", "#96add4", full[i]),
-                ("Vec2context", "#45dec2", selected[i]),
+                ("Full history", "#bbccea", full[i]),
+                ("Vec2context", "#51e6cb", selected[i]),
             ]
         ):
             y = top + 34 + n * 33

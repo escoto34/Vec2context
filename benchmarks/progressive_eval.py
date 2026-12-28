@@ -59,7 +59,6 @@ def run() -> dict:
                     "VEC_ADAPTIVE_CONTEXT": "selective" if arm == "progressive" else "off",
                 }
                 with fixture_scope(root, f"{case['id']}-{arm}", fixture, settings) as ids:
-                    # Inject one critical L0 rule on every 5th case to test L0 preservation.
                     l0_id = None
                     if idx % 5 == 0:
                         with Vault().open(index=False) as v:
@@ -118,7 +117,6 @@ def run() -> dict:
                     if l0_id is not None:
                         l0_retained[arm].append(l0_id in found)
 
-                    # Evaluate negative abstention on the first 10 fixtures.
                     if idx < len(NEGATIVE_QUERIES):
                         nq = NEGATIVE_QUERIES[idx]
                         if arm == "progressive":

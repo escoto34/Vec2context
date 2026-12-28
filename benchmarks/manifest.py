@@ -45,7 +45,6 @@ def opening(size, rounds=5):
 
 
 def interactions(size=500, repeats=5):
-    """Replay metadata changes with and without a live filesystem watcher."""
     from vec2context import call
     from itertools import product
 
