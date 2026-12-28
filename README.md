@@ -8,14 +8,14 @@
 
 ![Estimated tokens per query fell from 1,580 to 71. Retrieval found 22 of 24 targets and returned empty context on four of five unrelated queries.](docs/context.svg)
 
-[See the model tests](#when-does-retrieval-help) · [Search at 10,000 notes](#large-projects) · [Browse the measurements](benchmarks/results/)
+[See the model tests](#when-does-retrieval-help) · [Search at 10,000 notes](#large-projects) · [MCP latency and model formats](docs/communication.md) · [Browse the measurements](benchmarks/results/)
 
 ## Install
 
 On Linux with uv, install the CLI and MCP server, then check the configuration.
 
 ```bash
-uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.5.0/vec2context-0.5.0-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.6.0/vec2context-0.6.0-py3-none-any.whl
 vec2context doctor
 ```
 
@@ -27,7 +27,7 @@ vec2context doctor
 | Claude Code | `vec2context-skills vec-recall .claude/skills` |
 | Google Antigravity | [Plugin setup](docs/ANTIGRAVITY.md) |
 
-[Try a disposable example](docs/setup.md#try-a-round-trip) · [Browse all four skills](docs/setup.md#install-a-skill) · [Download skills ZIP](https://github.com/escoto34/Vec2context/releases/download/v0.5.0/vec2context-skills-0.5.0.zip)
+[Python client](docs/setup.md#use-the-python-client) · [Try a disposable example](docs/setup.md#try-a-round-trip) · [Browse all four skills](docs/setup.md#install-a-skill) · [Download skills ZIP](https://github.com/escoto34/Vec2context/releases/download/v0.6.0/vec2context-skills-0.6.0.zip)
 
 ## What the model gets
 

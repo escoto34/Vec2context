@@ -4,6 +4,8 @@ La [evaluación local](BENCHMARKS.md) cubre almacenamiento con eventos, recupera
 
 Se registran los ensayos de retirada individual y combinada de componentes en [ablación](ablation.md), la comparación de listas y el rescate léxico en [selección de evidencia](retrieval-recheck.md). El rescate puede añadir distractores y gastar más tokens. Antes de activarlo, repetir con proyectos independientes, medir respuestas correctas y coste, y cruzarlo con deduplicación y presupuestos de 320 y 800 tokens.
 
+El [estudio de comunicación](communication.md) mide JSON, MessagePack, perfiles MCP, reutilización de validadores y formatos de lectura. Antes de promover un cambio, repetir con clientes independientes, invalidación de esquemas, respuestas erróneas, ítems anidados, concurrencia, bóvedas grandes y datos multilingües. Conservar el aislamiento, los avisos de evidencia y los dos canales de salida MCP.
+
 Una función desactivada por defecto conserva su prueba y su hipótesis.
 Registrar aquí cada nueva opción, su debilidad y el cambio que podría corregirla.
 El piloto de almacenamiento sirve para validar el método y debe repetirse entonces.

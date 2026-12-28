@@ -72,10 +72,15 @@ _FIELDS = {
 
 
 class ToolSurface:
-    def __init__(self, profile=None, host_control=None):
-        self.profile = os.getenv("VEC_MCP_PROFILE", "advanced") if profile is None else profile
+    def __init__(self, profile=None, host_control=None, *, tool_limit=None):
+        if tool_limit is not None and (type(tool_limit) is not int or tool_limit < 1):
+            raise ValueError("Invalid tool limit")
+        default = "auto" if tool_limit is not None else "advanced"
+        self.profile = os.getenv("VEC_MCP_PROFILE", default) if profile is None else profile
         if self.profile == "auto":
-            limit = int(os.environ.get("VEC_CLIENT_TOOL_LIMIT", "5"))
+            limit = int(os.environ.get("VEC_CLIENT_TOOL_LIMIT", tool_limit or 5))
+            if tool_limit is not None:
+                limit = min(limit, tool_limit)
             for candidate in ("advanced", "standard", "compact"):
                 surface = ToolSurface(candidate, host_control)
                 if len(surface.tools) <= limit:
@@ -100,6 +105,8 @@ class ToolSurface:
             # No mixed read/write tools, even when a host-control flag is set.
             self.tools = {name: spec for name, spec in self.tools.items()
                           if name in _READ_ONLY}
+        if tool_limit is not None and len(self.tools) > tool_limit:
+            raise ValueError("Configured profile exceeds tool limit")
         self._catalog = None
         self._full_output = None
         self._item_properties = None
@@ -176,3 +183,29 @@ class ToolSurface:
             # Same reviewed payload -> same idempotent checkpoint, not a new event.
             args["operation"] = digest(dump(["compact-checkpoint-v1", args]))[:32]
         return dispatch(name, args)
+
+
+class LocalClient:
+    """In-process tool surface for a trusted Python host with fixed launcher settings."""
+
+    def __init__(self, *, tool_limit=None, model_params_b=None):
+        from .representation import model_format
+
+        self._surface = ToolSurface(host_control=False, tool_limit=tool_limit)
+        self.profile = self._surface.profile
+        self._style = model_format(model_params_b)
+
+    def catalog(self):
+        return self._surface.catalog()
+
+    def invoke(self, name, arguments):
+        from . import safe
+
+        return self._surface.invoke(name, arguments, safe)
+
+    def render(self, result):
+        """Render a retrieval for the model. Retain the original result for tool calls."""
+        from .orchestrator import format_selection
+
+        style = None if "VEC_CONTEXT_FORMAT" in os.environ else self._style
+        return format_selection(result, style=style, order="rank")

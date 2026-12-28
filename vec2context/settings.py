@@ -39,6 +39,7 @@ REGISTRY: tuple[SettingSpec, ...] = (
     SettingSpec("VEC_EVIDENCE_POLICY", "off", "policy", ("off", "warn", "strict"), "Evidence anchor verification mode"),
     SettingSpec("VEC_EVIDENCE_ROOT", "", "policy", description="Canonical directory for local evidence anchors"),
     SettingSpec("VEC_MCP_PROFILE", "advanced", "mcp", ("compact", "standard", "advanced", "auto"), "MCP tool surface profile"),
+    SettingSpec("VEC_MCP_TEXT", "pretty", "mcp", ("pretty", "compact"), "JSON text accompanying structured tool results"),
     SettingSpec("VEC_CLIENT_TOOL_LIMIT", "5", "mcp", description="Maximum tool count when VEC_MCP_PROFILE=auto"),
     SettingSpec("VEC_MCP_HOST_CONTROL", "0", "mcp", ("0", "1"), "Expose budget sync/status tools to trusted host"),
     SettingSpec("VEC_MCP_READ_ONLY", "0", "mcp", ("0", "1"), "Disable all write/mutating MCP tools"),

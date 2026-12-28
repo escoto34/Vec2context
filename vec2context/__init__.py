@@ -3,9 +3,10 @@ import json
 import sys
 from .api import TOOLS, call, reply
 from .store import unique_object
+from .profiles import LocalClient
 from pydantic import ValidationError
 
-__all__ = ["call", "main"]
+__all__ = ["call", "main", "LocalClient"]
 
 
 def safe(tool, args, confirmed=False, grant=False):
@@ -42,9 +43,11 @@ async def serve():
     from mcp.server.stdio import stdio_server
     from mcp.types import Tool
 
+    from .mcp_output import OutputEncoder
     from .profiles import ToolSurface
 
     surface = ToolSurface()
+    encode = OutputEncoder(surface)
     server = Server("vec2context")
 
     @server.list_tools()
@@ -53,7 +56,8 @@ async def serve():
 
     @server.call_tool(validate_input=False)
     async def handle(name, arguments):
-        return await anyio.to_thread.run_sync(surface.invoke, name, arguments, safe)
+        result = await anyio.to_thread.run_sync(surface.invoke, name, arguments, safe)
+        return encode(name, result)
 
     async with stdio_server() as streams:
         await server.run(*streams, server.create_initialization_options())

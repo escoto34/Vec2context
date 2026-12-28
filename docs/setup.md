@@ -15,7 +15,7 @@
 Use Python 3.12 and uv. This installs the CLI, MCP server and skill installer into an isolated tool environment.
 
 ```bash
-uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.5.0/vec2context-0.5.0-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/escoto34/Vec2context/releases/download/v0.6.0/vec2context-0.6.0-py3-none-any.whl
 vec2context doctor
 command -v vec2context
 ```
@@ -60,6 +60,28 @@ Configure the client to launch `vec2context serve` over stdio. Replace the execu
 ```
 
 For TOML clients see the [Codex example](../examples/codex.config.toml). See also [Claude Code](../examples/claude.mcp.json) and [Google Antigravity](ANTIGRAVITY.md). Restart the client and check that it lists `context_retrieve`. An empty vault returns no past decisions. Store a reviewed note with the CLI first, then ask the agent to recall its source.
+
+### Tune MCP for your client
+
+Each server reuses one output validator per advertised tool after the first call. Every result is still checked. The standard JSON text and structured result remain available. Set `VEC_MCP_TEXT=compact` to remove indentation from the JSON text. Restart the server after changing launcher settings.
+
+Use `VEC_MCP_PROFILE=auto` and `VEC_CLIENT_TOOL_LIMIT=5` to select the largest catalog that fits five tools. Set the limit to the number the client can accept. The compact profile has fewer arguments and tools. Read-only mode filters the catalog before selection.
+
+### Use the Python client
+
+In a source checkout with `uv sync --locked --extra dense`, a trusted Python host can call the tools directly. Set the project and vault in the host environment before creating the client. Keep that environment fixed for its lifetime.
+
+```python
+from vec2context import LocalClient
+
+client = LocalClient(tool_limit=5, model_params_b=3)
+result = client.invoke("context_retrieve", {"query": "offline catalog WAL"})
+text = client.render(result)
+```
+
+Keep `result` for IDs, status and evidence checks. Pass `text` as untrusted data only when it fits the host budget. Check `result["ok"]` and the message for errors and omissions. Incomplete critical rules, abstentions and errors yield an empty view. `client.catalog()` lists available tools. An explicit launcher profile must fit the requested limit.
+
+For a declared model size of at most 3.5 billion parameters, the client renders a declarative view. Larger or unspecified sizes use JSON. This heuristic follows the small-model selector and has been tested on two local models. A fixed `VEC_CONTEXT_FORMAT` overrides presentation. Hosts using the experimental success selector can request `context_format="auto"` with `model_params_b`. The host retains full structured records. See [communication measurements](communication.md).
 
 ### Install a skill
 

@@ -228,6 +228,9 @@ def select_success(
     contradiction_detected=False,
 ):
     """Select using evidence and resources. model_family is accepted for compatibility."""
+    if context_format == "auto":
+        from .representation import model_format
+        context_format = model_format(model_params_b)
     if context_format is not None:
         from .representation import FORMATS
         if context_format not in FORMATS:
